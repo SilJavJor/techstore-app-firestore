@@ -86,3 +86,126 @@
   color: #8de2d6 !important;
   background-color: rgba(141, 226, 214, 0.1) !important;
 }
+
+/* Contenedor redondeado de todos los menús desplegables de Bootstrap en NavBar */
+:global(.nav .dropdown-menu) {
+  background-color: #1a1a1a !important;
+  border: 1px solid #333333 !important;
+  border-radius: 10px !important;
+  padding: 0.45rem !important;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* Cada ítem dentro del dropdown (Usuarios, Mantenimiento, Ver Catálogo, etc.) */
+:global(.nav .dropdown-menu .dropdown-item),
+.dropdownLink {
+  border-radius: 7px !important;
+  padding: 0.55rem 0.9rem !important;
+  color: #ffffff !important;
+  font-size: 0.88rem;
+  transition: all 0.2s ease;
+}
+
+/* Hover y estado activo/seleccionado con bordes redondeados */
+:global(.nav .dropdown-menu .dropdown-item:hover),
+:global(.nav .dropdown-menu .dropdown-item:focus),
+:global(.nav .dropdown-menu .dropdown-item.active),
+:global(.nav .dropdown-menu .dropdown-item:active),
+.dropdownLink:hover,
+.dropdownLink:focus {
+  color: #8de2d6 !important;
+  background-color: rgba(141, 226, 214, 0.14) !important;
+  border-radius: 7px !important;
+}
+
+/* Separadores internos con margen lateral */
+:global(.nav .dropdown-menu .dropdown-divider) {
+  --bs-border-color: #ffffff;
+  border-top-color: #ffffff !important;
+  opacity: 0.85;
+  margin: 0.35rem 0.5rem !important;
+}
+
+/* Divisor visible en blanco y más contenido a los costados */
+:global(.nav .dropdown-menu .dropdown-divider),
+:global(.dropdown-menu hr.dropdown-divider) {
+  border: 0 !important;
+  border-top: 1px solid #ffffff !important;
+  background-color: transparent !important;
+  opacity: 0.9 !important;
+  margin: 0.35rem 0.9rem !important;
+  width: auto !important;
+}
+
+/* Selección más compacta al pasar el mouse o enfocar cada ítem */
+:global(.nav .dropdown-menu .dropdown-item),
+.dropdownLink {
+  display: block;
+  width: calc(100% - 0.7rem);
+  margin: 0.15rem 0.35rem;
+  padding: 0.42rem 0.75rem !important;
+  font-size: 0.86rem;
+  border-radius: 6px !important;
+  color: #ffffff !important;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+:global(.nav .dropdown-menu .dropdown-item:hover),
+:global(.nav .dropdown-menu .dropdown-item:focus),
+:global(.nav .dropdown-menu .dropdown-item.active),
+:global(.nav .dropdown-menu .dropdown-item:active),
+.dropdownLink:hover,
+.dropdownLink:focus {
+  color: #8de2d6 !important;
+  background-color: rgba(141, 226, 214, 0.14) !important;
+  border-radius: 6px !important;
+}
+
+
+
+
+/* Contenedor redondeado del menú desplegable */
+:global(.nav .dropdown-menu) {
+  background-color: #1a1a1a !important;
+  border: 1px solid #333333 !important;
+  border-radius: 10px !important;
+  padding: 0.4rem 0 !important;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* Ítem angosto y centrado horizontalmente */
+:global(.nav .dropdown-menu .dropdown-item),
+.dropdownLink {
+  display: block;
+  width: 86%;
+  margin: 0.15rem auto;
+  padding: 0.42rem 0.75rem !important;
+  font-size: 0.86rem;
+  border-radius: 6px !important;
+  color: #ffffff !important;
+  text-align: left;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+/* Recuadro de selección al pasar el mouse / foco / activo */
+:global(.nav .dropdown-menu .dropdown-item:hover),
+:global(.nav .dropdown-menu .dropdown-item:focus),
+:global(.nav .dropdown-menu .dropdown-item.active),
+:global(.nav .dropdown-menu .dropdown-item:active),
+.dropdownLink:hover,
+.dropdownLink:focus {
+  color: #8de2d6 !important;
+  background-color: rgba(141, 226, 214, 0.16) !important;
+  border-radius: 6px !important;
+}
+
+/* Separador blanco centrado */
+:global(.nav .dropdown-menu .dropdown-divider),
+:global(.dropdown-menu hr.dropdown-divider) {
+  border: 0 !important;
+  border-top: 1px solid #ffffff !important;
+  background-color: transparent !important;
+  opacity: 0.9 !important;
+  width: 86% !important;
+  margin: 0.35rem auto !important;
+}

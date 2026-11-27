@@ -1,64 +1,79 @@
 [
   {
-    "id": 1,
     "name": "Intel",
     "slug": "intel",
     "description": "",
-    "imageURL": "",
-    "createdAt": ""
+    "image": "",
+    "active": true,
+    "deleted": 0,
+    "createdAt": null,
+    "updatedAt": null,
+    "deletedAt": null
   },
-
   {
-    "id": 2,
     "name": "AMD",
     "slug": "amd",
     "description": "",
-    "imageURL": "",
-    "createdAt": ""
+    "image": "",
+    "active": true,
+    "deleted": 0,
+    "createdAt": null,
+    "updatedAt": null,
+    "deletedAt": null
   },
-
   {
-    "id": 3,
     "name": "Asus",
     "slug": "asus",
     "description": "",
-    "imageURL": "",
-    "createdAt": ""
+    "image": "",
+    "active": true,
+    "deleted": 0,
+    "createdAt": null,
+    "updatedAt": null,
+    "deletedAt": null
   },
-
   {
-    "id": 4,
     "name": "MSI",
     "slug": "msi",
     "description": "",
-    "imageURL": "",
-    "createdAt": ""
+    "image": "",
+    "active": true,
+    "deleted": 0,
+    "createdAt": null,
+    "updatedAt": null,
+    "deletedAt": null
   },
-
   {
-    "id": 5,
     "name": "GIGABYTE",
     "slug": "gigabyte",
     "description": "",
-    "imageURL": "",
-    "createdAt": ""
+    "image": "",
+    "active": true,
+    "deleted": 0,
+    "createdAt": null,
+    "updatedAt": null,
+    "deletedAt": null
   },
-
   {
-    "id": 6,
     "name": "KINGSTON",
     "slug": "kingston",
     "description": "",
-    "imageURL": "",
-    "createdAt": ""
+    "image": "",
+    "active": true,
+    "deleted": 0,
+    "createdAt": null,
+    "updatedAt": null,
+    "deletedAt": null
   },
-
   {
-    "id": 7,
     "name": "ADATA",
     "slug": "adata",
     "description": "",
-    "imageURL": "",
-    "createdAt": ""
+    "image": "",
+    "active": true,
+    "deleted": 0,
+    "createdAt": null,
+    "updatedAt": null,
+    "deletedAt": null
   }
 ]

@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/set-state-in-effect */
 /* ==========================================================================
   Componente BrandsContext.jsx
   Descripción: Sub-contexto independiente para la gestión de marcas
@@ -9,141 +8,159 @@
 ========================================================================== */
 
 // Importaciones
-import { createContext, useContext, useState, useEffect } from 'react';
+/* ==========================================================================
+  Componente BrandsContext.jsx
+  Descripción: Contexto de marcas con borrado lógico, restauración y
+    borrado físico en Firestore.
+  Autor: Silvio Jorda
+  Fecha: 2026-11-23
+========================================================================== */
 
-// Creación del Contexto de Marcas
+/* ==========================================================================
+  Componente BrandsContext.jsx
+  Descripción: Contexto de marcas con borrado lógico, restauración y
+    borrado físico en Firestore.
+  Autor: Silvio Jorda
+  Fecha: 2026-11-23
+========================================================================== */
+/* ==========================================================================
+  Componente BrandsContext.jsx
+  Descripción: Contexto de administración de marcas conectado a Firestore
+    con CRUD, borrado lógico, restauración, borrado físico, limpieza y seed.
+  Autor: Silvio Jorda
+  Fecha: 2026-11-25
+========================================================================== */
+
+/* eslint-disable react-hooks/set-state-in-effect */
+import { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
+import { fetchBrands, createBrand, updateBrand as updateBrandService, softDeleteBrand as softDeleteBrandService,
+  restoreBrand as restoreBrandService, hardDeleteBrand as hardDeleteBrandService, clearAllBrands, seedBrands,
+} from '../../services/ApiServiceBrands/apiServiceBrands';
+
 const BrandsContext = createContext();
 
-// Hook para consumir el contexto fácilmente
 // eslint-disable-next-line react-refresh/only-export-components
 export function useBrands() {
   const context = useContext(BrandsContext);
-
   if (!context) {
     throw new Error('useBrands debe ser usado dentro de un BrandsProvider');
   }
-
   return context;
 }
 
-// Proveedor del contexto
 export function BrandsProvider({ children }) {
-  const [brands, setBrands] = useState([]);
-
+  const [allBrands, setAllBrands] = useState([]);
   const [loadingBrands, setLoadingBrands] = useState(true);
-
   const [errorBrands, setErrorBrands] = useState(null);
 
-  useEffect(() => {
-    const savedBrands = localStorage.getItem('techstore_brands');
-
-    if (savedBrands) {
-      try {
-        setBrands(JSON.parse(savedBrands));
-
-        setLoadingBrands(false);
-
-        return;
-      } catch (e) {
-        console.error('Error al parsear marcas guardadas:', e);
-      }
+  const loadBrands = useCallback(async () => {
+    setLoadingBrands(true);
+    setErrorBrands(null);
+    try {
+      const data = await fetchBrands();
+      setAllBrands(data);
+    } catch (err) {
+      console.error('Error cargando las marcas desde Firestore:', err);
+      setErrorBrands(err.message);
+    } finally {
+      setLoadingBrands(false);
     }
-
-    // Lectura del archivo
-    fetch('/data/brands/brands.json')
-      .then((res) => {
-        if (!res.ok) throw new Error('No se pudo encontrar el archivo de marcas');
-
-        return res.json();
-      })
-      .then((data) => {
-        setBrands(data);
-
-        localStorage.setItem('techstore_brands', JSON.stringify(data));
-
-        setLoadingBrands(false);
-      })
-      .catch((err) => {
-        console.error('Error cargando las marcas:', err);
-
-        setErrorBrands(err.message);
-
-        setLoadingBrands(false);
-      });
   }, []);
 
-  const saveBrandsLocally = (updatedList) => {
-    setBrands(updatedList);
+  useEffect(() => {
+    loadBrands();
+  }, [loadBrands]);
 
-    localStorage.setItem('techstore_brands', JSON.stringify(updatedList));
+  const brands = useMemo(
+    () => allBrands.filter((b) => Number(b.deleted) !== 1 && b.active !== false),
+    [allBrands]
+  );
+
+  const deletedBrands = useMemo(
+    () => allBrands.filter((b) => Number(b.deleted) === 1 || b.active === false),
+    [allBrands]
+  );
+
+  const addBrand = async (newBrandData) => {
+    const created = await createBrand(newBrandData);
+    setAllBrands((prev) => [...prev, created]);
+    return created;
   };
 
-  // Generación de ID correlativo
-  const getNextBrandId = () => {
-    if (!brands || brands.length === 0) return '1';
-
-    const numericIds = brands.map((b) => Number(b.id)).filter((id) => !isNaN(id));
-
-    return String(numericIds.length > 0 ? Math.max(...numericIds) + 1 : 1);
-  };
-
-  // CRUD: Create
-  const addBrand = (newBrandData) => {
-    const nextId = getNextBrandId();
-
-    const newBrand = { id: nextId, ...newBrandData };
-
-    const updated = [...brands, newBrand];
-
-    saveBrandsLocally(updated);
-
-    return newBrand;
-  };
-
-  // CRUD: Update
-  const updateBrand = (id, updatedData) => {
-    const updated = brands.map((brand) =>
-      String(brand.id) === String(id) ? { ...brand, ...updatedData } : brand
+  const updateBrand = async (id, updatedData) => {
+    const updated = await updateBrandService(id, updatedData);
+    setAllBrands((prev) =>
+      prev.map((brand) => (String(brand.id) === String(id) ? { ...brand, ...updated } : brand))
     );
+    return { success: true, brand: updated };
+  };
 
-    saveBrandsLocally(updated);
-
+  const softDeleteBrand = async (id) => {
+    const { active, deleted, deletedAt, updatedAt } = await softDeleteBrandService(id);
+    setAllBrands((prev) =>
+      prev.map((b) =>
+        String(b.id) === String(id)
+          ? { ...b, active, deleted, deletedAt, updatedAt }
+          : b
+      )
+    );
     return { success: true };
   };
 
-  // CRUD: Delete
-  const deleteBrand = (id) => {
-    const updated = brands.filter((brand) => String(brand.id) !== String(id));
-
-    saveBrandsLocally(updated);
-
+  const restoreBrand = async (id) => {
+    const { active, deleted, deletedAt, updatedAt } = await restoreBrandService(id);
+    setAllBrands((prev) =>
+      prev.map((b) =>
+        String(b.id) === String(id)
+          ? { ...b, active, deleted, deletedAt, updatedAt }
+          : b
+      )
+    );
     return { success: true };
   };
 
-  // Limpiar LocalStorage (Guardando array vacío explícito para evitar re-fetch de semillas)
-  const clearBrands = () => {
-    setBrands([]);
-
-    localStorage.setItem('techstore_brands', JSON.stringify([]));
+  const hardDeleteBrand = async (id) => {
+    await hardDeleteBrandService(id);
+    setAllBrands((prev) => prev.filter((brand) => String(brand.id) !== String(id)));
+    return { success: true };
   };
 
-  // Reestablecer LocalStorage
-  const resetBrands = (newList) => {
-    saveBrandsLocally(newList);
+  const clearBrands = async () => {
+    const deletedCount = await clearAllBrands();
+    setAllBrands([]);
+    return deletedCount;
+  };
+
+  const seedAllBrands = async (list = []) => {
+    const insertedCount = await seedBrands(list);
+    await loadBrands();
+    return insertedCount;
+  };
+
+  const resetBrands = async (newList = []) => {
+    await clearAllBrands();
+    await seedBrands(newList);
+    await loadBrands();
   };
 
   return (
     <BrandsContext.Provider
       value={{
         brands,
+        allBrands,
+        deletedBrands,
         loadingBrands,
         errorBrands,
-        getNextBrandId,
+        loadBrands,
         addBrand,
         updateBrand,
-        deleteBrand,
+        deleteBrand: softDeleteBrand,
+        softDeleteBrand,
+        restoreBrand,
+        hardDeleteBrand,
         clearBrands,
-        resetBrands
+        seedAllBrands,
+        resetBrands,
       }}
     >
       {children}

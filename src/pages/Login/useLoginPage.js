@@ -11,7 +11,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 // Contexto
-import { useAuth } from '../../context/AuthContext/AuthContext';
+import { useAuth } from '../../context/Authentication/AuthContext';
 
 export function useLoginPage() {
   const navigate = useNavigate();

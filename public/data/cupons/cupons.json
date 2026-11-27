@@ -1,0 +1,35 @@
+[
+  {
+    "identifier": "BIENVENIDA10",
+    "description": "10% de descuento en tu primera compra en TechStore.",
+    "image": "",
+    "active": true,
+    "deleted": 0,
+    "expiration": null,
+    "createdAt": null,
+    "updatedAt": null,
+    "deletedAt": null
+  },
+  {
+    "identifier": "GAMER15",
+    "description": "15% de descuento en periféricos, monitores y placas de video.",
+    "image": "",
+    "active": true,
+    "deleted": 0,
+    "expiration": "2026-12-31",
+    "createdAt": null,
+    "updatedAt": null,
+    "deletedAt": null
+  },
+  {
+    "identifier": "HARDWARE20",
+    "description": "20% de descuento en procesadores, motherboards y memorias RAM.",
+    "image": "",
+    "active": true,
+    "deleted": 0,
+    "expiration": "2026-12-31",
+    "createdAt": null,
+    "updatedAt": null,
+    "deletedAt": null
+  }
+]

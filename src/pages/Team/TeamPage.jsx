@@ -7,13 +7,20 @@
 ========================================================================== */
 
 // Importaciones
+/* ==========================================================================
+  Componente TeamPage.jsx
+  Descripción: Página para el registro de un nuevo integrante del equipo
+    en Firestore con subida de imagen a ImgBB.
+  Autor: Silvio Jorda
+  Fecha: 2026-11-25
+========================================================================== */
+
 import { Container, Card, Form, Row, Col, Button } from 'react-bootstrap';
 import { useTeamPage } from './useTeamPage';
 import { BroomIcon } from '../../components/UI/Icons/BroomIcon/BroomIcon';
 import { CheckIcon } from '../../components/UI/Icons/CheckIcon/CheckIcon';
 import { MessageBtnAccept } from '../Modal/MessageBtnAccept/MessageBtnAccept';
 
-// Estilos
 import styles from './TeamPage.module.css';
 import '../../styles/Forms/Globals.css';
 import '../../styles/Titles/Titles.css';
@@ -22,7 +29,6 @@ import '../../styles/Buttons/ActionButtons.css';
 
 export function TeamPage() {
   const {
-    nextId,
     formData,
     uploading,
     modalConfig,
@@ -31,7 +37,7 @@ export function TeamPage() {
     handleFileChange,
     handleReset,
     handleSubmit,
-    handleCustomInvalid
+    handleCustomInvalid,
   } = useTeamPage();
 
   return (
@@ -45,17 +51,6 @@ export function TeamPage() {
           </p>
 
           <Form onSubmit={handleSubmit} className="d-flex flex-column gap-3">
-            {/* ID Auto-generado */}
-            <Form.Group controlId="id">
-              <Form.Label className="label">ID de Integrante (Auto-generado)</Form.Label>
-              <Form.Control
-                type="text"
-                value={`# ${nextId}`}
-                readOnly
-                className="readOnlyInput"
-              />
-            </Form.Group>
-
             {/* Nombre */}
             <Form.Group controlId="name">
               <Form.Label className="label">Nombre Completo *</Form.Label>
@@ -151,7 +146,7 @@ export function TeamPage() {
 
             {/* Foto de Perfil */}
             <Form.Group controlId="imagen">
-              <Form.Label className="label">Foto de Perfil *</Form.Label>
+              <Form.Label className="label">Foto de Perfil (Subida a ImgBB) *</Form.Label>
               <Form.Control
                 type="file"
                 id="imagen"
@@ -165,7 +160,7 @@ export function TeamPage() {
               />
             </Form.Group>
 
-            {/* Biografia */}
+            {/* Biografía */}
             <Form.Group controlId="bio">
               <Form.Label className="label">
                 Biografía / Presentación <span className="text-muted fw-normal">(Opcional)</span>
@@ -183,7 +178,6 @@ export function TeamPage() {
 
             {/* Botones de Acción */}
             <div className="d-flex gap-3 mt-3">
-              {/* Limpiar */}
               <Button
                 type="button"
                 className="cleanBtn"
@@ -193,7 +187,6 @@ export function TeamPage() {
                 <BroomIcon /> Limpiar
               </Button>
 
-              {/* Guardar */}
               <Button
                 type="submit"
                 className="submitBtn"

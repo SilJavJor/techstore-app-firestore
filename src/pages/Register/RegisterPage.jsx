@@ -6,6 +6,13 @@
 ========================================================================== */
 
 // Importaciones
+/* ==========================================================================
+  Componente RegisterPage.jsx
+  Descripción: Página de registro de Usuarios de la aplicación.
+  Autor: Silvio Jorda
+  Fecha: 2026-11-25
+========================================================================== */
+
 import { Link } from 'react-router-dom';
 import { Container, Card, Form, Button, Row, Col } from 'react-bootstrap';
 import { useRegisterPage } from './useRegisterPage';
@@ -15,7 +22,6 @@ import { GoogleIcon } from '../../components/UI/Icons/GoogleIcon/GoogleIcon';
 import { GitHubIcon } from '../../components/UI/Icons/GitHubIcon/GitHubIcon';
 import { MessageBtnAccept } from '../Modal/MessageBtnAccept/MessageBtnAccept';
 
-// Estilos
 import styles from './RegisterPage.module.css';
 import '../../styles/Forms/Globals.css';
 import '../../styles/Titles/Titles.css';
@@ -28,13 +34,14 @@ import '../../styles/Buttons/SocialButtons.css';
 export function RegisterPage() {
   const {
     formData,
+    submitting,
     modalConfig,
     handleChange,
     handleReset,
     handleSubmit,
     handleNotImplemented,
     handleCloseModal,
-    handleCustomInvalid
+    handleCustomInvalid,
   } = useRegisterPage();
 
   return (
@@ -58,6 +65,7 @@ export function RegisterPage() {
                 onChange={handleChange}
                 placeholder="Ej: Juan Pérez"
                 required
+                disabled={submitting}
                 className="input"
                 onInvalid={(e) => handleCustomInvalid(e, 'Ingresá tu nombre completo.')}
                 onInput={(e) => e.target.setCustomValidity('')}
@@ -75,9 +83,14 @@ export function RegisterPage() {
                 onChange={handleChange}
                 placeholder="Ej: juan.perez@email.com"
                 required
+                disabled={submitting}
                 className="input"
                 onInvalid={(e) =>
-                  handleCustomInvalid(e, 'Ingresá un correo electrónico.', 'Ingresá un correo electrónico válido.')
+                  handleCustomInvalid(
+                    e,
+                    'Ingresá un correo electrónico.',
+                    'Ingresá un correo electrónico válido.'
+                  )
                 }
                 onInput={(e) => e.target.setCustomValidity('')}
               />
@@ -96,6 +109,7 @@ export function RegisterPage() {
                     onChange={handleChange}
                     placeholder="Mínimo 8 caracteres"
                     required
+                    disabled={submitting}
                     className="input"
                     onInvalid={(e) => handleCustomInvalid(e, 'Ingresá una contraseña.')}
                     onInput={(e) => e.target.setCustomValidity('')}
@@ -114,6 +128,7 @@ export function RegisterPage() {
                     onChange={handleChange}
                     placeholder="Repetí tu contraseña"
                     required
+                    disabled={submitting}
                     className="input"
                     onInvalid={(e) => handleCustomInvalid(e, 'Confirmá tu contraseña.')}
                     onInput={(e) => e.target.setCustomValidity('')}
@@ -130,6 +145,7 @@ export function RegisterPage() {
                 checked={formData.acceptTerms}
                 onChange={handleChange}
                 required
+                disabled={submitting}
                 className="checkInput"
                 onInvalid={(e) =>
                   handleCustomInvalid(e, 'Debés aceptar los términos y condiciones para continuar.')
@@ -156,13 +172,18 @@ export function RegisterPage() {
             {/* Botones de Acción */}
             <div className="d-flex gap-3 mt-3">
               {/* Limpiar */}
-              <Button type="button" className="cleanBtn" onClick={handleReset}>
+              <Button
+                type="button"
+                className="cleanBtn"
+                onClick={handleReset}
+                disabled={submitting}
+              >
                 <BroomIcon /> Limpiar
               </Button>
 
               {/* Registrarme */}
-              <Button type="submit" className="submitBtn">
-                <CheckIcon /> Registrarme
+              <Button type="submit" className="submitBtn" disabled={submitting}>
+                <CheckIcon /> {submitting ? 'Registrando...' : 'Registrarme'}
               </Button>
             </div>
           </Form>
@@ -174,17 +195,19 @@ export function RegisterPage() {
 
           {/* Botones Sociales */}
           <div className="d-flex gap-3">
-            {/* Google */}
             <Button
-              type="button" className="socialBtn"
+              type="button"
+              className="socialBtn"
+              disabled={submitting}
               onClick={() => handleNotImplemented('Google')}
             >
               <GoogleIcon /> Google
             </Button>
 
-          {/* GitHub */}
             <Button
-              type="button" className="socialBtn"
+              type="button"
+              className="socialBtn"
+              disabled={submitting}
               onClick={() => handleNotImplemented('GitHub')}
             >
               <GitHubIcon /> GitHub

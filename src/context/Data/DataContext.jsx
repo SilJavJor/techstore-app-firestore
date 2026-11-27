@@ -11,6 +11,7 @@ import { TeamsProvider } from '../Teams/TeamsContext';
 import { BrandsProvider } from '../Brands/BrandsContext';
 import { ProductsProvider } from '../Products/ProductsContext';
 import { CategoriesProvider } from '../Categories/CategoriesContext';
+import { CuponsProvider } from '../Cupons/CuponsContext';
 import { FavoritesProvider } from '../Favorites/FavoritesContext';
 import { CartProvider } from '../Cart/CartContext';
 
@@ -20,11 +21,13 @@ export function DataProvider({ children }) {
      <BrandsProvider>
       <CategoriesProvider>
         <ProductsProvider>
-          <FavoritesProvider>
-            <CartProvider>
-              {children}
-            </CartProvider>
-          </FavoritesProvider>
+          <CuponsProvider>
+            <FavoritesProvider>
+              <CartProvider>
+                {children}
+              </CartProvider>
+            </FavoritesProvider>
+          </CuponsProvider>
         </ProductsProvider>
       </CategoriesProvider>
     </BrandsProvider>

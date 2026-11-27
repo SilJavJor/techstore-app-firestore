@@ -11,7 +11,7 @@ import { Link } from 'react-router-dom';
 import { Nav, NavDropdown } from 'react-bootstrap';
 
 // Contexto
-import { useAuth } from '../../context/AuthContext/AuthContext';
+import { useAuth } from '../../context/Authentication/AuthContext';
 
 // Estilos
 import styles from './NavBar.module.css';
@@ -41,12 +41,24 @@ export function NavBar() {
           <NavDropdown.Divider />
 
           <NavDropdown.Item as={Link} to="/add-brand" className={styles.dropdownLink}>
+            Marcas
+          </NavDropdown.Item>
+
+          <NavDropdown.Item as={Link} to="/add-brand" className={styles.dropdownLink}>
             Agregar Marca
+          </NavDropdown.Item>
+
+          <NavDropdown.Divider />
+
+          <NavDropdown.Item as={Link} to="/add-category" className={styles.dropdownLink}>
+            Categorias
           </NavDropdown.Item>
 
           <NavDropdown.Item as={Link} to="/add-category" className={styles.dropdownLink}>
             Agregar Categoria
           </NavDropdown.Item>
+
+          <NavDropdown.Divider />
 
           <NavDropdown.Item as={Link} to="/add-product" className={styles.dropdownLink}>
             Agregar Producto
@@ -83,6 +95,10 @@ export function NavBar() {
 
           <NavDropdown.Divider />
 
+          <NavDropdown.Item as={Link} to="/teams" className={styles.dropdownLink}>
+            Integrantes
+          </NavDropdown.Item>
+
           <NavDropdown.Item as={Link} to="/add-team" className={styles.dropdownLink}>
             Agregar Integrante
           </NavDropdown.Item>
@@ -95,18 +111,37 @@ export function NavBar() {
       )}
 
       {/* Administracion */}
-      {isAdmin ? (
-        <NavDropdown 
-          title={<span className={styles.navLink}>Administracion</span>} 
+      {isAdmin && (
+        <NavDropdown
+          title={<span className={styles.navLink}>Administración</span>}
           id="maintenance-dropdown"
           menuVariant="dark"
         >
-          {/* Si es Admin */}
+          <NavDropdown.Item as={Link} to="/users" className={styles.dropdownLink}>
+            Usuarios
+          </NavDropdown.Item>
+
+          <NavDropdown.Item as={Link} to="/add-user" className={styles.dropdownLink}>
+            Agregar Usuario
+          </NavDropdown.Item>
+
+          <NavDropdown.Divider />
+
+          <NavDropdown.Item as={Link} to="/cupons" className={styles.dropdownLink}>
+            Cupones
+          </NavDropdown.Item>
+
+          <NavDropdown.Item as={Link} to="/add-cupon" className={styles.dropdownLink}>
+            Agregar Cupón
+          </NavDropdown.Item>
+
+          <NavDropdown.Divider />
+
           <NavDropdown.Item as={Link} to="/maintenance" className={styles.dropdownLink}>
             Mantenimiento
           </NavDropdown.Item>
         </NavDropdown>
-      ) : null}
+      )}
     </Nav>
   );
 }

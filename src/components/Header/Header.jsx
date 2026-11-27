@@ -10,7 +10,7 @@
 // Importaciones
 import { Link, useNavigate } from 'react-router-dom';
 import { Navbar, Container } from 'react-bootstrap';
-import { useAuth } from '../../context/AuthContext/AuthContext';
+import { useAuth } from '../../context/Authentication/AuthContext';
 import { NavBar } from '../NavBar/NavBar';
 import { BoltIcon } from '../UI/Icons/BoltIcon/BoltIcon';
 import { CartWidget } from '../CartWidget/CartWidget';

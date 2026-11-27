@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/set-state-in-effect */
 /* ==========================================================================
   Componente CategoryContext.jsx
   Descripción: Sub-contexto independiente para la gestión de categorías
@@ -8,152 +7,175 @@
   Fecha: 2026-09-30
 ========================================================================== */
 
-// Importaciones
-import { createContext, useContext, useState, useEffect } from 'react';
+/* ==========================================================================
+  Componente CategoriesContext.jsx
+  Descripción: Contexto de categorías con borrado lógico, restauración y
+    borrado físico en Firestore.
+  Autor: Silvio Jorda
+  Fecha: 2026-11-23
+========================================================================== */
 
-// Creacion del Contexto de Categorias
+/* ==========================================================================
+  Componente CategoriesContext.jsx
+  Descripción: Contexto de categorías con borrado lógico, restauración y
+    borrado físico en Firestore.
+  Autor: Silvio Jorda
+  Fecha: 2026-11-23
+========================================================================== */
+
+/* ==========================================================================
+  Componente CategoriesContext.jsx
+  Descripción: Contexto de administración de categorías conectado a Firestore
+    con CRUD, borrado lógico, restauración, borrado físico, limpieza y seed.
+  Autor: Silvio Jorda
+  Fecha: 2026-11-25
+========================================================================== */
+
+/* eslint-disable react-hooks/set-state-in-effect */
+// Importaciones
+import { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
+import { fetchCategories, createCategory, updateCategory as updateCategoryService,
+  softDeleteCategory as softDeleteCategoryService, restoreCategory as restoreCategoryService,
+  hardDeleteCategory as hardDeleteCategoryService, clearAllCategories, seedCategories,
+} from '../../services/ApiServiceCategories/apiServiceCategories';
+
 const CategoriesContext = createContext();
 
-// Hook para consumir el contexto fácilmente
 // eslint-disable-next-line react-refresh/only-export-components
 export function useCategories() {
   const context = useContext(CategoriesContext);
 
   if (!context) {
-    throw new Error('useCategories debe ser usado dentro de un CategoryProvider');
+    throw new Error('useCategories debe ser usado dentro de un CategoriesProvider');
   }
 
   return context;
-};
+}
 
-// Proveedor del contexto
 export function CategoriesProvider({ children }) {
-  const [categories, setCategories] = useState([]);
+  const [allCategories, setAllCategories] = useState([]);
 
   const [loadingCategories, setLoadingCategories] = useState(true);
 
   const [errorCategories, setErrorCategories] = useState(null);
 
-  useEffect(() => {
-    const savedCategories = localStorage.getItem('techstore_categories');
+  const loadCategories = useCallback(async () => {
+    setLoadingCategories(true);
 
-    if (savedCategories) {
-      try {
-        setCategories(JSON.parse(savedCategories));
+    setErrorCategories(null);
 
-        setLoadingCategories(false);
+    try {
+      const data = await fetchCategories();
 
-        return;
-      } catch (e) {
-        console.error('Error al parsear categorías guardadas:', e);
-      }
+      setAllCategories(data);
+    } catch (err) {
+      console.error('Error cargando las categorías desde Firestore:', err);
+
+      setErrorCategories(err.message);
+    } finally {
+      setLoadingCategories(false);
     }
-
-    // Lectura del archivo
-    fetch('/data/categories/categories.json')
-      .then((res) => {
-        if (!res.ok) throw new Error('No se pudo cargar la lista de categorias');
-
-        return res;
-      })
-      .then((res) => {
-
-        if (!res.ok) throw new Error('No se pudo encontrar el archivo de categorías');
-
-        return res.json();
-      })
-      .then((data) => {
-        setCategories(data);
-
-        localStorage.setItem('techstore_categories', JSON.stringify(data));
-
-        setLoadingCategories(false);
-      })
-      .catch((err) => {
-        console.error('Error cargando las categorías:', err);
-
-        setErrorCategories(err.message);
-
-        setLoadingCategories(false);
-      });
   }, []);
 
-  const saveCategoriesLocally = (updatedList) => {
-    setCategories(updatedList);
+  useEffect(() => { loadCategories(); }, [loadCategories]);
 
-    localStorage.setItem('techstore_categories', JSON.stringify(updatedList));
+  const categories = useMemo(
+    () => allCategories.filter((c) => Number(c.deleted) !== 1 && c.active !== false), [allCategories]
+  );
+
+  const deletedCategories = useMemo(
+    () => allCategories.filter((c) => Number(c.deleted) === 1 || c.active === false), [allCategories]
+  );
+
+  const addCategory = async (newCategoryData) => {
+    const created = await createCategory(newCategoryData);
+
+    setAllCategories((prev) => [...prev, created]);
+
+    return created;
   };
 
-  // Generación de ID correlativo
-  const getNextCategoryId = () => {
-    if (!categories || categories.length === 0) return '1';
+  const updateCategory = async (id, updatedData) => {
+    const updated = await updateCategoryService(id, updatedData);
 
-    const numericIds = categories.map((c) => Number(c.id)).filter((id) => !isNaN(id));
-
-    return String(numericIds.length > 0 ? Math.max(...numericIds) + 1 : 1);
-  };
-
-  // CRUD: Create
-  const addCategory = (newCategoryData) => {
-    const nextId = getNextCategoryId();
-
-    const newCat = { id: nextId, ...newCategoryData };
-
-    const updated = [...categories, newCat];
-
-    saveCategoriesLocally(updated);
-
-    return newCat;
-  };
-
-  // CRUD: Update
-  const updateCategory = (id, updatedData) => {
-    const updated = categories.map((cat) =>
-      String(cat.id) === String(id) ? { ...cat, ...updatedData } : cat
+    setAllCategories((prev) =>
+      prev.map((cat) => (String(cat.id) === String(id) ? { ...cat, ...updated } : cat))
     );
-    saveCategoriesLocally(updated);
+
+    return { success: true, category: updated };
+  };
+
+  const softDeleteCategory = async (id) => {
+    const { active, deleted, deletedAt, updatedAt } = await softDeleteCategoryService(id);
+    setAllCategories((prev) =>
+      prev.map((c) =>
+        String(c.id) === String(id)
+          ? { ...c, active, deleted, deletedAt, updatedAt }
+          : c
+      )
+    );
 
     return { success: true };
   };
 
-  // CRUD: Delete
-  const deleteCategory = (id) => {
-    const updated = categories.filter((cat) => String(cat.id) !== String(id));
-
-    saveCategoriesLocally(updated);
+  const restoreCategory = async (id) => {
+    const { active, deleted, deletedAt, updatedAt } = await restoreCategoryService(id);
+    setAllCategories((prev) =>
+      prev.map((c) =>
+        String(c.id) === String(id)
+          ? { ...c, active, deleted, deletedAt, updatedAt }
+          : c
+      )
+    );
 
     return { success: true };
   };
 
-  // Limpiar LocalStorage
-  const clearCategories = () => {
-    setCategories([]);
-
-    localStorage.setItem('techstore_categories', JSON.stringify([]));
+  const hardDeleteCategory = async (id) => {
+    await hardDeleteCategoryService(id);
+    setAllCategories((prev) => prev.filter((cat) => String(cat.id) !== String(id)));
+    return { success: true };
   };
 
-  // Reestablecer LocalStorage
-  const resetCategories = (newList) => {
-    setCategories(newList);
+  const clearCategories = async () => {
+    const deletedCount = await clearAllCategories();
+    setAllCategories([]);
+    return deletedCount;
+  };
 
-    localStorage.setItem('techstore_categories', JSON.stringify(newList));
+  const seedAllCategories = async (list = []) => {
+    const insertedCount = await seedCategories(list);
+    await loadCategories();
+    return insertedCount;
+  };
+
+  const resetCategories = async (newList = []) => {
+    await clearAllCategories();
+    await seedCategories(newList);
+    await loadCategories();
   };
 
   return (
     <CategoriesContext.Provider
       value={{
         categories,
+        allCategories,
+        deletedCategories,
         loadingCategories,
         errorCategories,
-        getNextCategoryId,
+        loadCategories,
         addCategory,
         updateCategory,
-        deleteCategory,
+        deleteCategory: softDeleteCategory,
+        softDeleteCategory,
+        restoreCategory,
+        hardDeleteCategory,
         clearCategories,
-        resetCategories
+        seedAllCategories,
+        resetCategories,
       }}
     >
       {children}
     </CategoriesContext.Provider>
   );
-};
+}

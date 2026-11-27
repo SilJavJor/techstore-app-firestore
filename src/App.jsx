@@ -6,6 +6,7 @@
   Date: 2026-09-30
 ========================================================================== */
 
+
 // Importaciones
 import { Routes, Route } from 'react-router-dom';
 import 'bootstrap/dist/css/bootstrap.min.css';
@@ -20,11 +21,19 @@ import { CartPage } from './pages/Cart/CartPage';
 import { ProductPage } from './pages/Product/ProductPage';
 import { BrandPage } from './pages/Brand/BrandPage';
 import { CategoryPage } from './pages/Category/CategoryPage';
-import { TeamPage } from './pages/Team/TeamPage';
+import { AddTeamPage } from './pages/Teams/AddTeam/AddTeamPage';
+import { EditTeamPage } from './pages/Teams/EditTeam/EditTeamPage';
+import { TeamsPage } from './pages/Teams/TeamsPage/TeamsPage';
 import { ContactUsPage } from './pages/ContactUs/ContactUsPage';
 import { LoginPage } from './pages/Login/LoginPage';
 import { RegisterPage } from './pages/Register/RegisterPage';
 import { AboutUsPage } from './pages/AboutUs/AboutUsPage';
+import { CuponsPage } from './pages/Cupons/CuponsPage';
+import { AddCuponPage } from './pages/AddCupon/AddCuponPage';
+import { EditCuponPage } from './pages/EditCupon/EditCuponPage';
+import { UsersPage } from './pages/Users/UsersPage';
+import { AddUserPage } from './pages/AddUser/AddUserPage';
+import { EditUserPage } from './pages/EditUser/EditUserPage';
 import { MaintenancePage } from './pages/Maintenance/MaintenancePage';
 import { NotFoundPage } from './pages/NotFound/NotFoundPage';
 
@@ -48,7 +57,6 @@ function App() {
             </ProtectedRoute>
           }
         />
-
 
         {/* ABMC de Categorias - CRUD */}
         <Route path="/add-category" element={
@@ -82,10 +90,73 @@ function App() {
         {/* Acreca de... */}
         <Route path="/aboutus" element={<AboutUsPage />} />
 
-        {/* ABMC de Equipo - CRUD */}
+        {/* Listado de equipo */}
+        <Route path="/teams" element={
+            <ProtectedRoute>
+              <TeamsPage />
+            </ProtectedRoute>
+          }
+        />
+        {/* Alta de equipo - CRUD */}
         <Route path="/add-team" element={
             <ProtectedRoute>
-              <TeamPage />
+              <AddTeamPage />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Edicion de equipo - CRUD */}
+        <Route path="/edit-team/:id" element={
+            <ProtectedRoute>
+              <EditTeamPage />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Listado de usuarios */}
+        <Route path="/users" element={
+            <ProtectedRoute>
+              <UsersPage />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Alta de usuarios - CRUD */}
+        <Route path="/add-user" element={
+            <ProtectedRoute>
+              <AddUserPage /> 
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Edicion de usuarios - CRUD */}
+        <Route path="/edit-user/:id" element={
+            <ProtectedRoute>
+              <EditUserPage /> 
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Listado de cuponess */}
+        <Route path="/cupons" element={
+            <ProtectedRoute>
+              <CuponsPage />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Alta de cupones - CRUD */}
+        <Route path="/add-cupon" element={
+            <ProtectedRoute>
+              <AddCuponPage />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Alta de cupones - CRUD */}
+        <Route path="/edit-cupon/:id" element={
+            <ProtectedRoute>
+              <EditCuponPage />
             </ProtectedRoute>
           }
         />

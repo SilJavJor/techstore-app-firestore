@@ -6,21 +6,25 @@
 ========================================================================== */
 
 // Importaciones
-import { useState } from 'react';
+/* ==========================================================================
+  Hook: useBrandPage.js
+  Descripción: Encapsula la lógica de estado, subida de imagen a ImgBB,
+    validación y alta de Marcas en Firestore.
+  Autor: Silvio Jorda
+  Fecha: 2026-11-25
+========================================================================== */
 
-// Contexto
+import { useState } from 'react';
 import { useBrands } from '../../context/Brands/BrandsContext';
 
 export function useBrandPage() {
-  const { brands, addBrand, getNextBrandId } = useBrands();
-
-  const nextId = getNextBrandId ? getNextBrandId() : '-';
+  const { allBrands, addBrand } = useBrands();
 
   const [formData, setFormData] = useState({
     name: '',
     slug: '',
     description: '',
-    image: ''
+    image: '',
   });
 
   const [imageFile, setImageFile] = useState(null);
@@ -29,12 +33,11 @@ export function useBrandPage() {
   const [modalConfig, setModalConfig] = useState({
     show: false,
     title: '',
-    message: ''
+    message: '',
   });
 
   const closeModal = () => setModalConfig({ show: false, title: '', message: '' });
 
-  // Personalización de mensajes nativos de HTML5
   const handleCustomInvalid = (e, customMsg, typeMismatchMsg) => {
     if (e.target.validity.valueMissing) {
       e.target.setCustomValidity(customMsg || 'Por favor, completá este campo.');
@@ -55,12 +58,12 @@ export function useBrandPage() {
       setFormData((prev) => ({
         ...prev,
         name: value,
-        slug: generatedSlug
+        slug: generatedSlug,
       }));
     } else {
       setFormData((prev) => ({
         ...prev,
-        [name]: value
+        [name]: value,
       }));
     }
   };
@@ -68,6 +71,8 @@ export function useBrandPage() {
   const handleFileChange = (e) => {
     if (e.target.files && e.target.files[0]) {
       setImageFile(e.target.files[0]);
+    } else {
+      setImageFile(null);
     }
   };
 
@@ -76,7 +81,7 @@ export function useBrandPage() {
       name: '',
       slug: '',
       description: '',
-      image: ''
+      image: '',
     });
     setImageFile(null);
 
@@ -84,80 +89,86 @@ export function useBrandPage() {
     if (fileInput) fileInput.value = '';
   };
 
+  const uploadToImgBB = async (file) => {
+    const apiKey = import.meta.env.VITE_IMGBB_API_KEY;
+    if (!apiKey) {
+      throw new Error('La API Key de ImgBB no está definida en el archivo .env');
+    }
+
+    const uploadData = new FormData();
+    uploadData.append('image', file);
+
+    const response = await fetch(`https://api.imgbb.com/1/upload?key=${apiKey}`, {
+      method: 'POST',
+      body: uploadData,
+    });
+
+    const data = await response.json();
+    if (!response.ok || !data?.success) {
+      throw new Error(data?.error?.message || 'Error al subir la imagen a ImgBB.');
+    }
+
+    return data.data?.display_url || data.data?.url || '';
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     const trimmedName = formData.name.trim();
-    const trimmedSlug = formData.slug.trim();
+    const trimmedSlug = formData.slug.trim().toLowerCase();
 
     if (!trimmedName || !trimmedSlug) {
       setModalConfig({
         show: true,
         title: '¡ Atención !',
-        message: 'El nombre y el slug de la marca no pueden estar vacíos.'
+        message: 'El nombre y el slug de la marca no pueden estar vacíos.',
       });
       return;
     }
 
-    const isDuplicate = brands?.some(
-      (b) => b.name.toLowerCase() === trimmedName.toLowerCase() || b.slug === trimmedSlug
+    const isDuplicate = allBrands?.some(
+      (b) =>
+        Number(b.deleted) !== 1 &&
+        (String(b.name || '').toLowerCase() === trimmedName.toLowerCase() ||
+          String(b.slug || '').toLowerCase() === trimmedSlug)
     );
 
     if (isDuplicate) {
       setModalConfig({
         show: true,
         title: '¡ Marca Duplicada !',
-        message: `La marca "${trimmedName}" o el slug "${trimmedSlug}" ya existen.`
+        message: `La marca "${trimmedName}" o el slug "${trimmedSlug}" ya existen.`,
       });
       return;
     }
 
-    const currentId = nextId;
-    let imageUrl = formData.image;
+    let imageUrl = formData.image.trim();
 
     try {
       setUploading(true);
 
       if (imageFile) {
-        const uploadData = new FormData();
-        uploadData.append('image', imageFile);
-
-        const apiKey = import.meta.env.VITE_IMGBB_API_KEY;
-
-        if (!apiKey) {
-          throw new Error('La API Key de ImgBB no está definida en el archivo .env');
-        }
-
-        const response = await fetch(`https://api.imgbb.com/1/upload?key=${apiKey}`, {
-          method: 'POST',
-          body: uploadData
-        });
-
-        const data = await response.json();
-
-        if (!data.success) {
-          throw new Error(data.error?.message || 'Error al subir la imagen a ImgBB.');
-        }
-
-        imageUrl = data.data.url;
+        imageUrl = await uploadToImgBB(imageFile);
       }
 
       const newBrandData = {
         name: trimmedName,
         slug: trimmedSlug,
         description: formData.description.trim(),
-        image: imageUrl || 'https://via.placeholder.com/300',
-        createdAt: new Date().toISOString()
+        image: imageUrl,
+        active: true,
+        deleted: 0,
+        createdAt: new Date().toISOString(),
+        updatedAt: null,
+        deletedAt: null,
       };
 
-      if (addBrand) {
-        addBrand(newBrandData);
-      }
+      const created = await addBrand(newBrandData);
 
       setModalConfig({
         show: true,
         title: '¡ Marca Agregada !',
-        message: `La marca "${trimmedName}" con ID #${currentId} se agregó exitosamente.`
+        message: `La marca "${trimmedName}" se guardó en Firestore (ID: ${created.id}).`,
       });
 
       handleReset();
@@ -167,7 +178,7 @@ export function useBrandPage() {
       setModalConfig({
         show: true,
         title: '¡ Error !',
-        message: `Ocurrió un error: ${error.message}`
+        message: `Ocurrió un error: ${error.message}`,
       });
     } finally {
       setUploading(false);
@@ -175,7 +186,6 @@ export function useBrandPage() {
   };
 
   return {
-    nextId,
     formData,
     imageFile,
     uploading,
@@ -185,6 +195,6 @@ export function useBrandPage() {
     handleFileChange,
     handleReset,
     handleSubmit,
-    handleCustomInvalid
+    handleCustomInvalid,
   };
 }

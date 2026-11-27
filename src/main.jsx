@@ -6,14 +6,20 @@
   Date: 2026-09-30
 ========================================================================== */
 
+
 // Importaciones
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import React from 'react';
 
+// Base de datos
+//import { doc, getDoc } from "firebase/firestore";
+//import { db } from "./firebase/config";
+
 // Contextos
-import { AuthProvider } from './context/AuthContext/AuthContext';
-import { DataProvider } from './context/DataContext/DataContext';
+import { AuthProvider } from './context/Authentication/AuthContext.jsx';
+import { UsersProvider } from './context/Users/UsersContext';
+import { DataProvider } from './context/Data/DataContext.jsx';
 
 // Probar que pasa al cambiar el orden de los imports, si se rompe la app o no
 // Estilos
@@ -30,9 +36,11 @@ createRoot(document.getElementById('root')).render(
   <StrictWrapper>
     <BrowserRouter>
       <AuthProvider>
-        <DataProvider>
-          <App />
-        </DataProvider>
+        <UsersProvider>
+          <DataProvider>
+            <App />
+          </DataProvider>
+        </UsersProvider>
       </AuthProvider>
     </BrowserRouter>
   </StrictWrapper>

@@ -1,7 +1,7 @@
 /* ==========================================================================
   Componente CustomFileInput.jsx
   Descripcion: Campo selector de archivos reutilizable.
-    ProductPage, TEamPage, etc.
+    ProductPage, TeamPage, etc.
   Autor: Silvio Jorda
   Fecha: 2026-09-30
 ========================================================================== */

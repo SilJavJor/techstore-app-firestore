@@ -7,6 +7,13 @@
 ========================================================================== */
 
 // Importaciones
+/* ==========================================================================
+  Componente BrandPage.jsx
+  Descripción: Página para el alta de Marcas en Firestore con subida a ImgBB.
+  Autor: Silvio Jorda
+  Fecha: 2026-11-25
+========================================================================== */
+
 import { Container, Card, Form, Button } from 'react-bootstrap';
 import { useBrandPage } from './useBrandPage';
 import { CustomFileInput } from '../../components/UI/CustomFileInput/CustomFileInput';
@@ -14,7 +21,6 @@ import { BroomIcon } from '../../components/UI/Icons/BroomIcon/BroomIcon';
 import { CheckIcon } from '../../components/UI/Icons/CheckIcon/CheckIcon';
 import { MessageBtnAccept } from '../Modal/MessageBtnAccept/MessageBtnAccept';
 
-// Estilos
 import styles from './BrandPage.module.css';
 import '../../styles/Forms/Globals.css';
 import '../../styles/Titles/Titles.css';
@@ -23,7 +29,6 @@ import '../../styles/Buttons/ActionButtons.css';
 
 export function BrandPage() {
   const {
-    nextId,
     formData,
     imageFile,
     uploading,
@@ -33,7 +38,7 @@ export function BrandPage() {
     handleFileChange,
     handleReset,
     handleSubmit,
-    handleCustomInvalid
+    handleCustomInvalid,
   } = useBrandPage();
 
   return (
@@ -47,17 +52,6 @@ export function BrandPage() {
           </p>
 
           <Form onSubmit={handleSubmit} className="d-flex flex-column gap-3">
-            <Form.Group controlId="id">
-              <Form.Label className="label">ID de Marca (Auto-generado)</Form.Label>
-
-              <Form.Control
-                type="text"
-                value={`# ${nextId}`}
-                readOnly
-                className="readOnlyInput"
-              />
-            </Form.Group>
-
             <Form.Group controlId="name">
               <Form.Label className="label">Nombre de la marca *</Form.Label>
 

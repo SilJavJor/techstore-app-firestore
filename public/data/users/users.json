@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Silvio Jorda",
+    "email": "silvio.jorda@techstore.com",
+    "role": "admin",
+    "image": "",
+    "active": true,
+    "deleted": 0,
+    "cart": [],
+    "favorites": [],
+    "coupons": [],
+    "createdAt": "2026-11-24T14:00:00.000Z",
+    "updatedAt": null,
+    "deletedAt": null
+  }
+]

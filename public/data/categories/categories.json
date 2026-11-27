@@ -1,65 +1,90 @@
 [
   {
-    "id" : 1,
     "name" : "Motherboards",
     "description" : "",
-    "imageURL": "",
-    "createdAt": ""
+    "slug": "",
+    "image": "",
+    "active": true,
+    "deleted": 0,
+    "createdAt": null,
+    "updatedAt": null,
+    "deletedAt": null
   },
-
   {
-    "id" : 2,
     "name" : "Procesadores",
     "description" : "",
-    "imageURL" : "",
-    "createdAt": ""
+    "slug": "",
+    "image" : "",
+    "active": true,
+    "deleted": 0,
+    "createdAt": null,
+    "updatedAt": null,
+    "deletedAt": null
   },
-
   {
-    "id" : 3,
     "name" : "Memorias RAM",
     "description" : "",
-    "imageURL": "",
-    "createdAt": ""
+    "slug": "",
+    "image": "",
+    "active": true,
+    "deleted": 0,
+    "createdAt": null,
+    "updatedAt": null,
+    "deletedAt": null
   },
-
   {
-    "id" : 4,
     "name" : "Almacenamiento",
     "description" : "",
-    "imageURL" : "",
-    "createdAt": ""
+    "slug": "",
+    "image" : "",
+    "active": true,
+    "deleted": 0,
+    "createdAt": null,
+    "updatedAt": null,
+    "deletedAt": null
   },
-
   {
-    "id" : 5,
     "name" : "Placas de Video",
     "description" : "",
-    "imageURL" : "",
-    "createdAt": ""
+    "slug": "",
+    "image" : "",
+    "active": true,
+    "deleted": 0,
+    "createdAt": null,
+    "updatedAt": null,
+    "deletedAt": null
   },
-
   {
-    "id" : 6,
     "name" : "Monitores",
     "description" : "",
-    "imageURL" : "",
-    "createdAt": ""
+    "slug": "",
+    "image" : "",
+    "active": true,
+    "deleted": 0,
+    "createdAt": null,
+    "updatedAt": null,
+    "deletedAt": null
   },
-
   {
-    "id" : 7,
     "name" : "Perifericos",
     "description" : "",
-    "imageURL" : "",
-    "createdAt": ""
+    "slug": "",
+    "image" : "",
+    "active": true,
+    "deleted": 0,
+    "createdAt": null,
+    "updatedAt": null,
+    "deletedAt": null
   },
-
   {
-    "id": 8,
     "name": "Componentes de PC",
     "description": "",
-    "imageURL": "",
-    "createdAt": ""
+    "slug": "",
+    "image": "",
+    "active": true,
+    "deleted": 0,
+    "createdAt": null,
+    "updatedAt": null,
+    "deletedAt": null
   }
 ]

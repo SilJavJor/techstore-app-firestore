@@ -7,6 +7,14 @@
 ========================================================================== */
 
 // Importaciones
+
+/* ==========================================================================
+  Componente CategoryPage.jsx
+  Descripción: Página para el Alta de Categorías en Firestore con subida a ImgBB.
+  Autor: Silvio Jorda
+  Fecha: 2026-11-25
+========================================================================== */
+
 import { Container, Card, Form, Button } from 'react-bootstrap';
 import { useCategoryPage } from './useCategoryPage';
 import { CustomFileInput } from '../../components/UI/CustomFileInput/CustomFileInput';
@@ -14,7 +22,6 @@ import { BroomIcon } from '../../components/UI/Icons/BroomIcon/BroomIcon';
 import { CheckIcon } from '../../components/UI/Icons/CheckIcon/CheckIcon';
 import { MessageBtnAccept } from '../Modal/MessageBtnAccept/MessageBtnAccept';
 
-// Estilos
 import styles from './CategoryPage.module.css';
 import '../../styles/Forms/Globals.css';
 import '../../styles/Titles/Titles.css';
@@ -23,7 +30,6 @@ import '../../styles/Buttons/ActionButtons.css';
 
 export function CategoryPage() {
   const {
-    nextId,
     categoryData,
     imageFile,
     uploading,
@@ -33,7 +39,7 @@ export function CategoryPage() {
     handleFileChange,
     handleReset,
     handleSubmit,
-    handleCustomInvalid
+    handleCustomInvalid,
   } = useCategoryPage();
 
   return (
@@ -47,17 +53,6 @@ export function CategoryPage() {
           </p>
 
           <Form onSubmit={handleSubmit} className="d-flex flex-column gap-3">
-            <Form.Group controlId="id">
-              <Form.Label className="label">ID de Categoría (Auto-generado)</Form.Label>
-
-              <Form.Control
-                type="text"
-                value={`# ${nextId}`}
-                readOnly
-                className="readOnlyInput"
-              />
-            </Form.Group>
-
             <Form.Group controlId="name">
               <Form.Label className="label">Nombre de la categoría *</Form.Label>
 

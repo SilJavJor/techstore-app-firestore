@@ -7,30 +7,32 @@
 ========================================================================== */
 
 // Importaciones
-import { useState } from 'react';
+/* ==========================================================================
+  Hook: useProductPage.js
+  Descripción: Encapsula la lógica de estado, categorías, marcas, validación,
+    subida de imagen a ImgBB y alta de productos en Firestore.
+  Autor: Silvio Jorda
+  Fecha: 2026-11-25
+========================================================================== */
 
-// Contextos
+import { useState } from 'react';
 import { useProducts } from '../../context/Products/ProductsContext';
 import { useCategories } from '../../context/Categories/CategoriesContext';
 import { useBrands } from '../../context/Brands/BrandsContext';
 
 export function useProductPage() {
-  const { addProduct, getNextProductId } = useProducts();
-
+  const { addProduct } = useProducts();
   const { categories, loadingCategories, errorCategories } = useCategories();
-
   const { brands, loadingBrands, errorBrands } = useBrands();
-
-  const nextId = getNextProductId ? getNextProductId() : '-';
 
   const [productData, setProductData] = useState({
     name: '',
-    category: '',
-    brand: '',
+    categoryId: '',
+    brandId: '',
     price: '',
     stock: '',
     image: '',
-    description: ''
+    description: '',
   });
 
   const [imageFile, setImageFile] = useState(null);
@@ -39,7 +41,7 @@ export function useProductPage() {
   const [modalConfig, setModalConfig] = useState({
     show: false,
     title: '',
-    message: ''
+    message: '',
   });
 
   const closeModal = () => setModalConfig({ show: false, title: '', message: '' });
@@ -54,30 +56,53 @@ export function useProductPage() {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-
     setProductData((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleFileChange = (e) => {
     if (e.target.files && e.target.files[0]) {
       setImageFile(e.target.files[0]);
+    } else {
+      setImageFile(null);
     }
   };
 
   const handleReset = () => {
     setProductData({
       name: '',
-      category: '',
-      brand: '',
+      categoryId: '',
+      brandId: '',
       price: '',
       stock: '',
       image: '',
-      description: ''
+      description: '',
     });
     setImageFile(null);
 
     const fileInput = document.getElementById('archiveImage');
     if (fileInput) fileInput.value = '';
+  };
+
+  const uploadToImgBB = async (file) => {
+    const apiKey = import.meta.env.VITE_IMGBB_API_KEY;
+    if (!apiKey) {
+      throw new Error('La API Key de ImgBB no está definida en el archivo .env');
+    }
+
+    const uploadData = new FormData();
+    uploadData.append('image', file);
+
+    const response = await fetch(`https://api.imgbb.com/1/upload?key=${apiKey}`, {
+      method: 'POST',
+      body: uploadData,
+    });
+
+    const data = await response.json();
+    if (!response.ok || !data?.success) {
+      throw new Error(data?.error?.message || 'Error al subir la imagen a ImgBB.');
+    }
+
+    return data.data?.display_url || data.data?.url || '';
   };
 
   const handleSubmit = async (e) => {
@@ -89,25 +114,25 @@ export function useProductPage() {
       setModalConfig({
         show: true,
         title: '¡ Atención !',
-        message: 'El nombre del producto no puede estar vacío.'
+        message: 'El nombre del producto no puede estar vacío.',
       });
       return;
     }
 
-    if (!productData.brand) {
+    if (!productData.brandId) {
       setModalConfig({
         show: true,
         title: '¡ Atención !',
-        message: 'Por favor, seleccioná una marca para el producto.'
+        message: 'Por favor, seleccioná una marca para el producto.',
       });
       return;
     }
 
-    if (!productData.category) {
+    if (!productData.categoryId) {
       setModalConfig({
         show: true,
         title: '¡ Atención !',
-        message: 'Por favor, seleccioná una categoría para el producto.'
+        message: 'Por favor, seleccioná una categoría para el producto.',
       });
       return;
     }
@@ -119,7 +144,7 @@ export function useProductPage() {
       setModalConfig({
         show: true,
         title: '¡ Precio Inválido !',
-        message: 'El precio del producto debe ser mayor a $ 0.'
+        message: 'El precio del producto debe ser mayor a $ 0.',
       });
       return;
     }
@@ -128,57 +153,48 @@ export function useProductPage() {
       setModalConfig({
         show: true,
         title: '¡ Stock Inválido !',
-        message: 'El stock disponible no puede ser negativo.'
+        message: 'El stock disponible no puede ser negativo.',
       });
       return;
     }
 
-    const currentId = nextId;
-    let imageUrl = productData.image;
+    const selectedBrand = brands?.find((b) => String(b.id) === String(productData.brandId));
+    const selectedCategory = categories?.find(
+      (c) => String(c.id) === String(productData.categoryId)
+    );
+
+    let imageUrl = productData.image.trim();
 
     try {
       setUploading(true);
 
       if (imageFile) {
-        const formData = new FormData();
-        formData.append('image', imageFile);
-
-        const apiKey = import.meta.env.VITE_IMGBB_API_KEY;
-
-        if (!apiKey) {
-          throw new Error('La API Key de ImgBB no está definida en el archivo .env');
-        }
-
-        const response = await fetch(`https://api.imgbb.com/1/upload?key=${apiKey}`, {
-          method: 'POST',
-          body: formData
-        });
-
-        const data = await response.json();
-
-        if (!data.success) {
-          throw new Error(data.error?.message || 'Error al subir la imagen a ImgBB.');
-        }
-
-        imageUrl = data.data.url;
+        imageUrl = await uploadToImgBB(imageFile);
       }
 
-      if (addProduct) {
-        addProduct({
-          name: trimmedName,
-          category: productData.category,
-          brand: productData.brand,
-          price: numericPrice,
-          stock: numericStock,
-          image: imageUrl || 'https://via.placeholder.com/300',
-          description: productData.description.trim()
-        });
-      }
+      const created = await addProduct({
+        name: trimmedName,
+        brandId: String(productData.brandId),
+        categoryId: String(productData.categoryId),
+        brandSlug: String(selectedBrand?.slug || '').trim().toLowerCase(),
+        categorySlug: String(selectedCategory?.slug || '').trim().toLowerCase(),
+        brand: selectedBrand?.name || '',
+        category: selectedCategory?.name || '',
+        price: numericPrice,
+        stock: numericStock,
+        image: imageUrl,
+        description: productData.description.trim(),
+        active: true,
+        deleted: 0,
+        createdAt: new Date().toISOString(),
+        updatedAt: null,
+        deletedAt: null,
+      });
 
       setModalConfig({
         show: true,
         title: '¡ Producto Registrado !',
-        message: `El producto "${trimmedName}" con ID #${currentId} se cargó exitosamente con su categoría y marca.`
+        message: `El producto "${trimmedName}" se guardó en Firestore (ID: ${created.id}).`,
       });
 
       handleReset();
@@ -188,7 +204,7 @@ export function useProductPage() {
       setModalConfig({
         show: true,
         title: '¡ Error !',
-        message: `Ocurrió un error: ${error.message}`
+        message: `Ocurrió un error: ${error.message}`,
       });
     } finally {
       setUploading(false);
@@ -196,7 +212,6 @@ export function useProductPage() {
   };
 
   return {
-    nextId,
     productData,
     categories,
     loadingCategories,
@@ -212,6 +227,6 @@ export function useProductPage() {
     handleFileChange,
     handleReset,
     handleSubmit,
-    handleCustomInvalid
+    handleCustomInvalid,
   };
 }

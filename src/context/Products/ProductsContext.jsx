@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/set-state-in-effect */
 /* ==========================================================================
   Componente ProductContext.jsx
   Descripción: Sub-contexto independiente para el catálogo de productos
@@ -8,160 +7,165 @@
 ========================================================================== */
 
 // Importaciones
-import { createContext, useContext, useState, useEffect } from 'react';
+/* ==========================================================================
+  Componente ProductsContext.jsx
+  Descripción: Contexto de productos con soporte para borrado lógico
+    (softDeleteProduct), restauración (restoreProduct) y borrado físico
+    (hardDeleteProduct).
+  Autor: Silvio Jorda
+  Fecha: 2026-11-23
+========================================================================== */
 
-// Creacion del Contexto de Productos
+/* ==========================================================================
+  Componente ProductsContext.jsx
+  Descripción: Contexto de administración de productos conectado a Firestore
+    con CRUD, borrado lógico, restauración, borrado físico, limpieza y seed.
+  Autor: Silvio Jorda
+  Fecha: 2026-11-25
+========================================================================== */
+
+/* eslint-disable react-hooks/set-state-in-effect */
+import { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
+import {
+  fetchProducts,
+  createProduct,
+  updateProduct as updateProductService,
+  softDeleteProduct as softDeleteProductService,
+  restoreProduct as restoreProductService,
+  hardDeleteProduct as hardDeleteProductService,
+  clearAllProducts,
+  seedProducts,
+} from '../../services/ApiServiceProducts/apiServiceProducts';
+
 const ProductsContext = createContext();
 
-// Hook para consumir el contexto fácilmente
 // eslint-disable-next-line react-refresh/only-export-components
 export function useProducts() {
   const context = useContext(ProductsContext);
-
   if (!context) {
-    throw new Error('useProducts debe ser usado dentro de un ProductProvider');
+    throw new Error('useProducts debe ser usado dentro de un ProductsProvider');
   }
-
   return context;
-};
+}
 
-// Proveedor del contexto
 export function ProductsProvider({ children }) {
-  const [products, setProducts] = useState([]);
-
+  const [allProducts, setAllProducts] = useState([]);
   const [loadingProducts, setLoadingProducts] = useState(true);
-
   const [errorProducts, setErrorProducts] = useState(null);
 
-  {/*
-  useEffect(() => {
-    const savedProducts = localStorage.getItem('techstore_products');
-
-    if (savedProducts) {
-      try {
-        setProducts(JSON.parse(savedProducts));
-
-        setLoadingProducts(false);
-
-        return;
-      } catch (e) {
-        console.error('Error al parsear productos de localStorage:', e);
-      }
-    }
-
-    // Lectura del archivo
-    fetch('/data/products/products.json')
-      .then((res) => {
-        if (!res.ok) throw new Error('Error al cargar la lista de productos');
-
-        return res.json();
-      })
-      .then((data) => {
-        setProducts(data);
-
-        localStorage.setItem('techstore_products', JSON.stringify(data));
-
-        setLoadingProducts(false);
-      })
-      .catch((err) => {
-        setErrorProducts(err.message);
-
-        setLoadingProducts(false);
-      });
-  }, []);
-  */}
-
-  useEffect(() => {
-  const loadProducts = async () => {
-    setLoading(true);
+  const loadProducts = useCallback(async () => {
+    setLoadingProducts(true);
+    setErrorProducts(null);
     try {
       const data = await fetchProducts();
-      setProducts(data);
+      setAllProducts(data);
     } catch (error) {
       console.error('Error al cargar productos desde Firestore:', error);
+      setErrorProducts(error.message);
     } finally {
-      setLoading(false);
+      setLoadingProducts(false);
     }
+  }, []);
+
+  useEffect(() => {
+    loadProducts();
+  }, [loadProducts]);
+
+  const products = useMemo(
+    () => allProducts.filter((p) => Number(p.deleted) !== 1 && p.active !== false),
+    [allProducts]
+  );
+
+  const deletedProducts = useMemo(
+    () => allProducts.filter((p) => Number(p.deleted) === 1 || p.active === false),
+    [allProducts]
+  );
+
+  const addProduct = async (newProductData) => {
+    const created = await createProduct(newProductData);
+    setAllProducts((prev) => [created, ...prev]);
+    return created;
   };
 
-  loadProducts();
-}, []);
-
-  const saveProductsLocally = (updatedList) => {
-    setProducts(updatedList);
-
-    localStorage.setItem('techstore_products', JSON.stringify(updatedList));
-  };
-
-  const getNextProductId = () => {
-    if (!products || products.length === 0) return '1';
-
-    const numericIds = products.map((p) => Number(p.id)).filter((id) => !isNaN(id));
-
-    return String(numericIds.length > 0 ? Math.max(...numericIds) + 1 : 1);
-  };
-
-  // Create / Creacion
-  const addProduct = (newProductData) => {
-    const nextId = getNextProductId();
-
-    const completeProduct = { id: nextId, ...newProductData };
-
-    const updated = [completeProduct, ...products];
-
-    saveProductsLocally(updated);
-
-    return completeProduct;
-  };
-
-  // Update / Modificacion
-  const updateProduct = (id, updatedData) => {
-    const updated = products.map((product) =>
-      String(product.id) === String(id) ? { ...product, ...updatedData } : product
+  const updateProduct = async (id, updatedData) => {
+    const updated = await updateProductService(id, updatedData);
+    setAllProducts((prev) =>
+      prev.map((product) =>
+        String(product.id) === String(id) ? { ...product, ...updated } : product
+      )
     );
+    return { success: true, product: updated };
+  };
 
-    saveProductsLocally(updated);
-
+  const softDeleteProduct = async (id) => {
+    const { active, deleted, deletedAt, updatedAt } = await softDeleteProductService(id);
+    setAllProducts((prev) =>
+      prev.map((p) =>
+        String(p.id) === String(id)
+          ? { ...p, active, deleted, deletedAt, updatedAt }
+          : p
+      )
+    );
     return { success: true };
   };
 
-  // Delete / Eliminacion
-  const deleteProduct = (id) => {
-    const updated = products.filter((p) => String(p.id) !== String(id));
-
-    saveProductsLocally(updated);
-
+  const restoreProduct = async (id) => {
+    const { active, deleted, deletedAt, updatedAt } = await restoreProductService(id);
+    setAllProducts((prev) =>
+      prev.map((p) =>
+        String(p.id) === String(id)
+          ? { ...p, active, deleted, deletedAt, updatedAt }
+          : p
+      )
+    );
     return { success: true };
   };
 
-  // Limpiar LocalStorage
-  const clearProducts = () => {
-    setProducts([]);
-
-    // localStorage.removeItem('techstore_products');
-    localStorage.setItem('techstore_products', JSON.stringify([]));
+  const hardDeleteProduct = async (id) => {
+    await hardDeleteProductService(id);
+    setAllProducts((prev) => prev.filter((p) => String(p.id) !== String(id)));
+    return { success: true };
   };
 
-  // Reestablecer LocalStorage
-  const resetProducts = (newList) => {
-    saveProductsLocally(newList);
+  const clearProducts = async () => {
+    const deletedCount = await clearAllProducts();
+    setAllProducts([]);
+    return deletedCount;
   };
 
-return (
+  const seedAllProducts = async (list = []) => {
+    const insertedCount = await seedProducts(list);
+    await loadProducts();
+    return insertedCount;
+  };
+
+  const resetProducts = async (newList = []) => {
+    await clearAllProducts();
+    await seedProducts(newList);
+    await loadProducts();
+  };
+
+  return (
     <ProductsContext.Provider
       value={{
         products,
+        allProducts,
+        deletedProducts,
         loadingProducts,
         errorProducts,
-        getNextProductId,
+        loadProducts,
         addProduct,
         updateProduct,
-        deleteProduct,
+        deleteProduct: softDeleteProduct,
+        softDeleteProduct,
+        restoreProduct,
+        hardDeleteProduct,
         clearProducts,
-        resetProducts
+        seedAllProducts,
+        resetProducts,
       }}
     >
       {children}
     </ProductsContext.Provider>
   );
-};
+}

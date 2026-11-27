@@ -7,15 +7,19 @@
 ========================================================================== */
 
 // Importaciones
-import { useState } from 'react';
+/* ==========================================================================
+  Hook: useTeamPage.js
+  Descripción: Encapsula la lógica de estado, validación, subida de foto
+    a ImgBB y alta de integrantes en Firestore para TeamPage.
+  Autor: Silvio Jorda
+  Fecha: 2026-11-25
+========================================================================== */
 
-// Contexto
+import { useState } from 'react';
 import { useTeam } from '../../context/Teams/TeamsContext';
 
 export function useTeamPage() {
-  const { team, addTeamMember, getNextTeamId } = useTeam();
-
-  const nextId = getNextTeamId ? getNextTeamId() : '-';
+  const { allTeam, addTeamMember } = useTeam();
 
   const [formData, setFormData] = useState({
     name: '',
@@ -23,7 +27,7 @@ export function useTeamPage() {
     email: '',
     linkedin: '',
     github: '',
-    bio: ''
+    bio: '',
   });
 
   const [imageFile, setImageFile] = useState(null);
@@ -32,12 +36,11 @@ export function useTeamPage() {
   const [modalConfig, setModalConfig] = useState({
     show: false,
     title: '',
-    message: ''
+    message: '',
   });
 
   const closeModal = () => setModalConfig({ show: false, title: '', message: '' });
 
-  // Helper para mensajes nativos de HTML5 personalizados
   const handleCustomInvalid = (e, customMsg, typeMismatchMsg) => {
     if (e.target.validity.valueMissing) {
       e.target.setCustomValidity(customMsg || 'Por favor, completá este campo.');
@@ -48,16 +51,17 @@ export function useTeamPage() {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-
     setFormData((prev) => ({
       ...prev,
-      [name]: value
+      [name]: value,
     }));
   };
 
   const handleFileChange = (e) => {
     if (e.target.files && e.target.files[0]) {
       setImageFile(e.target.files[0]);
+    } else {
+      setImageFile(null);
     }
   };
 
@@ -68,7 +72,7 @@ export function useTeamPage() {
       email: '',
       linkedin: '',
       github: '',
-      bio: ''
+      bio: '',
     });
     setImageFile(null);
 
@@ -76,18 +80,40 @@ export function useTeamPage() {
     if (fileInput) fileInput.value = '';
   };
 
+  const uploadToImgBB = async (file) => {
+    const apiKey = import.meta.env.VITE_IMGBB_API_KEY;
+    if (!apiKey) {
+      throw new Error('La API Key de ImgBB no está definida en el archivo .env');
+    }
+
+    const uploadData = new FormData();
+    uploadData.append('image', file);
+
+    const response = await fetch(`https://api.imgbb.com/1/upload?key=${apiKey}`, {
+      method: 'POST',
+      body: uploadData,
+    });
+
+    const data = await response.json();
+    if (!response.ok || !data?.success) {
+      throw new Error(data?.error?.message || 'Error al subir la imagen a ImgBB.');
+    }
+
+    return data.data?.display_url || data.data?.url || '';
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     const trimmedName = formData.name.trim();
-    const trimmedRole = formData.role.trim();
-    const trimmedEmail = formData.email.trim();
+    const trimmedRole = formData.role.trim().replace(/\s+/g, ' ');
+    const trimmedEmail = formData.email.trim().toLowerCase();
 
     if (!trimmedName || !trimmedRole || !trimmedEmail) {
       setModalConfig({
         show: true,
         title: '¡ Atención !',
-        message: 'Por favor, completá los campos obligatorios (Nombre, Rol y Email).'
+        message: 'Por favor, completá los campos obligatorios (Nombre, Rol y Email).',
       });
       return;
     }
@@ -97,7 +123,7 @@ export function useTeamPage() {
       setModalConfig({
         show: true,
         title: '¡ Correo Inválido !',
-        message: 'Por favor, ingresá una dirección de correo electrónico válida.'
+        message: 'Por favor, ingresá una dirección de correo electrónico válida.',
       });
       return;
     }
@@ -106,67 +132,50 @@ export function useTeamPage() {
       setModalConfig({
         show: true,
         title: '¡ Falta Foto de Perfil !',
-        message: 'Por favor, seleccioná una foto de perfil para el integrante.'
+        message: 'Por favor, seleccioná una foto de perfil para el integrante.',
       });
       return;
     }
 
-    // Duplicación de Email
-    const isDuplicate = team?.some(
-      (member) => member.email?.toLowerCase() === trimmedEmail.toLowerCase()
+    const isDuplicate = allTeam?.some(
+      (member) =>
+        Number(member.deleted) !== 1 &&
+        String(member.email || '').toLowerCase() === trimmedEmail
     );
 
     if (isDuplicate) {
       setModalConfig({
         show: true,
         title: '¡ Integrante Duplicado !',
-        message: `El integrante con el correo "${trimmedEmail}" ya se encuentra registrado.`
+        message: `El integrante con el correo "${trimmedEmail}" ya se encuentra registrado.`,
       });
       return;
     }
 
-    const currentId = nextId;
-
     try {
       setUploading(true);
 
-      const uploadData = new FormData();
-      uploadData.append('image', imageFile);
+      const imageUrl = await uploadToImgBB(imageFile);
 
-      const apiKey = import.meta.env.VITE_IMGBB_API_KEY;
-
-      if (!apiKey) {
-        throw new Error('La API Key de ImgBB no está definida en el archivo .env');
-      }
-
-      const response = await fetch(`https://api.imgbb.com/1/upload?key=${apiKey}`, {
-        method: 'POST',
-        body: uploadData
+      const created = await addTeamMember({
+        name: trimmedName,
+        role: trimmedRole,
+        email: trimmedEmail,
+        linkedin: formData.linkedin.trim(),
+        github: formData.github.trim(),
+        bio: formData.bio.trim(),
+        image: imageUrl,
+        active: true,
+        deleted: 0,
+        createdAt: new Date().toISOString(),
+        updatedAt: null,
+        deletedAt: null,
       });
-
-      const data = await response.json();
-      if (!data.success) {
-        throw new Error(data.error?.message || 'Error al subir la imagen a ImgBB.');
-      }
-
-      const imageUrl = data.data.url;
-
-      if (addTeamMember) {
-        addTeamMember({
-          name: trimmedName,
-          role: trimmedRole,
-          email: trimmedEmail,
-          linkedin: formData.linkedin.trim(),
-          github: formData.github.trim(),
-          photo: imageUrl,
-          bio: formData.bio.trim()
-        });
-      }
 
       setModalConfig({
         show: true,
         title: '¡ Integrante Agregado !',
-        message: `"${trimmedName}" (ID #${currentId}) ha sido agregado al equipo exitosamente con su foto en ImgBB.`
+        message: `"${trimmedName}" se guardó en Firestore (ID: ${created.id}) con su foto en ImgBB.`,
       });
 
       handleReset();
@@ -176,7 +185,7 @@ export function useTeamPage() {
       setModalConfig({
         show: true,
         title: '¡ Error !',
-        message: `Ocurrió un error: ${error.message}`
+        message: `Ocurrió un error: ${error.message}`,
       });
     } finally {
       setUploading(false);
@@ -184,7 +193,6 @@ export function useTeamPage() {
   };
 
   return {
-    nextId,
     formData,
     imageFile,
     uploading,
@@ -194,6 +202,6 @@ export function useTeamPage() {
     handleFileChange,
     handleReset,
     handleSubmit,
-    handleCustomInvalid
+    handleCustomInvalid,
   };
 }

@@ -9,6 +9,14 @@
 ========================================================================== */
 
 // Importaciones
+/* ==========================================================================
+  Componente ProductPage.jsx
+  Descripción: Página para el alta de productos en Firestore. Obtiene
+    dinámicamente las marcas y categorías registradas y sube imágenes a ImgBB.
+  Autor: Silvio Jorda
+  Fecha: 2026-11-25
+========================================================================== */
+
 import { Container, Card, Form, Row, Col, Button, Spinner, Alert } from 'react-bootstrap';
 import { useProductPage } from './useProductPage';
 import { CustomFileInput } from '../../components/UI/CustomFileInput/CustomFileInput';
@@ -16,7 +24,6 @@ import { BroomIcon } from '../../components/UI/Icons/BroomIcon/BroomIcon';
 import { CheckIcon } from '../../components/UI/Icons/CheckIcon/CheckIcon';
 import { MessageBtnAccept } from '../Modal/MessageBtnAccept/MessageBtnAccept';
 
-// Estilos
 import styles from './ProductPage.module.css';
 import '../../styles/Forms/Globals.css';
 import '../../styles/Titles/Titles.css';
@@ -25,7 +32,6 @@ import '../../styles/Buttons/ActionButtons.css';
 
 export function ProductPage() {
   const {
-    nextId,
     productData,
     categories,
     loadingCategories,
@@ -41,7 +47,7 @@ export function ProductPage() {
     handleFileChange,
     handleReset,
     handleSubmit,
-    handleCustomInvalid
+    handleCustomInvalid,
   } = useProductPage();
 
   return (
@@ -55,18 +61,6 @@ export function ProductPage() {
           </p>
 
           <Form onSubmit={handleSubmit} className="d-flex flex-column gap-3">
-            {/* ID Auto-generado */}
-            <Form.Group controlId="id">
-              <Form.Label className="label">ID de Producto (Auto-generado)</Form.Label>
-
-              <Form.Control
-                type="text"
-                value={`# ${nextId}`}
-                readOnly
-                className="readOnlyInput"
-              />
-            </Form.Group>
-
             {/* Nombre del Producto */}
             <Form.Group controlId="name">
               <Form.Label className="label">Nombre del Producto *</Form.Label>
@@ -89,13 +83,12 @@ export function ProductPage() {
             <Row className="g-3">
               {/* Marca */}
               <Col md={6}>
-                <Form.Group controlId="brand">
+                <Form.Group controlId="brandId">
                   <Form.Label className="label">Marca *</Form.Label>
 
                   {loadingBrands ? (
                     <div className="d-flex align-items-center gap-2 py-2">
                       <Spinner animation="border" size="sm" style={{ color: '#8de2d6' }} />
-
                       <span className="text-muted small">Cargando...</span>
                     </div>
                   ) : errorBrands ? (
@@ -104,8 +97,8 @@ export function ProductPage() {
                     </Alert>
                   ) : (
                     <Form.Select
-                      name="brand"
-                      value={productData.brand}
+                      name="brandId"
+                      value={productData.brandId}
                       onChange={handleChange}
                       required
                       className="input"
@@ -114,19 +107,11 @@ export function ProductPage() {
                     >
                       <option value="">Seleccioná una marca...</option>
                       {brands &&
-                        brands.map((b, index) => {
-                          const brandName =
-                            typeof b === 'string'
-                              ? b
-                              : b.name || b.nombre || b.slug || `Marca #${b.id || index}`;
-                          const brandKey = typeof b === 'object' && b.id ? b.id : index;
-
-                          return (
-                            <option key={brandKey} value={brandName}>
-                              {brandName}
-                            </option>
-                          );
-                        })}
+                        brands.map((b) => (
+                          <option key={b.id} value={b.id}>
+                            {b.name}
+                          </option>
+                        ))}
                     </Form.Select>
                   )}
                 </Form.Group>
@@ -134,13 +119,12 @@ export function ProductPage() {
 
               {/* Categoría */}
               <Col md={6}>
-                <Form.Group controlId="category">
+                <Form.Group controlId="categoryId">
                   <Form.Label className="label">Categoría *</Form.Label>
 
                   {loadingCategories ? (
                     <div className="d-flex align-items-center gap-2 py-2">
                       <Spinner animation="border" size="sm" style={{ color: '#8de2d6' }} />
-
                       <span className="text-muted small">Cargando...</span>
                     </div>
                   ) : errorCategories ? (
@@ -149,8 +133,8 @@ export function ProductPage() {
                     </Alert>
                   ) : (
                     <Form.Select
-                      name="category"
-                      value={productData.category}
+                      name="categoryId"
+                      value={productData.categoryId}
                       onChange={handleChange}
                       required
                       className="input"
@@ -159,19 +143,11 @@ export function ProductPage() {
                     >
                       <option value="">Seleccioná una categoría...</option>
                       {categories &&
-                        categories.map((cat, index) => {
-                          const catName =
-                            typeof cat === 'string'
-                              ? cat
-                              : cat.name || cat.nombre || cat.slug || `Categoría #${cat.id || index}`;
-                          const catKey = typeof cat === 'object' && cat.id ? cat.id : index;
-
-                          return (
-                            <option key={catKey} value={catName}>
-                              {catName}
-                            </option>
-                          );
-                        })}
+                        categories.map((cat) => (
+                          <option key={cat.id} value={cat.id}>
+                            {cat.name}
+                          </option>
+                        ))}
                     </Form.Select>
                   )}
                 </Form.Group>
@@ -180,7 +156,6 @@ export function ProductPage() {
 
             {/* Precio y Stock */}
             <Row className="g-3">
-              {/* Precio */}
               <Col md={6}>
                 <Form.Group controlId="price">
                   <Form.Label className="label">Precio ($) *</Form.Label>
@@ -224,7 +199,11 @@ export function ProductPage() {
             {/* Subida de Imagen por Archivo */}
             <CustomFileInput
               controlId="archiveImage"
-              label={<>Imagen de Producto <span className="text-muted fw-normal">(Subida a ImgBB)</span></>}
+              label={
+                <>
+                  Imagen de Producto <span className="text-muted fw-normal">(Subida a ImgBB)</span>
+                </>
+              }
               onChange={handleFileChange}
             />
 
@@ -261,12 +240,10 @@ export function ProductPage() {
             </Form.Group>
 
             <div className="d-flex gap-3 mt-3">
-              {/* Limpiar */}
               <Button type="button" className="cleanBtn" onClick={handleReset} disabled={uploading}>
                 <BroomIcon /> Limpiar
               </Button>
 
-              {/* Guardar */}
               <Button type="submit" className="submitBtn" disabled={uploading}>
                 <CheckIcon /> {uploading ? 'Guardando...' : 'Guardar'}
               </Button>
@@ -275,7 +252,6 @@ export function ProductPage() {
         </Card.Body>
       </Card>
 
-      {/* Modal de confirmación */}
       <MessageBtnAccept
         isOpen={modalConfig.show}
         onClose={closeModal}

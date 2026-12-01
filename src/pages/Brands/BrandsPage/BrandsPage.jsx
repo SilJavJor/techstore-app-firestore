@@ -14,6 +14,7 @@ import { Container, Card, Table, Badge, Button, Form, Row, Col, Spinner, Alert }
 import { useBrandsPage } from './useBrandsPage';
 import { MessageBtnAccept } from '../../Modal/MessageBtnAccept/MessageBtnAccept';
 
+// Estilos
 import styles from './BrandsPage.module.css';
 import '../../../styles/Inputs/Inputs.css';
 
@@ -47,6 +48,7 @@ export function BrandsPage() {
       <Card className={`border-0 p-4 shadow-lg ${styles.card}`}>
         <Card.Body>
           <h1 className={styles.title}>Administración de Marcas</h1>
+
           <p className={styles.subtitle}>
             Altas, Bajas, Modificaciones, Listado de Marcas en Firestore
           </p>

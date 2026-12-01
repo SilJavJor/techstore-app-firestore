@@ -1,13 +1,16 @@
 /* ==========================================================================
   Hook: useAddBrandPage.js
-  Descripción: Encapsula estado, subida de imagen a ImgBB, validación y alta
+  Descripcion: Encapsula estado, subida de imagen a ImgBB, validación y alta
     de marcas en Firestore.
-  Autor: Silvio Jorda
-  Fecha: 2026-11-30
+  Autor: Silvio Jorda 
+  Date: 2026-09-30
 ========================================================================== */
 
+// Importaciones
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+
+// Contexto
 import { useBrands } from '../../../context/Brands/BrandsContext';
 
 const INITIAL_FORM = {
@@ -26,10 +29,13 @@ const formatSlug = (value) =>
 
 export function useAddBrandPage() {
   const navigate = useNavigate();
+
   const { allBrands, addBrand } = useBrands();
 
   const [formData, setFormData] = useState(INITIAL_FORM);
+
   const [imageFile, setImageFile] = useState(null);
+
   const [uploading, setUploading] = useState(false);
 
   const [modalConfig, setModalConfig] = useState({
@@ -84,9 +90,11 @@ export function useAddBrandPage() {
 
   const handleReset = () => {
     setFormData(INITIAL_FORM);
+
     setImageFile(null);
 
     const fileInput = document.getElementById('archiveImage');
+
     if (fileInput) fileInput.value = '';
   };
 
@@ -96,7 +104,9 @@ export function useAddBrandPage() {
 
   const closeModal = () => {
     const shouldRedirect = modalConfig.redirectOnClose;
+
     setModalConfig({ show: false, title: '', message: '', redirectOnClose: false });
+
     if (shouldRedirect) {
       navigate('/brands');
     }
@@ -104,11 +114,13 @@ export function useAddBrandPage() {
 
   const uploadToImgBB = async (file) => {
     const apiKey = import.meta.env.VITE_IMGBB_API_KEY;
+
     if (!apiKey) {
       throw new Error('La API Key de ImgBB no está definida en el archivo .env');
     }
 
     const uploadData = new FormData();
+
     uploadData.append('image', file);
 
     const response = await fetch(`https://api.imgbb.com/1/upload?key=${apiKey}`, {
@@ -117,6 +129,7 @@ export function useAddBrandPage() {
     });
 
     const data = await response.json();
+
     if (!response.ok || !data?.success) {
       throw new Error(data?.error?.message || 'Error al subir la imagen a ImgBB.');
     }
@@ -128,7 +141,9 @@ export function useAddBrandPage() {
     e.preventDefault();
 
     const trimmedName = String(formData.name || '').trim();
+
     const trimmedSlug = formatSlug(formData.slug);
+
     const isActive = Boolean(formData.active);
 
     if (!trimmedName || !trimmedSlug) {
@@ -138,6 +153,7 @@ export function useAddBrandPage() {
         message: 'El nombre y el slug de la marca no pueden estar vacíos.',
         redirectOnClose: false,
       });
+
       return;
     }
 
@@ -155,6 +171,7 @@ export function useAddBrandPage() {
         message: `Ya existe una marca activa con el nombre "${trimmedName}" o el slug "${trimmedSlug}".`,
         redirectOnClose: false,
       });
+
       return;
     }
 

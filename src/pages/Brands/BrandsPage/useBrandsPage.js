@@ -7,7 +7,10 @@
   Fecha: 2026-11-30
 ========================================================================== */
 
+// Importaciones
 import { useState, useMemo } from 'react';
+
+// Contexto
 import { useBrands } from '../../../context/Brands/BrandsContext';
 
 const BRANDS_SEED_ENDPOINT = '/data/brands/brands.json';
@@ -29,8 +32,11 @@ export function useBrandsPage() {
   } = useBrands();
 
   const [statusFilter, setStatusFilter] = useState('active'); // 'all' | 'active' | 'deleted'
+
   const [searchTerm, setSearchTerm] = useState('');
+
   const [processingId, setProcessingId] = useState(null);
+
   const [bulkBusy, setBulkBusy] = useState(false);
 
   const [modalConfig, setModalConfig] = useState({
@@ -44,13 +50,18 @@ export function useBrandsPage() {
       const isDeleted = Number(b.deleted) === 1 || b.active === false;
 
       if (statusFilter === 'active' && isDeleted) return false;
+
       if (statusFilter === 'deleted' && !isDeleted) return false;
 
       if (searchTerm.trim() !== '') {
         const q = searchTerm.toLowerCase();
+
         const matchesName = (b.name || '').toLowerCase().includes(q);
+
         const matchesSlug = (b.slug || '').toLowerCase().includes(q);
+
         const matchesDescription = (b.description || '').toLowerCase().includes(q);
+
         if (!matchesName && !matchesSlug && !matchesDescription) return false;
       }
 
@@ -60,10 +71,12 @@ export function useBrandsPage() {
 
   const fetchSeedData = async () => {
     const res = await fetch(BRANDS_SEED_ENDPOINT);
+
     if (!res.ok) {
       throw new Error(`No se pudo obtener ${BRANDS_SEED_ENDPOINT} (HTTP ${res.status}).`);
     }
     const data = await res.json();
+
     return Array.isArray(data) ? data : [];
   };
 
@@ -71,11 +84,14 @@ export function useBrandsPage() {
     const confirmed = window.confirm(
       `¿Aplicar BAJA LÓGICA (active = false, deleted = 1) a la marca "${targetBrand.name}"?`
     );
+
     if (!confirmed) return;
 
     try {
       setProcessingId(targetBrand.id);
+
       await softDeleteBrand(targetBrand.id);
+
       setModalConfig({
         show: true,
         title: '¡ Baja Lógica Aplicada !',
@@ -96,11 +112,14 @@ export function useBrandsPage() {
     const confirmed = window.confirm(
       `¿Restaurar la marca "${targetBrand.name}" (active = true, deleted = 0)?`
     );
+
     if (!confirmed) return;
 
     try {
       setProcessingId(targetBrand.id);
+
       await restoreBrand(targetBrand.id);
+
       setModalConfig({
         show: true,
         title: '¡ Marca Restaurada !',
@@ -119,13 +138,15 @@ export function useBrandsPage() {
 
   const handleHardDelete = async (targetBrand) => {
     const confirmed = window.confirm(
-      `ADVERTENCIA: ¿Eliminar FÍSICAMENTE de Firestore la marca "${targetBrand.name}"?\n\nEsta acción es irreversible.`
+      `ADVERTENCIA: ¿Eliminar FÍSICAMENTE la marca "${targetBrand.name}"?\n\nEsta acción es irreversible.`
     );
     if (!confirmed) return;
 
     try {
       setProcessingId(targetBrand.id);
+
       await hardDeleteBrand(targetBrand.id);
+
       setModalConfig({
         show: true,
         title: '¡ Marca Eliminada !',
@@ -145,17 +166,20 @@ export function useBrandsPage() {
   const handleSeedBrands = async () => {
     try {
       setBulkBusy(true);
+
       const seedList = await fetchSeedData();
+
       const confirmed = window.confirm(
-        `¿Ejecutar CARGA MASIVA (seed) de ${seedList.length} marca(s) desde brands.json hacia Firestore?`
+        `¿ Ejecutar CARGA MASIVA de ${seedList.length} marca(s) desde brands.json hacia la base ?`
       );
       if (!confirmed) return;
 
       const count = await seedAllBrands(seedList);
+
       setModalConfig({
         show: true,
         title: '¡ Carga Seed Completada !',
-        message: `Se cargaron ${count} marca(s) en la colección brands de Firestore.`,
+        message: `Se cargaron ${count} Marca(s) en la colección Marcas.`,
       });
     } catch (err) {
       setModalConfig({
@@ -170,7 +194,7 @@ export function useBrandsPage() {
 
   const handleClearBrands = async () => {
     const confirmed = window.confirm(
-      `ADVERTENCIA: ¿Vaciar por completo la colección "brands" en Firestore (${allBrands.length} documento(s))?`
+      `ADVERTENCIA: ¿ Vaciar por completo la colección "Marcas" (${allBrands.length} documento(s))?`
     );
     if (!confirmed) return;
 

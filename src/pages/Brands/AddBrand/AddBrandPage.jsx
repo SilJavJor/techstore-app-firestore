@@ -1,10 +1,11 @@
 /* ==========================================================================
   Componente AddBrandPage.jsx
-  Descripción: Página para el alta de Marcas en Firestore con subida a ImgBB.
-  Autor: Silvio Jorda
-  Fecha: 2026-11-30
+  Descripcion: Página para el alta de Marcas en Firestore con subida a ImgBB.
+  Autor: Silvio Jorda 
+  Date: 2026-09-30
 ========================================================================== */
 
+// Impoortaciones
 import { Container, Card, Form, Row, Col, Button } from 'react-bootstrap';
 import { useAddBrandPage } from './useAddBrandPage';
 import { CustomFileInput } from '../../../components/UI/CustomFileInput/CustomFileInput';
@@ -12,6 +13,7 @@ import { BroomIcon } from '../../../components/UI/Icons/BroomIcon/BroomIcon';
 import { CheckIcon } from '../../../components/UI/Icons/CheckIcon/CheckIcon';
 import { MessageBtnAccept } from '../../Modal/MessageBtnAccept/MessageBtnAccept';
 
+// Estilos
 import styles from './AddBrandPage.module.css';
 import '../../../styles/Forms/Globals.css';
 import '../../../styles/Titles/Titles.css';

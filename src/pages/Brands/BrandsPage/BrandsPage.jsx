@@ -4,10 +4,11 @@
     "+ Agregar Marca" navega a AddBrandPage (/add-brand) y "Editar" navega a
     EditBrandPage (/edit-brand/:id), sin mostrar IDs en la grilla y manteniendo
     los botones de acción en una sola línea.
-  Autor: Silvio Jorda
-  Fecha: 2026-11-30
+  Autor: Silvio Jorda 
+  Date: 2026-09-30
 ========================================================================== */
 
+// Importaciones
 import { Link } from 'react-router-dom';
 import { Container, Card, Table, Badge, Button, Form, Row, Col, Spinner, Alert } from 'react-bootstrap';
 import { useBrandsPage } from './useBrandsPage';
@@ -70,7 +71,7 @@ export function BrandsPage() {
                 disabled={bulkBusy}
                 onClick={handleSeedBrands}
               >
-                Cargar Seed
+                Cargar Todo
               </Button>
 
               <Button
@@ -80,7 +81,7 @@ export function BrandsPage() {
                 disabled={bulkBusy}
                 onClick={handleResetBrands}
               >
-                Limpiar y Cargar Seed
+                Limpiar y Cargar Todo
               </Button>
 
               <Button
@@ -138,7 +139,7 @@ export function BrandsPage() {
                   size="sm"
                   variant="outline-secondary"
                   onClick={reloadBrands}
-                  title="Recargar desde Firestore"
+                  title="Recargar"
                 >
                   ↻
                 </Button>

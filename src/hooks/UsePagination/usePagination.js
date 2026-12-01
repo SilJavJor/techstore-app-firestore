@@ -3,7 +3,7 @@
   Descripción: Hook personalizado reutilizable para paginar cualquier arreglo 
     de datos (productos, categorías, marcas, etc.).
   Autor: Silvio Jorda
-  Fecha: 2026-10-21
+  Date: 2026-09-30
 ========================================================================== */
 
 // Importaciones

@@ -17,6 +17,7 @@ export function ProtectedRoute({ children, requireAdmin = true }) {
 
   if (loading) {
     // O tu componente <Spinner /> mientras verifica la sesión
+    // Ver como puedo hacer para poner un mensaje en pantalla
     return null;
   }
 

@@ -19,8 +19,12 @@ import { HomePage } from './pages/Home/HomePage';
 import { ProductDetail } from './pages/ProductDetail/ProductDetail';
 import { CartPage } from './pages/Cart/CartPage';
 import { ProductPage } from './pages/Product/ProductPage';
-import { BrandPage } from './pages/Brand/BrandPage';
-import { CategoryPage } from './pages/Category/CategoryPage';
+import { BrandsPage } from './pages/Brands/BrandsPage/BrandsPage';
+import { AddBrandPage } from './pages/Brands/AddBrand/AddBrandPage';
+import { EditBrandPage } from './pages/Brands/EditBrand/EditBrandPage';
+import { CategoriesPage } from './pages/Categories/CategoriesPage/CategoriesPage';
+import { AddCategoryPage } from './pages/Categories/AddCategory/AddCategoryPage';
+import { EditCategoryPage } from './pages/Categories/EditCategory/EditCategoryPage';
 import { AddTeamPage } from './pages/Teams/AddTeam/AddTeamPage';
 import { EditTeamPage } from './pages/Teams/EditTeam/EditTeamPage';
 import { TeamsPage } from './pages/Teams/TeamsPage/TeamsPage';
@@ -28,12 +32,12 @@ import { ContactUsPage } from './pages/ContactUs/ContactUsPage';
 import { LoginPage } from './pages/Login/LoginPage';
 import { RegisterPage } from './pages/Register/RegisterPage';
 import { AboutUsPage } from './pages/AboutUs/AboutUsPage';
-import { CuponsPage } from './pages/Cupons/CuponsPage';
-import { AddCuponPage } from './pages/AddCupon/AddCuponPage';
-import { EditCuponPage } from './pages/EditCupon/EditCuponPage';
-import { UsersPage } from './pages/Users/UsersPage';
-import { AddUserPage } from './pages/AddUser/AddUserPage';
-import { EditUserPage } from './pages/EditUser/EditUserPage';
+import { CuponsPage } from './pages/Cupons/CuponsPage/CuponsPage';
+import { AddCuponPage } from './pages/Cupons/AddCupon/AddCuponPage';
+import { EditCuponPage } from './pages/Cupons/EditCupon/EditCuponPage';
+import { UsersPage } from './pages/Users/UsersPage/UsersPage';
+import { AddUserPage } from './pages/Users/AddUser/AddUserPage';
+import { EditUserPage } from './pages/Users/EditUser/EditUserPage';
 import { MaintenancePage } from './pages/Maintenance/MaintenancePage';
 import { NotFoundPage } from './pages/NotFound/NotFoundPage';
 
@@ -50,21 +54,56 @@ function App() {
         {/* Detalle de un unico producto */}
         <Route path="/product/:id" element={<ProductDetail />} />
 
-        {/* ABMC de Marcas - CRUD */}
-        <Route path="/add-brand" element={
+        {/* Listado de marcas */}
+        <Route path="/brands" element={
             <ProtectedRoute>
-              <BrandPage />
+              <BrandsPage />
             </ProtectedRoute>
           }
         />
 
-        {/* ABMC de Categorias - CRUD */}
-        <Route path="/add-category" element={
+        {/* Alta de marcas - CRUD */}
+        <Route path="/add-brand" element={
             <ProtectedRoute>
-              <CategoryPage />
+              <AddBrandPage />
             </ProtectedRoute>
           }
         />
+
+        {/* Edicion de marcas - CRUD */}
+        <Route path="/edit-brand/:id" element={
+            <ProtectedRoute>
+              <EditBrandPage />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Listado de caegorias */}
+        <Route path="/categories" element={
+            <ProtectedRoute>
+              <CategoriesPage />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Alta de categorias - CRUD */}
+        <Route path="/add-category" element={
+            <ProtectedRoute>
+              <AddCategoryPage />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Edicion de categorias - CRUD */}
+        <Route path="/edit-category/:id" element={
+            <ProtectedRoute>
+              <EditCategoryPage />
+            </ProtectedRoute>
+          }
+        />
+
+
+
 
 
         {/* ABMC de Pproductos - CRUD */}
@@ -74,6 +113,11 @@ function App() {
             </ProtectedRoute>
           }
         />
+
+
+
+
+
 
         {/* / Carrito de compras */}
         <Route path="/cart" element={<CartPage />} />
@@ -97,6 +141,7 @@ function App() {
             </ProtectedRoute>
           }
         />
+
         {/* Alta de equipo - CRUD */}
         <Route path="/add-team" element={
             <ProtectedRoute>

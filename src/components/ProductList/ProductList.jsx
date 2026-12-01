@@ -9,8 +9,6 @@
 // Importaciones
 import { Row, Col } from 'react-bootstrap';
 import { useProductList } from './useProductList';
-
-// Estilos
 import { ProductCard } from '../ProductCard/ProductCard';
 
 // Estilos

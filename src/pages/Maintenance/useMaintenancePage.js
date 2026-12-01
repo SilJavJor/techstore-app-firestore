@@ -15,6 +15,7 @@
   Fecha: 2026-11-26
 ========================================================================== */
 
+// Importaciones
 import { useState } from 'react';
 import { useMaintenanceStats } from '../../hooks/UseMaintenance/useMaintenanceStats';
 import { useMaintenanceClean } from '../../hooks/UseMaintenance/useMaintenanceClean';
@@ -28,7 +29,9 @@ export function useMaintenancePage() {
   });
 
   const { stats, storageStats } = useMaintenanceStats();
+
   const cleanActions = useMaintenanceClean(setModalConfig);
+
   const loadActions = useMaintenanceLoad(setModalConfig);
 
   const closeModal = () => setModalConfig({ show: false, title: '', message: '' });

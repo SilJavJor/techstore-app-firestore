@@ -3,9 +3,10 @@
   Descripción: Audita y calcula cantidades en tiempo real desde los Contextos
     (Firestore y localStorage), incluyendo Usuarios y Cupones.
   Autor: Silvio Jorda
-  Fecha: 2026-11-26
+  Date: 2026-09-30
 ========================================================================== */
 
+// Importaciones
 import { useMemo } from 'react';
 import { useBrands } from '../../context/Brands/BrandsContext';
 import { useCategories } from '../../context/Categories/CategoriesContext';
@@ -18,12 +19,19 @@ import { useCart } from '../../context/Cart/CartContext';
 
 export function useMaintenanceStats() {
   const { brands } = useBrands();
+
   const { categories } = useCategories();
+
   const { products } = useProducts();
+
   const { team } = useTeam();
+
   const { cupons } = useCupons();
+
   const { users } = useUsers();
+
   const { favorites } = useFavorites();
+
   const { cart } = useCart();
 
   const stats = useMemo(() => {

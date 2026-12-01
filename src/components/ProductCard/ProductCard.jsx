@@ -1,30 +1,9 @@
-
-
-
 /* ==========================================================================
   Componente ProductCard.jsx
-  Descripción: Tarjeta individual de producto desacoplada visualmente mediante
-    el hook useProductCard.
+  Descripción: Renderiza la tarjeta de cada producto desacoplando visualmente
+    mediante el hook useProductCard.
   Autor: Silvio Jorda
   Date: 2026-09-30
-========================================================================== */
-
-
-/* ==========================================================================
-  Componente ProductCard.jsx
-  Descripción: Renderiza la tarjeta de un producto individual e integra
-    el desplegable Offcanvas de resumen de carrito.
-  Autor: Silvio Jorda
-  Fecha: 2026-11-05
-========================================================================== */
-
-// Importaciones
-/* ==========================================================================
-  Componente ProductCard.jsx
-  Descripción: Tarjeta individual de producto desacoplada visualmente mediante
-    el hook useProductCard e integrada con el desplegable Offcanvas de carrito.
-  Autor: Silvio Jorda
-  Fecha: 2026-11-05
 ========================================================================== */
 
 // Importaciones
@@ -40,17 +19,8 @@ import styles from './ProductCard.module.css';
 import '../../styles/Buttons/ActionButtons.css';
 
 export function ProductCard({ product }) {
-  const {
-    isFavoriteProduct,
-    stock,
-    handleFavoriteClick,
-    handleAddToCart,
-    isOpen,
-    closeModal,
-    lastAddedProduct,
-    cart,
-    totalItems,
-    totalPrice
+  const { isFavoriteProduct, stock, handleFavoriteClick, handleAddToCart, isOpen,
+    closeModal, lastAddedProduct, cart, totalItems, totalPrice
   } = useProductCard(product);
 
   if (!product) return null;

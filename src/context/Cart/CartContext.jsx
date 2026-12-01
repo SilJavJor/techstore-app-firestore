@@ -1,3 +1,4 @@
+
 /* eslint-disable react-refresh/only-export-components */
 /* ==========================================================================
   Componente CartContext.jsx
@@ -14,7 +15,6 @@
   Date: 2026-09-30
 ========================================================================== */
 
-// Importaciones
 /* ==========================================================================
   Componente CartContext.jsx
   Descripción: Contexto para la gestión del carrito de compras con persistencia
@@ -23,8 +23,10 @@
   Fecha: 2026-11-16
 ========================================================================== */
 
+// Importaciones
 import { createContext, useState, useEffect, useContext } from 'react';
 
+// Contexto
 export const CartContext = createContext();
 
 export const useCart = () => {

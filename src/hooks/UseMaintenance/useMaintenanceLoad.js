@@ -1,11 +1,12 @@
 /* ==========================================================================
   Hook: useMaintenanceLoad.js
-  Descripción: Maneja la selección y restauración de datos semilla (seed)
+  Descripcion: Maneja la selección y restauración de datos semilla (seed)
     en Firestore, incluyendo Usuarios y Cupones.
   Autor: Silvio Jorda
-  Fecha: 2026-11-26
+  Date: 2026-09-30
 ========================================================================== */
 
+// Importaciones
 import { useState } from 'react';
 import { useBrands } from '../../context/Brands/BrandsContext';
 import { useCategories } from '../../context/Categories/CategoriesContext';
@@ -25,10 +26,15 @@ const INITIAL_LOAD_KEYS = {
 
 export function useMaintenanceLoad(setModalConfig) {
   const { resetBrands } = useBrands();
+
   const { resetCategories } = useCategories();
+
   const { resetProducts } = useProducts();
+
   const { resetTeams } = useTeam();
+
   const { resetCupons } = useCupons();
+
   const { resetUsers } = useUsers();
 
   const domainLoaders = {
@@ -50,10 +56,12 @@ export function useMaintenanceLoad(setModalConfig) {
   };
 
   const [selectedLoadKeys, setSelectedLoadKeys] = useState(INITIAL_LOAD_KEYS);
+
   const [loadingSeedBusy, setLoadingSeedBusy] = useState(false);
 
   const handleLoadCheck = (e) => {
     const { name, checked } = e.target;
+
     setSelectedLoadKeys((prev) => ({ ...prev, [name]: checked }));
   };
 
@@ -87,16 +95,19 @@ export function useMaintenanceLoad(setModalConfig) {
 
       for (const domain of keysToLoad) {
         const endpoint = domainEndpoints[domain];
+
         const loader = domainLoaders[domain];
 
         if (!endpoint || !loader) continue;
 
         const res = await fetch(endpoint);
+
         if (!res.ok) {
           throw new Error(`No se pudo obtener ${endpoint} (HTTP ${res.status}).`);
         }
 
         const data = await res.json();
+
         await loader(Array.isArray(data) ? data : []);
       }
 
@@ -109,6 +120,7 @@ export function useMaintenanceLoad(setModalConfig) {
       });
     } catch (error) {
       console.error('Error durante la restauración:', error);
+
       setModalConfig({
         show: true,
         title: '¡ Error al Cargar !',

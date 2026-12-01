@@ -19,6 +19,7 @@ export function useProductList(products = []) {
 
   return {
     products: safeProducts,
+
     hasProducts
   };
 }

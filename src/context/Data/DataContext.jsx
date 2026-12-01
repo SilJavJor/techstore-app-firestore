@@ -1,9 +1,10 @@
 /* ==========================================================================
   Componente DataContext.jsx
-  Descripción: Proveedor Maestro que agrupa los sub-contextos independientes.
-    ProductProvider - CategoryProvider - TeamProvider - FavoritesProvider
-  Autor: Silvio Jorda
-  Fecha: 2026-09-30
+  Descripcion: Proveedor Maestro que agrupa los sub-contextos independientes.
+    ProductProvider - CategoryProvider - TeamProvider - FavoritesProvider,
+    etc.
+  Autor : Silvio Jorda
+  Date : 2026-09-30
 ========================================================================== */
 
 // Importaciones
@@ -17,20 +18,20 @@ import { CartProvider } from '../Cart/CartContext';
 
 export function DataProvider({ children }) {
   return (
-   <TeamsProvider>
-     <BrandsProvider>
-      <CategoriesProvider>
-        <ProductsProvider>
-          <CuponsProvider>
-            <FavoritesProvider>
-              <CartProvider>
-                {children}
-              </CartProvider>
-            </FavoritesProvider>
-          </CuponsProvider>
-        </ProductsProvider>
-      </CategoriesProvider>
-    </BrandsProvider>
-  </TeamsProvider>
+    <TeamsProvider>
+      <BrandsProvider>
+        <CategoriesProvider>
+          <ProductsProvider>
+            <CuponsProvider>
+              <FavoritesProvider>
+                <CartProvider>
+                  {children}
+                </CartProvider>
+              </FavoritesProvider>
+            </CuponsProvider>
+          </ProductsProvider>
+        </CategoriesProvider>
+      </BrandsProvider>
+    </TeamsProvider>
   );
 };

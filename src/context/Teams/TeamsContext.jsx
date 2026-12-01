@@ -1,3 +1,4 @@
+
 /* ==========================================================================
   Componente TeamContext.jsx
   Descripción: Sub-contexto independiente para la gestión del equipo (Nosotros)

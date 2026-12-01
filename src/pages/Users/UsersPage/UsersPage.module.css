@@ -1,0 +1,123 @@
+/* ==========================================================================
+  Estilos de Administración de Usuarios (UsersPage.module.css)
+  Autor: Silvio Jorda
+  Fecha: 2026-11-23
+========================================================================== */
+/*
+.card {
+  width: 100%;
+  background-color: #1a1a1a;
+  color: #f5f5f5;
+  border-radius: 12px;
+  border: 1px solid #2e2e2e !important;
+}
+*/
+
+.card {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  background-color: #1a1a1a;
+  color: #f5f5f5;
+  border-radius: 12px;
+  border: 1px solid #2e2e2e !important;
+}
+
+.title {
+  color: #8de2d6;
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin-bottom: 0.35rem;
+  text-align: center;
+}
+
+.subtitle {
+  color: #b0b0b0;
+  font-size: 0.95rem;
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.filterBar {
+  background-color: #111111;
+  border: 1px solid #333333;
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+.tabBtn {
+  background-color: #222222;
+  color: #d0d0d0;
+  border: 1px solid #3c3c3c;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.tabBtn:hover {
+  background-color: #2c2c2c;
+  color: #ffffff;
+  border-color: #8de2d6;
+}
+
+.tabBtnActive {
+  background-color: #8de2d6;
+  color: #111111;
+  border: 1px solid #8de2d6;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.tabBtnActive:hover {
+  background-color: #76cfc3;
+  color: #111111;
+  border-color: #76cfc3;
+}
+
+.tableWrapper {
+  background-color: #111111;
+  border: 1px solid #333333;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.table {
+  margin-bottom: 0;
+  color: #f0f0f0;
+  vertical-align: middle;
+}
+
+.table thead th {
+  background-color: #161616;
+  color: #8de2d6;
+  border-bottom: 1px solid #333333;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 0.85rem;
+}
+
+.table tbody td {
+  background-color: #111111;
+  color: #e8e8e8;
+  border-bottom: 1px solid #242424;
+  padding: 0.85rem;
+  font-size: 0.9rem;
+}
+
+.deletedRow td {
+  background-color: rgba(220, 53, 69, 0.08) !important;
+  color: #b5b5b5 !important;
+}
+
+.uidText {
+  font-family: monospace;
+  font-size: 0.75rem;
+  color: #8c8c8c;
+}
+
+.actionBtn {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.3rem 0.6rem;
+}

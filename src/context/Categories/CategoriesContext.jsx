@@ -1,3 +1,4 @@
+
 /* ==========================================================================
   Componente CategoryContext.jsx
   Descripción: Sub-contexto independiente para la gestión de categorías

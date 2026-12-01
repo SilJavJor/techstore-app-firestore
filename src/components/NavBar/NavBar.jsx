@@ -40,7 +40,7 @@ export function NavBar() {
 
           <NavDropdown.Divider />
 
-          <NavDropdown.Item as={Link} to="/add-brand" className={styles.dropdownLink}>
+          <NavDropdown.Item as={Link} to="/brands" className={styles.dropdownLink}>
             Marcas
           </NavDropdown.Item>
 
@@ -50,7 +50,7 @@ export function NavBar() {
 
           <NavDropdown.Divider />
 
-          <NavDropdown.Item as={Link} to="/add-category" className={styles.dropdownLink}>
+          <NavDropdown.Item as={Link} to="/categories" className={styles.dropdownLink}>
             Categorias
           </NavDropdown.Item>
 
@@ -59,6 +59,10 @@ export function NavBar() {
           </NavDropdown.Item>
 
           <NavDropdown.Divider />
+
+          <NavDropdown.Item as={Link} to="/products" className={styles.dropdownLink}>
+            Productos
+          </NavDropdown.Item>
 
           <NavDropdown.Item as={Link} to="/add-product" className={styles.dropdownLink}>
             Agregar Producto

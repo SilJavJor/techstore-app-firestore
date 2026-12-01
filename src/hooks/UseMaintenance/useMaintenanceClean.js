@@ -1,11 +1,12 @@
 /* ==========================================================================
   Hook: useMaintenanceClean.js
-  Descripción: Maneja la selección y limpieza selectiva de dominios
+  Descripcion: Maneja la selección y limpieza selectiva de dominios
     (Firestore y localStorage), incluyendo Usuarios y Cupones.
   Autor: Silvio Jorda
-  Fecha: 2026-11-26
+  Date: 2026-09-30
 ========================================================================== */
 
+// Importaciones
 import { useState } from 'react';
 import { useBrands } from '../../context/Brands/BrandsContext';
 import { useCategories } from '../../context/Categories/CategoriesContext';
@@ -29,12 +30,19 @@ const INITIAL_CLEAN_KEYS = {
 
 export function useMaintenanceClean(setModalConfig) {
   const { clearBrands } = useBrands();
+
   const { clearCategories } = useCategories();
+
   const { clearProducts } = useProducts();
+
   const { clearTeams } = useTeam();
+
   const { clearCupons } = useCupons();
+
   const { clearUsers } = useUsers();
+
   const { clearFavorites } = useFavorites();
+
   const { clearCart } = useCart();
 
   const domainCleaners = {
@@ -49,10 +57,12 @@ export function useMaintenanceClean(setModalConfig) {
   };
 
   const [selectedCleanKeys, setSelectedCleanKeys] = useState(INITIAL_CLEAN_KEYS);
+
   const [cleaningBusy, setCleaningBusy] = useState(false);
 
   const handleCleanCheck = (e) => {
     const { name, checked } = e.target;
+
     setSelectedCleanKeys((prev) => ({ ...prev, [name]: checked }));
   };
 
@@ -80,6 +90,7 @@ export function useMaintenanceClean(setModalConfig) {
         title: '¡ Atención !',
         message: 'Por favor, seleccioná al menos una sección para limpiar.',
       });
+
       return;
     }
 
@@ -88,6 +99,7 @@ export function useMaintenanceClean(setModalConfig) {
 
       for (const domain of keysToClean) {
         const cleaner = domainCleaners[domain];
+
         if (cleaner) {
           await cleaner();
         }
@@ -102,6 +114,7 @@ export function useMaintenanceClean(setModalConfig) {
       });
     } catch (error) {
       console.error('Error durante la limpieza:', error);
+
       setModalConfig({
         show: true,
         title: '¡ Error al Limpiar !',

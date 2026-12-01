@@ -7,7 +7,6 @@
   Fecha: 2026-09-30
 ========================================================================== */
 
-// Importaciones
 //import { useState } from 'react';
 /* ==========================================================================
   Componente MaintenancePage.jsx
@@ -27,6 +26,7 @@
   Fecha: 2026-11-26
 ========================================================================== */
 
+// Importaciones
 import { Container, Card, Form, Button, Row, Col, Badge } from 'react-bootstrap';
 import { BoltIcon } from '../../components/UI/Icons/BoltIcon/BoltIcon';
 import { BroomIcon } from '../../components/UI/Icons/BroomIcon/BroomIcon';
@@ -34,6 +34,7 @@ import { CheckIcon } from '../../components/UI/Icons/CheckIcon/CheckIcon';
 import { MessageBtnAccept } from '../Modal/MessageBtnAccept/MessageBtnAccept';
 import { useMaintenancePage } from './useMaintenancePage';
 
+// Estilos
 import styles from './MaintenancePage.module.css';
 import '../../styles/Checks/CheckBoxes.css';
 
@@ -96,6 +97,7 @@ export function MaintenancePage() {
               {CLEAN_ITEMS.map(({ key, label }) => (
                 <Col xs={6} sm={4} md={3} key={key}>
                   <div className="small text-light fw-medium mb-1">{label}</div>
+
                   <Badge bg="dark" className="border border-secondary">
                     {stats[key] ?? 0} ítems
                   </Badge>

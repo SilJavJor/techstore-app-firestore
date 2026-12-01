@@ -40,7 +40,7 @@ export function NavBar() {
 
           <NavDropdown.Divider />
 
-          <NavDropdown.Item as={Link} to="/brands" className={styles.dropdownLink}>
+          <NavDropdown.Item as={Link} to="/list-brands" className={styles.dropdownLink}>
             Marcas
           </NavDropdown.Item>
 
@@ -50,7 +50,7 @@ export function NavBar() {
 
           <NavDropdown.Divider />
 
-          <NavDropdown.Item as={Link} to="/categories" className={styles.dropdownLink}>
+          <NavDropdown.Item as={Link} to="/list-categories" className={styles.dropdownLink}>
             Categorias
           </NavDropdown.Item>
 
@@ -99,7 +99,7 @@ export function NavBar() {
 
           <NavDropdown.Divider />
 
-          <NavDropdown.Item as={Link} to="/teams" className={styles.dropdownLink}>
+          <NavDropdown.Item as={Link} to="/list-teams" className={styles.dropdownLink}>
             Integrantes
           </NavDropdown.Item>
 
@@ -121,7 +121,7 @@ export function NavBar() {
           id="maintenance-dropdown"
           menuVariant="dark"
         >
-          <NavDropdown.Item as={Link} to="/users" className={styles.dropdownLink}>
+          <NavDropdown.Item as={Link} to="/list-users" className={styles.dropdownLink}>
             Usuarios
           </NavDropdown.Item>
 
@@ -131,7 +131,7 @@ export function NavBar() {
 
           <NavDropdown.Divider />
 
-          <NavDropdown.Item as={Link} to="/cupons" className={styles.dropdownLink}>
+          <NavDropdown.Item as={Link} to="/list-cupons" className={styles.dropdownLink}>
             Cupones
           </NavDropdown.Item>
 

@@ -55,7 +55,7 @@ function App() {
         <Route path="/product/:id" element={<ProductDetail />} />
 
         {/* Listado de marcas */}
-        <Route path="/brands" element={
+        <Route path="/list-brands" element={
             <ProtectedRoute>
               <BrandsPage />
             </ProtectedRoute>
@@ -79,7 +79,7 @@ function App() {
         />
 
         {/* Listado de caegorias */}
-        <Route path="/categories" element={
+        <Route path="/list-categories" element={
             <ProtectedRoute>
               <CategoriesPage />
             </ProtectedRoute>
@@ -135,7 +135,7 @@ function App() {
         <Route path="/aboutus" element={<AboutUsPage />} />
 
         {/* Listado de equipo */}
-        <Route path="/teams" element={
+        <Route path="/list-teams" element={
             <ProtectedRoute>
               <TeamsPage />
             </ProtectedRoute>
@@ -159,7 +159,7 @@ function App() {
         />
 
         {/* Listado de usuarios */}
-        <Route path="/users" element={
+        <Route path="/list-users" element={
             <ProtectedRoute>
               <UsersPage />
             </ProtectedRoute>
@@ -183,7 +183,7 @@ function App() {
         />
 
         {/* Listado de cuponess */}
-        <Route path="/cupons" element={
+        <Route path="/list-cupons" element={
             <ProtectedRoute>
               <CuponsPage />
             </ProtectedRoute>

@@ -151,8 +151,8 @@ export function EditUserPage() {
                         disabled={uploading || isSelfAccount}
                         className="input"
                       >
-                        <option value="true">Activo (true / 0)</option>
-                        <option value="false">Inactivo (false / 1)</option>
+                        <option value="true">Activo</option>
+                        <option value="false">Inactivo</option>
                       </Form.Select>
                     </Form.Group>
                   </Col>

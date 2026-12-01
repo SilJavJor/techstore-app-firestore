@@ -59,7 +59,7 @@ export function TeamsPage() {
                 disabled={bulkBusy}
                 onClick={handleSeedTeam}
               >
-                Cargar Seed
+                Cargar Todo
               </Button>
 
               <Button
@@ -69,7 +69,7 @@ export function TeamsPage() {
                 disabled={bulkBusy}
                 onClick={handleResetTeam}
               >
-                Limpiar y Cargar Seed
+                Limpiar y Cargar Todo
               </Button>
 
               <Button
@@ -127,7 +127,7 @@ export function TeamsPage() {
                   size="sm"
                   variant="outline-secondary"
                   onClick={reloadTeam}
-                  title="Recargar desde Firestore"
+                  title="Recargar"
                 >
                   ↻
                 </Button>

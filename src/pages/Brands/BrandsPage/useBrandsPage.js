@@ -13,6 +13,7 @@ import { useState, useMemo } from 'react';
 // Contexto
 import { useBrands } from '../../../context/Brands/BrandsContext';
 
+// JSON
 const BRANDS_SEED_ENDPOINT = '/data/brands/brands.json';
 
 export function useBrandsPage() {
@@ -220,7 +221,9 @@ export function useBrandsPage() {
   const handleResetBrands = async () => {
     try {
       setBulkBusy(true);
+
       const seedList = await fetchSeedData();
+
       const confirmed = window.confirm(
         `¿Limpiar la colección "brands" y volver a cargar las ${seedList.length} marca(s) base desde brands.json?`
       );
@@ -230,7 +233,7 @@ export function useBrandsPage() {
       setModalConfig({
         show: true,
         title: '¡ Reset de Marcas Completado !',
-        message: 'La colección brands fue reiniciada con los datos de brands.json.',
+        message: 'La colección Marcas fue reestablecida con los datos de brands.json.',
       });
     } catch (err) {
       setModalConfig({

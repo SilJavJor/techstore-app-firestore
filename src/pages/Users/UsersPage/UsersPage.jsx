@@ -125,7 +125,7 @@ export function UsersPage() {
                 disabled={bulkBusy}
                 onClick={handleSeedUsers}
               >
-                Cargar Seed
+                Cargar Todo
               </Button>
 
               <Button
@@ -135,7 +135,7 @@ export function UsersPage() {
                 disabled={bulkBusy}
                 onClick={handleResetUsers}
               >
-                Limpiar y Cargar Seed
+                Limpiar y Cargar Todo
               </Button>
 
               <Button
@@ -207,7 +207,7 @@ export function UsersPage() {
                   size="sm"
                   variant="outline-secondary"
                   onClick={reloadUsers}
-                  title="Recargar desde Firestore"
+                  title="Recargar"
                 >
                   ↻
                 </Button>

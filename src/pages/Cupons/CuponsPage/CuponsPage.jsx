@@ -108,7 +108,7 @@ export function CuponsPage() {
                 disabled={bulkBusy}
                 onClick={handleSeedCupons}
               >
-                Cargar Seed
+                Cargar Todo
               </Button>
 
               <Button
@@ -118,7 +118,7 @@ export function CuponsPage() {
                 disabled={bulkBusy}
                 onClick={handleResetCupons}
               >
-                Limpiar y Cargar Seed
+                Limpiar y Cargar Todo
               </Button>
 
               <Button
@@ -176,7 +176,7 @@ export function CuponsPage() {
                   size="sm"
                   variant="outline-secondary"
                   onClick={reloadCupons}
-                  title="Recargar desde Firestore"
+                  title="Recargar"
                 >
                   ↻
                 </Button>

@@ -70,7 +70,7 @@ export function CategoriesPage() {
                 disabled={bulkBusy}
                 onClick={handleSeedCategories}
               >
-                Cargar Seed
+                Cargar Todo
               </Button>
 
               <Button
@@ -80,7 +80,7 @@ export function CategoriesPage() {
                 disabled={bulkBusy}
                 onClick={handleResetCategories}
               >
-                Limpiar y Cargar Seed
+                Limpiar y Cargar Todo
               </Button>
 
               <Button
@@ -138,7 +138,7 @@ export function CategoriesPage() {
                   size="sm"
                   variant="outline-secondary"
                   onClick={reloadCategories}
-                  title="Recargar desde Firestore"
+                  title="Recargar"
                 >
                   ↻
                 </Button>

@@ -18,7 +18,8 @@ export function useCartSummary() {
   const [lastAddedProduct, setLastAddedProduct] = useState(null);
 
   // Consumo centralizado desde el CartContext
-  const { cart, totalItems, totalPrice, addToCart } = useCart();
+  // const { cart, totalItems, totalPrice, addToCart } = useCart();
+  const { cart, totalQuantity, totalPrice, addToCart } = useCart();
 
   // Función para agregar al carrito y disparar la apertura del modal
   const openModalWithProduct = useCallback((product, quantity = 1) => {
@@ -41,7 +42,8 @@ export function useCartSummary() {
     isOpen,
     lastAddedProduct,
     cart,
-    totalItems: totalItems ?? cart?.reduce((acc, item) => acc + (item.quantity || 1), 0),
+    //totalItems: totalItems ?? cart?.reduce((acc, item) => acc + (item.quantity || 1), 0),
+    totalItems: totalQuantity ?? cart?.reduce((acc, item) => acc + (item.quantity || 1), 0),
     totalPrice: totalPrice ?? cart?.reduce((acc, item) => acc + (item.price * (item.quantity || 1)), 0),
     openModalWithProduct,
     closeModal

@@ -1,5 +1,3 @@
-
-/* eslint-disable react-refresh/only-export-components */
 /* ==========================================================================
   Componente CartContext.jsx
   Descripcion:  
@@ -23,11 +21,41 @@
   Fecha: 2026-11-16
 ========================================================================== */
 
+/* ==========================================================================
+  Componente CartContext.jsx
+  Descripción: Contexto para la gestión del carrito de compras con persistencia
+    en localStorage y sincronización con Firestore (users.cart) en login/logout.
+  Autor: Silvio Jorda
+  Fecha: 2026-12-01
+========================================================================== */
+
+/* eslint-disable react-refresh/only-export-components */
+/* ==========================================================================
+  Componente CartContext.jsx
+  Descripción: Contexto para la gestión del carrito de compras con persistencia
+    en localStorage y sincronización con Firestore (users.cart) en login/logout.
+  Autor: Silvio Jorda
+  Fecha: 2026-12-01
+========================================================================== */
+
 // Importaciones
-import { createContext, useState, useEffect, useContext } from 'react';
+import { createContext, useState, useEffect, useContext, useCallback, useRef } from 'react';
 
 // Contexto
+import { useAuth } from '../Authentication/AuthContext';
+
+// Servicios
+import { updateUserCart } from '../../services/ApiServiceUsers/apiServiceUsers';
+
 export const CartContext = createContext();
+
+let registerCartLogoutSync = null;
+
+export const triggerCartSyncBeforeLogout = async () => {
+  if (typeof registerCartLogoutSync === 'function') {
+    await registerCartLogoutSync();
+  }
+};
 
 export const useCart = () => {
   const context = useContext(CartContext);
@@ -39,19 +67,34 @@ export const useCart = () => {
   return context;
 };
 
+const readLocalCart = () => {
+  try {
+    const savedCart = localStorage.getItem('techstore_cart');
+    const parsed = savedCart ? JSON.parse(savedCart) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    console.error('Error al leer el carrito desde localStorage:', e);
+    return [];
+  }
+};
+
 export const CartProvider = ({ children }) => {
-  // Inicialización perezosa leyendo localStorage
-  const [cart, setCart] = useState(() => {
-    try {
-      const savedCart = localStorage.getItem('techstore_cart');
+  const { user, loading: authLoading } = useAuth();
 
-      return savedCart ? JSON.parse(savedCart) : [];
-    } catch (e) {
-      console.error('Error al leer el carrito desde localStorage:', e);
+  const [cart, setCart] = useState(() => readLocalCart());
 
-      return [];
-    }
-  });
+  const cartRef = useRef(cart);
+  const userRef = useRef(user);
+  const lastLoadedUserIdRef = useRef(null);
+
+  // Sincronización de refs fuera del render (cumple react-hooks/refs)
+  useEffect(() => {
+    cartRef.current = cart;
+  }, [cart]);
+
+  useEffect(() => {
+    userRef.current = user;
+  }, [user]);
 
   // Sincronización automática de cada cambio de 'cart' hacia localStorage
   useEffect(() => {
@@ -61,6 +104,53 @@ export const CartProvider = ({ children }) => {
       console.error('Error al guardar el carrito en localStorage:', e);
     }
   }, [cart]);
+
+  // Al iniciar sesión (cuando user?.id cambia), cargamos el carrito guardado en Firestore
+  useEffect(() => {
+    if (authLoading) return;
+
+    if (user?.id) {
+      if (lastLoadedUserIdRef.current !== String(user.id)) {
+        const firestoreCart = Array.isArray(user.cart) ? user.cart : [];
+
+        setCart(firestoreCart);
+        lastLoadedUserIdRef.current = String(user.id);
+      }
+    } else if (lastLoadedUserIdRef.current !== null) {
+      lastLoadedUserIdRef.current = null;
+      setCart([]);
+      try {
+        localStorage.setItem('techstore_cart', JSON.stringify([]));
+      } catch (e) {
+        console.error('Error al limpiar techstore_cart en localStorage:', e);
+      }
+    }
+  }, [user, authLoading]);
+
+  // Guarda explícitamente un carrito en Firestore para un usuario dado
+  const saveCartToFirestore = useCallback(async (userId, itemsToSave) => {
+    if (!userId) return;
+    const safeItems = Array.isArray(itemsToSave) ? itemsToSave : [];
+    await updateUserCart(userId, safeItems);
+  }, []);
+
+  // Registra el callback que ejecutará AuthContext antes de signOut()
+  useEffect(() => {
+    registerCartLogoutSync = async () => {
+      const currentUser = userRef.current;
+      if (currentUser?.id) {
+        try {
+          await updateUserCart(currentUser.id, cartRef.current);
+        } catch (err) {
+          console.error('Error al guardar el carrito en Firestore durante logout:', err);
+        }
+      }
+    };
+
+    return () => {
+      registerCartLogoutSync = null;
+    };
+  }, []);
 
   // Agregar o incrementar cantidad de un producto (inmutable)
   const addToCart = (product, quantity = 1) => {
@@ -72,7 +162,6 @@ export const CartProvider = ({ children }) => {
           if (index !== existingIndex) return item;
 
           const maxStock = item.stock ?? Infinity;
-
           const nextQty = Math.min(item.quantity + quantity, maxStock);
 
           return { ...item, quantity: nextQty };
@@ -89,12 +178,10 @@ export const CartProvider = ({ children }) => {
       prevCart.reduce((acc, item) => {
         if (item.id !== id) {
           acc.push(item);
-
           return acc;
         }
 
         const newQty = item.quantity - amount;
-        // Si quedan unidades (> 0), conservamos el ítem actualizado; si llega a 0, se quita
         if (newQty > 0) {
           acc.push({ ...item, quantity: newQty });
         }
@@ -108,17 +195,31 @@ export const CartProvider = ({ children }) => {
     setCart((prevCart) => prevCart.filter((product) => product.id !== id));
   };
 
-  // Vaciar / Limpiar el carrito
-  const clearCart = () => {
+  // Vaciar / Limpiar el carrito (y si hay usuario logueado, refleja el vacío en Firestore)
+  const clearCart = async () => {
     setCart([]);
+    try {
+      localStorage.setItem('techstore_cart', JSON.stringify([]));
+    } catch (e) {
+      console.error('Error al limpiar techstore_cart en localStorage:', e);
+    }
 
-    localStorage.setItem('techstore_cart', JSON.stringify([]));
+    const currentUser = userRef.current;
+    if (currentUser?.id) {
+      try {
+        await saveCartToFirestore(currentUser.id, []);
+      } catch (err) {
+        console.error('Error al vaciar el carrito en Firestore:', err);
+      }
+    }
   };
 
   // Totales
   const totalQuantity = cart.reduce((acc, product) => acc + product.quantity, 0);
-
-  const totalPrice = cart.reduce((acc, product) => acc + (product.price || 0) * product.quantity, 0);
+  const totalPrice = cart.reduce(
+    (acc, product) => acc + (product.price || 0) * product.quantity,
+    0
+  );
 
   return (
     <CartContext.Provider
@@ -128,6 +229,7 @@ export const CartProvider = ({ children }) => {
         decreaseQuantity,
         removeFromCart,
         clearCart,
+        saveCartToFirestore,
         totalQuantity,
         totalPrice,
       }}

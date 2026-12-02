@@ -12,6 +12,9 @@ import { onAuthStateChanged, signInWithEmailAndPassword, signOut, } from 'fireba
 import { collection, doc, getDoc, getDocs, query, where, } from 'firebase/firestore';
 import { auth, db } from '../../firebase/config';
 
+// Carga de carrito antes de cerrar sesión
+import { triggerCartSyncBeforeLogout } from '../Cart/CartContext';
+
 const AuthContext = createContext();
 
 // eslint-disable-next-line react-refresh/only-export-components
@@ -195,8 +198,20 @@ export function AuthProvider({ children }) {
     }
   };
 
+{/*}
   const logout = async () => {
     setAuthError(null);
+
+    await signOut(auth);
+
+    setUser(null);
+  };
+*/}
+
+  const logout = async () => {
+    setAuthError(null);
+
+    await triggerCartSyncBeforeLogout();
 
     await signOut(auth);
 

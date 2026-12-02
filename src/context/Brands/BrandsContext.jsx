@@ -1,29 +1,5 @@
 /* ==========================================================================
   Componente BrandsContext.jsx
-  Descripción: Sub-contexto independiente para la gestión de marcas
-    con carga remota vía fetch ('/data/brands/brands.json'),
-    operaciones CRUD completas y persistencia en localStorage.
-  Autor: Silvio Jorda
-  Fecha: 2026-11-03
-========================================================================== */
-
-/* ==========================================================================
-  Componente BrandsContext.jsx
-  Descripción: Contexto de marcas con borrado lógico, restauración y
-    borrado físico en Firestore.
-  Autor: Silvio Jorda
-  Fecha: 2026-11-23
-========================================================================== */
-
-/* ==========================================================================
-  Componente BrandsContext.jsx
-  Descripción: Contexto de marcas con borrado lógico, restauración y
-    borrado físico en Firestore.
-  Autor: Silvio Jorda
-  Fecha: 2026-11-23
-========================================================================== */
-/* ==========================================================================
-  Componente BrandsContext.jsx
   Descripción: Contexto de administración de marcas conectado a Firestore
     con CRUD, borrado lógico, restauración, borrado físico, limpieza y seed.
   Autor: Silvio Jorda

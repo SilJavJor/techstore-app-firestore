@@ -18,7 +18,10 @@ import { ProductListContainer } from './components/ProductListContainer/ProductL
 import { HomePage } from './pages/Home/HomePage';
 import { ProductDetail } from './pages/ProductDetail/ProductDetail';
 import { CartPage } from './pages/Cart/CartPage';
-import { ProductPage } from './pages/Product/ProductPage';
+//import { ProductPage } from './pages/Product/ProductPage';
+import { ProductsPage } from './pages/Products/ProductsPage/ProductsPage';
+import { AddProductPage } from './pages/Products/AddProduct/AddProductPage';
+import { EditProductPage } from './pages/Products/EditProduct/EditProductPage';
 import { BrandsPage } from './pages/Brands/BrandsPage/BrandsPage';
 import { AddBrandPage } from './pages/Brands/AddBrand/AddBrandPage';
 import { EditBrandPage } from './pages/Brands/EditBrand/EditBrandPage';
@@ -53,6 +56,30 @@ function App() {
 
         {/* Detalle de un unico producto */}
         <Route path="/product/:id" element={<ProductDetail />} />
+
+        {/* Listado de productos */}
+        <Route path="/list-products" element={
+            <ProtectedRoute>
+              <ProductsPage />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Alta de productos - CRUD */}
+        <Route path="/add-product" element={
+            <ProtectedRoute>
+              <AddProductPage />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Edicion de productos - CRUD */}
+        <Route path="/edit-product/:id" element={
+            <ProtectedRoute>
+              <EditProductPage />
+            </ProtectedRoute>
+          }
+        />
 
         {/* Listado de marcas */}
         <Route path="/list-brands" element={
@@ -104,18 +131,15 @@ function App() {
 
 
 
-
-
         {/* ABMC de Pproductos - CRUD */}
+        {/*}
         <Route path="/add-product" element={
             <ProtectedRoute>
               <ProductPage />
             </ProtectedRoute>
           }
         />
-
-
-
+        */}
 
 
 

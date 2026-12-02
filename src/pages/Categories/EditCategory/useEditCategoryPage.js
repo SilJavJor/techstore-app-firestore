@@ -116,14 +116,14 @@ export function useEditCategoryPage() {
   };
 
   const handleBack = () => {
-    navigate('/categories');
+    navigate('/list-categories');
   };
 
   const closeModal = () => {
     const shouldRedirect = modalConfig.redirectOnClose;
     setModalConfig({ show: false, title: '', message: '', redirectOnClose: false });
     if (shouldRedirect) {
-      navigate('/categories');
+      navigate('/list-categories');
     }
   };
 

@@ -60,7 +60,7 @@ export function NavBar() {
 
           <NavDropdown.Divider />
 
-          <NavDropdown.Item as={Link} to="/products" className={styles.dropdownLink}>
+          <NavDropdown.Item as={Link} to="/list-products" className={styles.dropdownLink}>
             Productos
           </NavDropdown.Item>
 

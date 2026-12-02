@@ -1,23 +1,4 @@
 /* ==========================================================================
-  Componente SettingsPage.jsx
-  Descripción: Panel de administración para auditar, vaciar selectivamente y
-    recargar datos semilla (mock data) en localStorage para Productos, Categorías,
-    Equipos, Favoritos y Carrito.
-  Autor: Silvio Jorda
-  Fecha: 2026-09-30
-========================================================================== */
-
-//import { useState } from 'react';
-/* ==========================================================================
-  Componente MaintenancePage.jsx
-  Descripción: Panel de mantenimiento para auditar, limpiar selectivamente y
-    restablecer datos semilla en Firestore / almacenamiento de TechStore,
-    incluyendo Usuarios y Cupones.
-  Autor: Silvio Jorda
-  Fecha: 2026-11-26
-========================================================================== */
-
-/* ==========================================================================
   Componente MaintenancePage.jsx
   Descripción: Panel de mantenimiento para auditar, limpiar selectivamente y
     restablecer datos semilla en Firestore / almacenamiento de TechStore,

@@ -117,7 +117,6 @@ export function BrandsPage() {
                 >
                   Inactivos ({deletedCount})
                 </Button>
-
                 <Button
                   size="sm"
                   className={statusFilter === 'all' ? styles.tabBtnActive : styles.tabBtn}

@@ -99,7 +99,7 @@ export function useAddBrandPage() {
   };
 
   const handleBack = () => {
-    navigate('/brands');
+    navigate('/list-brands');
   };
 
   const closeModal = () => {
@@ -108,7 +108,7 @@ export function useAddBrandPage() {
     setModalConfig({ show: false, title: '', message: '', redirectOnClose: false });
 
     if (shouldRedirect) {
-      navigate('/brands');
+      navigate('/list-brands');
     }
   };
 

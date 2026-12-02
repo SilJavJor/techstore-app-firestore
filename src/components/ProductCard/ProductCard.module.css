@@ -16,7 +16,6 @@
   flex-direction: column !important;
   transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease !important;
   color: #ffffff;
-  width: 100%;
 }
 
 .card:hover {

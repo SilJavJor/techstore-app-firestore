@@ -116,14 +116,14 @@ export function useEditBrandPage() {
   };
 
   const handleBack = () => {
-    navigate('/brands');
+    navigate('/list-brands');
   };
 
   const closeModal = () => {
     const shouldRedirect = modalConfig.redirectOnClose;
     setModalConfig({ show: false, title: '', message: '', redirectOnClose: false });
     if (shouldRedirect) {
-      navigate('/brands');
+      navigate('/list-brands');
     }
   };
 

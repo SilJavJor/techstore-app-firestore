@@ -1,29 +1,3 @@
-
-/* ==========================================================================
-  Componente CategoryContext.jsx
-  Descripción: Sub-contexto independiente para la gestión de categorías
-    con carga remota vía fetch ('/data/categories/categories.json'),
-    operaciones CRUD completas y persistencia en localStorage.
-  Autor: Silvio Jorda
-  Fecha: 2026-09-30
-========================================================================== */
-
-/* ==========================================================================
-  Componente CategoriesContext.jsx
-  Descripción: Contexto de categorías con borrado lógico, restauración y
-    borrado físico en Firestore.
-  Autor: Silvio Jorda
-  Fecha: 2026-11-23
-========================================================================== */
-
-/* ==========================================================================
-  Componente CategoriesContext.jsx
-  Descripción: Contexto de categorías con borrado lógico, restauración y
-    borrado físico en Firestore.
-  Autor: Silvio Jorda
-  Fecha: 2026-11-23
-========================================================================== */
-
 /* ==========================================================================
   Componente CategoriesContext.jsx
   Descripción: Contexto de administración de categorías conectado a Firestore
@@ -40,6 +14,7 @@ import { fetchCategories, createCategory, updateCategory as updateCategoryServic
   hardDeleteCategory as hardDeleteCategoryService, clearAllCategories, seedCategories,
 } from '../../services/ApiServiceCategories/apiServiceCategories';
 
+// Contexto
 const CategoriesContext = createContext();
 
 // eslint-disable-next-line react-refresh/only-export-components
@@ -108,6 +83,7 @@ export function CategoriesProvider({ children }) {
 
   const softDeleteCategory = async (id) => {
     const { active, deleted, deletedAt, updatedAt } = await softDeleteCategoryService(id);
+
     setAllCategories((prev) =>
       prev.map((c) =>
         String(c.id) === String(id)
@@ -121,6 +97,7 @@ export function CategoriesProvider({ children }) {
 
   const restoreCategory = async (id) => {
     const { active, deleted, deletedAt, updatedAt } = await restoreCategoryService(id);
+
     setAllCategories((prev) =>
       prev.map((c) =>
         String(c.id) === String(id)
@@ -134,25 +111,33 @@ export function CategoriesProvider({ children }) {
 
   const hardDeleteCategory = async (id) => {
     await hardDeleteCategoryService(id);
+
     setAllCategories((prev) => prev.filter((cat) => String(cat.id) !== String(id)));
+
     return { success: true };
   };
 
   const clearCategories = async () => {
     const deletedCount = await clearAllCategories();
+
     setAllCategories([]);
+
     return deletedCount;
   };
 
   const seedAllCategories = async (list = []) => {
     const insertedCount = await seedCategories(list);
+
     await loadCategories();
+
     return insertedCount;
   };
 
   const resetCategories = async (newList = []) => {
     await clearAllCategories();
+
     await seedCategories(newList);
+
     await loadCategories();
   };
 

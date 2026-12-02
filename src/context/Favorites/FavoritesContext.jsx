@@ -1,22 +1,13 @@
-
-/* ==========================================================================
-  Componente FavoritesContext.jsx
-  Descripción: Sub-contexto independiente para la gestión de productos 
-    favoritos con persistencia local en localStorage.
-  Autor: Silvio Jorda
-  Fecha: 2026-10-23
-========================================================================== */
-
-/* eslint-disable react-refresh/only-export-components */
 /* ==========================================================================
   Componente FavoritesContext.jsx
   Descripción: Sub-contexto para la gestión de productos favoritos con
-    persistencia en localStorage y sincronización con Firestore
-    (users.favorites) en login/logout.
+    persistencia en localStorage y sincronización inmediata y en login/logout
+    con Firestore (users.favorites).
   Autor: Silvio Jorda
-  Fecha: 2026-12-01
+  Fecha: 2026-12-02
 ========================================================================== */
 
+/* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { useAuth } from '../Authentication/AuthContext';
 import { updateUserFavorites } from '../../services/ApiServiceUsers/apiServiceUsers';
@@ -95,18 +86,32 @@ export function FavoritesProvider({ children }) {
     }
   }, [favorites]);
 
-  // Al iniciar sesión (cuando user?.id cambia), cargamos los favoritos guardados en Firestore
+  // Al iniciar sesión, sincronizamos favoritos de Firestore con posibles favoritos locales
   useEffect(() => {
     if (authLoading) return;
 
     if (user?.id) {
       if (lastLoadedUserIdRef.current !== String(user.id)) {
         const firestoreFavorites = normalizeFavoritesArray(user.favorites);
-        setFavorites(firestoreFavorites);
+        const localGuestFavorites = normalizeFavoritesArray(favoritesRef.current);
+        const mergedFavorites = normalizeFavoritesArray([
+          ...firestoreFavorites,
+          ...localGuestFavorites,
+        ]);
+
+        favoritesRef.current = mergedFavorites;
+        setFavorites(mergedFavorites);
         lastLoadedUserIdRef.current = String(user.id);
+
+        if (mergedFavorites.length !== firestoreFavorites.length) {
+          updateUserFavorites(user.id, mergedFavorites).catch((err) => {
+            console.error('Error al sincronizar favoritos iniciales en Firestore:', err);
+          });
+        }
       }
     } else if (lastLoadedUserIdRef.current !== null) {
       lastLoadedUserIdRef.current = null;
+      favoritesRef.current = [];
       setFavorites([]);
       try {
         localStorage.removeItem('techstore_favorites');
@@ -123,7 +128,7 @@ export function FavoritesProvider({ children }) {
     await updateUserFavorites(userId, safeFavorites);
   }, []);
 
-  // Registra el callback que ejecutará AuthContext antes de signOut()
+  // Registra el callback de respaldo que ejecutará AuthContext antes de signOut()
   useEffect(() => {
     registerFavoritesLogoutSync = async () => {
       const currentUser = userRef.current;
@@ -148,21 +153,33 @@ export function FavoritesProvider({ children }) {
     return favorites.some((id) => String(id) === strId);
   };
 
-  // Alternar estado de favorito (Agregar / Quitar)
-  const toggleFavorite = (productId) => {
+  // Alternar estado de favorito (Agregar / Quitar) con guardado inmediato en Firestore
+  const toggleFavorite = async (productId) => {
     const strId = String(productId ?? '').trim();
     if (!strId) return;
 
-    setFavorites((prev) => {
-      const exists = prev.some((id) => String(id) === strId);
-      return exists
-        ? prev.filter((id) => String(id) !== strId)
-        : [...prev, strId];
-    });
+    const currentList = favoritesRef.current;
+    const exists = currentList.some((id) => String(id) === strId);
+    const nextFavorites = exists
+      ? currentList.filter((id) => String(id) !== strId)
+      : [...currentList, strId];
+
+    favoritesRef.current = nextFavorites;
+    setFavorites(nextFavorites);
+
+    const currentUser = userRef.current;
+    if (currentUser?.id) {
+      try {
+        await updateUserFavorites(currentUser.id, nextFavorites);
+      } catch (err) {
+        console.error('Error al guardar favoritos en Firestore:', err);
+      }
+    }
   };
 
   // Vaciar / Limpiar favoritos (y si hay usuario logueado, refleja el vacío en Firestore)
   const clearFavorites = async () => {
+    favoritesRef.current = [];
     setFavorites([]);
     try {
       localStorage.removeItem('techstore_favorites');

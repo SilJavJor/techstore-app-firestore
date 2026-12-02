@@ -1,34 +1,20 @@
 /* ==========================================================================
   Componente UsersContext.jsx
   Descripción: Contexto de administración de usuarios conectado a Firestore
-    con soporte para borrado lógico, restauración, borrado físico y roles.
-  Autor: Silvio Jorda
-  Fecha: 2026-11-23
-========================================================================== */
-
-/* ==========================================================================
-  Componente UsersContext.jsx
-  Descripción: Contexto de usuarios con borrado lógico, restauración,
-    borrado físico y persistencia de carrito y favoritos en Firestore.
-  Autor: Silvio Jorda
-  Fecha: 2026-11-24
-========================================================================== */
-
-/* ==========================================================================
-  Componente UsersContext.jsx
-  Descripción: Contexto de administración de usuarios conectado a Firestore
     con CRUD, borrado lógico, restauración, borrado físico, limpieza y seed.
   Autor: Silvio Jorda
   Fecha: 2026-11-25
 ========================================================================== */
 
 /* eslint-disable react-hooks/set-state-in-effect */
+// Importaciones
 import { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import { fetchUsers, createUser, updateUser as updateUserService, updateUserCart as updateUserCartService,
   updateUserFavorites as updateUserFavoritesService, softDeleteUser as softDeleteUserService,
   restoreUser as restoreUserService, hardDeleteUser as hardDeleteUserService, clearAllUsers, seedUsers,
 } from '../../services/ApiServiceUsers/apiServiceUsers';
 
+// Contexto
 const UsersContext = createContext();
 
 // eslint-disable-next-line react-refresh/only-export-components

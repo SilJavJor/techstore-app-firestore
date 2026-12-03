@@ -13,6 +13,9 @@ import { useNavigate } from 'react-router-dom';
 // Contexto
 import { useBrands } from '../../../context/Brands/BrandsContext';
 
+// Servicio
+import { uploadToImgBB } from '../../../services/ApiServiceImgBB/apiServiceUploadImge';
+
 const INITIAL_FORM = {
   name: '',
   slug: '',
@@ -110,31 +113,6 @@ export function useAddBrandPage() {
     if (shouldRedirect) {
       navigate('/list-brands');
     }
-  };
-
-  const uploadToImgBB = async (file) => {
-    const apiKey = import.meta.env.VITE_IMGBB_API_KEY;
-
-    if (!apiKey) {
-      throw new Error('La API Key de ImgBB no está definida en el archivo .env');
-    }
-
-    const uploadData = new FormData();
-
-    uploadData.append('image', file);
-
-    const response = await fetch(`https://api.imgbb.com/1/upload?key=${apiKey}`, {
-      method: 'POST',
-      body: uploadData,
-    });
-
-    const data = await response.json();
-
-    if (!response.ok || !data?.success) {
-      throw new Error(data?.error?.message || 'Error al subir la imagen a ImgBB.');
-    }
-
-    return data.data?.display_url || data.data?.url || '';
   };
 
   const handleSubmit = async (e) => {

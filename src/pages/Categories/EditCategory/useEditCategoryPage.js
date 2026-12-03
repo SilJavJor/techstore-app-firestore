@@ -6,9 +6,15 @@
   Fecha: 2026-11-30
 ========================================================================== */
 
+// Importaciones
 import { useState, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+
+// Contexto
 import { useCategories } from '../../../context/Categories/CategoriesContext';
+
+// Servicio
+import { uploadToImgBB } from '../../../services/ApiServiceImgBB/apiServiceUploadImge';
 
 const formatSlug = (value) =>
   String(value || '')
@@ -18,7 +24,9 @@ const formatSlug = (value) =>
 
 export function useEditCategoryPage() {
   const { id } = useParams();
+
   const navigate = useNavigate();
+
   const { allCategories, loadingCategories, updateCategory } = useCategories();
 
   const targetCategory = useMemo(
@@ -38,6 +46,7 @@ export function useEditCategoryPage() {
     }
 
     const isActive = Number(targetCategory.deleted) !== 1 && targetCategory.active !== false;
+
     return {
       name: targetCategory.name || '',
       slug: targetCategory.slug || '',
@@ -48,8 +57,11 @@ export function useEditCategoryPage() {
   }, [targetCategory]);
 
   const [draftForId, setDraftForId] = useState(null);
+
   const [draftValues, setDraftValues] = useState(null);
+
   const [imageFile, setImageFile] = useState(null);
+
   const [uploading, setUploading] = useState(false);
 
   const [modalConfig, setModalConfig] = useState({
@@ -63,6 +75,7 @@ export function useEditCategoryPage() {
     if (targetCategory && draftForId === String(targetCategory.id) && draftValues) {
       return { ...initialFormData, ...draftValues };
     }
+
     return initialFormData;
   }, [targetCategory, draftForId, draftValues, initialFormData]);
 
@@ -92,6 +105,7 @@ export function useEditCategoryPage() {
     }
 
     setDraftForId(targetCategory ? String(targetCategory.id) : null);
+
     setDraftValues((prev) => ({
       ...(prev || {}),
       ...nextPatch,
@@ -108,10 +122,13 @@ export function useEditCategoryPage() {
 
   const handleRestoreOriginal = () => {
     setDraftForId(null);
+
     setDraftValues(null);
+
     setImageFile(null);
 
     const fileInput = document.getElementById('archiveImage');
+
     if (fileInput) fileInput.value = '';
   };
 
@@ -121,32 +138,12 @@ export function useEditCategoryPage() {
 
   const closeModal = () => {
     const shouldRedirect = modalConfig.redirectOnClose;
+
     setModalConfig({ show: false, title: '', message: '', redirectOnClose: false });
+
     if (shouldRedirect) {
       navigate('/list-categories');
     }
-  };
-
-  const uploadToImgBB = async (file) => {
-    const apiKey = import.meta.env.VITE_IMGBB_API_KEY;
-    if (!apiKey) {
-      throw new Error('La API Key de ImgBB no está definida en el archivo .env');
-    }
-
-    const uploadData = new FormData();
-    uploadData.append('image', file);
-
-    const response = await fetch(`https://api.imgbb.com/1/upload?key=${apiKey}`, {
-      method: 'POST',
-      body: uploadData,
-    });
-
-    const data = await response.json();
-    if (!response.ok || !data?.success) {
-      throw new Error(data?.error?.message || 'Error al subir la imagen a ImgBB.');
-    }
-
-    return data.data?.display_url || data.data?.url || '';
   };
 
   const handleSubmit = async (e) => {
@@ -154,7 +151,9 @@ export function useEditCategoryPage() {
     if (!targetCategory) return;
 
     const trimmedName = String(formData.name || '').trim();
+
     const trimmedSlug = formatSlug(formData.slug);
+
     const isActive = Boolean(formData.active);
 
     if (!trimmedName || !trimmedSlug) {
@@ -208,7 +207,9 @@ export function useEditCategoryPage() {
       });
 
       setDraftForId(null);
+
       setDraftValues(null);
+
       setImageFile(null);
 
       setModalConfig({

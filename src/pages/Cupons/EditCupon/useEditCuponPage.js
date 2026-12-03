@@ -6,21 +6,21 @@
   Fecha: 2026-11-26
 ========================================================================== */
 
-/* ==========================================================================
-  Hook: useEditCuponPage.js
-  Descripción: Carga el cupón por parámetro de ruta y gestiona su edición
-    en Firestore sin exponer el ID en el formulario.
-  Autor: Silvio Jorda
-  Fecha: 2026-11-26
-========================================================================== */
-
+// Importaciones
 import { useState, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+
+// Contexto
 import { useCupons } from '../../../context/Cupons/CuponsContext';
+
+// Servicio
+import { uploadToImgBB } from '../../../services/ApiServiceImgBB/apiServiceUploadImge';
 
 export function useEditCuponPage() {
   const { id } = useParams();
+
   const navigate = useNavigate();
+
   const { allCupons, loadingCupons, updateCupon } = useCupons();
 
   const targetCupon = useMemo(
@@ -40,6 +40,7 @@ export function useEditCuponPage() {
     }
 
     const isActive = Number(targetCupon.deleted) !== 1 && targetCupon.active !== false;
+
     return {
       identifier: targetCupon.identifier || '',
       description: targetCupon.description || '',
@@ -50,8 +51,11 @@ export function useEditCuponPage() {
   }, [targetCupon]);
 
   const [draftForId, setDraftForId] = useState(null);
+
   const [draftValues, setDraftValues] = useState(null);
+
   const [imageFile, setImageFile] = useState(null);
+
   const [uploading, setUploading] = useState(false);
 
   const [modalConfig, setModalConfig] = useState({
@@ -65,6 +69,7 @@ export function useEditCuponPage() {
     if (targetCupon && draftForId === String(targetCupon.id) && draftValues) {
       return { ...initialFormData, ...draftValues };
     }
+
     return initialFormData;
   }, [targetCupon, draftForId, draftValues, initialFormData]);
 
@@ -78,6 +83,7 @@ export function useEditCuponPage() {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
+
     const nextVal =
       name === 'identifier'
         ? value.toUpperCase()
@@ -86,6 +92,7 @@ export function useEditCuponPage() {
         : value;
 
     setDraftForId(targetCupon ? String(targetCupon.id) : null);
+
     setDraftValues((prev) => ({
       ...(prev || {}),
       [name]: nextVal,
@@ -102,10 +109,13 @@ export function useEditCuponPage() {
 
   const handleRestoreOriginal = () => {
     setDraftForId(null);
+
     setDraftValues(null);
+
     setImageFile(null);
 
     const fileInput = document.getElementById('archiveImage');
+
     if (fileInput) fileInput.value = '';
   };
 
@@ -115,39 +125,21 @@ export function useEditCuponPage() {
 
   const closeModal = () => {
     const shouldRedirect = modalConfig.redirectOnClose;
+
     setModalConfig({ show: false, title: '', message: '', redirectOnClose: false });
+
     if (shouldRedirect) {
       navigate('/cupons');
     }
   };
 
-  const uploadToImgBB = async (file) => {
-    const apiKey = import.meta.env.VITE_IMGBB_API_KEY;
-    if (!apiKey) {
-      throw new Error('La API Key de ImgBB no está definida en el archivo .env');
-    }
-
-    const uploadData = new FormData();
-    uploadData.append('image', file);
-
-    const response = await fetch(`https://api.imgbb.com/1/upload?key=${apiKey}`, {
-      method: 'POST',
-      body: uploadData,
-    });
-
-    const data = await response.json();
-    if (!response.ok || !data?.success) {
-      throw new Error(data?.error?.message || 'Error al subir la imagen a ImgBB.');
-    }
-
-    return data.data?.display_url || data.data?.url || '';
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
+
     if (!targetCupon) return;
 
     const trimmedIdentifier = String(formData.identifier || '').trim().toUpperCase();
+
     const isActive = Boolean(formData.active);
 
     if (!trimmedIdentifier) {
@@ -157,6 +149,7 @@ export function useEditCuponPage() {
         message: 'El identificador del cupón no puede estar vacío.',
         redirectOnClose: false,
       });
+
       return;
     }
 
@@ -174,6 +167,7 @@ export function useEditCuponPage() {
         message: `Ya existe otro cupón activo con el identificador "${trimmedIdentifier}".`,
         redirectOnClose: false,
       });
+
       return;
     }
 
@@ -186,6 +180,8 @@ export function useEditCuponPage() {
         resolvedImage = await uploadToImgBB(imageFile);
       }
 
+      const now = new Date().toISOString();
+
       await updateCupon(targetCupon.id, {
         identifier: trimmedIdentifier,
         description: String(formData.description || '').trim(),
@@ -193,10 +189,14 @@ export function useEditCuponPage() {
         expiration: formData.expiration ? String(formData.expiration).trim() : null,
         active: isActive,
         deleted: isActive ? 0 : 1,
+        updatedAt: now,
+        deletedAt: isActive ? null : targetCupon.deletedAt || now,
       });
 
       setDraftForId(null);
+
       setDraftValues(null);
+
       setImageFile(null);
 
       setModalConfig({

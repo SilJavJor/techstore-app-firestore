@@ -5,7 +5,7 @@
   Fecha: 2026-11-26
 ========================================================================== */
 
-export const downloadImageFromUrl = async (imageUrl, filename = 'imagen.jpg') => {
+export const downloadImageFromUrl = async (imageUrl, filename = 'image.jpg') => {
   if (!imageUrl) {
     throw new Error('No se proporcionó una URL de imagen válida.');
   }

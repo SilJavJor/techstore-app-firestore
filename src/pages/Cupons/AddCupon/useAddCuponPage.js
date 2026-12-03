@@ -6,9 +6,15 @@
   Fecha: 2026-11-26
 ========================================================================== */
 
+// Importaciones
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+
+// Contexto
 import { useCupons } from '../../../context/Cupons/CuponsContext';
+
+// Servicio
+import { uploadToImgBB } from '../../../services/ApiServiceImgBB/apiServiceUploadImge';
 
 const INITIAL_FORM = {
   identifier: '',
@@ -20,10 +26,13 @@ const INITIAL_FORM = {
 
 export function useAddCuponPage() {
   const navigate = useNavigate();
+
   const { allCupons, addCupon } = useCupons();
 
   const [formData, setFormData] = useState(INITIAL_FORM);
+
   const [imageFile, setImageFile] = useState(null);
+
   const [uploading, setUploading] = useState(false);
 
   const [modalConfig, setModalConfig] = useState({
@@ -65,9 +74,11 @@ export function useAddCuponPage() {
 
   const handleReset = () => {
     setFormData(INITIAL_FORM);
+
     setImageFile(null);
 
     const fileInput = document.getElementById('archiveImage');
+
     if (fileInput) fileInput.value = '';
   };
 
@@ -77,38 +88,19 @@ export function useAddCuponPage() {
 
   const closeModal = () => {
     const shouldRedirect = modalConfig.redirectOnClose;
+
     setModalConfig({ show: false, title: '', message: '', redirectOnClose: false });
+
     if (shouldRedirect) {
       navigate('/cupons');
     }
-  };
-
-  const uploadToImgBB = async (file) => {
-    const apiKey = import.meta.env.VITE_IMGBB_API_KEY;
-    if (!apiKey) {
-      throw new Error('La API Key de ImgBB no está definida en el archivo .env');
-    }
-
-    const uploadData = new FormData();
-    uploadData.append('image', file);
-
-    const response = await fetch(`https://api.imgbb.com/1/upload?key=${apiKey}`, {
-      method: 'POST',
-      body: uploadData,
-    });
-
-    const data = await response.json();
-    if (!response.ok || !data?.success) {
-      throw new Error(data?.error?.message || 'Error al subir la imagen a ImgBB.');
-    }
-
-    return data.data?.display_url || data.data?.url || '';
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     const trimmedIdentifier = String(formData.identifier || '').trim().toUpperCase();
+
     const isActive = Boolean(formData.active);
 
     if (!trimmedIdentifier) {
@@ -118,6 +110,7 @@ export function useAddCuponPage() {
         message: 'El identificador del cupón no puede estar vacío.',
         redirectOnClose: false,
       });
+
       return;
     }
 
@@ -134,6 +127,7 @@ export function useAddCuponPage() {
         message: `Ya existe un cupón activo con el identificador "${trimmedIdentifier}".`,
         redirectOnClose: false,
       });
+
       return;
     }
 
@@ -147,6 +141,7 @@ export function useAddCuponPage() {
       }
 
       const now = new Date().toISOString();
+
       await addCupon({
         identifier: trimmedIdentifier,
         description: String(formData.description || '').trim(),

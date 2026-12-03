@@ -16,12 +16,18 @@ import { useProducts } from '../../../context/Products/ProductsContext';
 import { useCategories } from '../../../context/Categories/CategoriesContext';
 import { useBrands } from '../../../context/Brands/BrandsContext';
 
+// Servicio
+import { uploadToImgBB } from '../../../services/ApiServiceImgBB/apiServiceUploadImge';
+
 export function useEditProductPage() {
   const { id } = useParams();
+
   const navigate = useNavigate();
 
   const { allProducts, loadingProducts, updateProduct } = useProducts();
+
   const { categories, allCategories, loadingCategories, errorCategories } = useCategories();
+
   const { brands, allBrands, loadingBrands, errorBrands } = useBrands();
 
   const targetProduct = useMemo(
@@ -77,31 +83,44 @@ export function useEditProductPage() {
   // Si el producto tenía asociada una marca/categoría actualmente inactiva, la incluimos en el select
   const selectableBrands = useMemo(() => {
     const activeList = brands || [];
+
     if (!initialProductData.brandId) return activeList;
+
     const exists = activeList.some((b) => String(b.id) === String(initialProductData.brandId));
+
     if (exists) return activeList;
+
     const current = (allBrands || []).find(
       (b) => String(b.id) === String(initialProductData.brandId)
     );
+
     return current ? [current, ...activeList] : activeList;
   }, [brands, allBrands, initialProductData.brandId]);
 
   const selectableCategories = useMemo(() => {
     const activeList = categories || [];
+
     if (!initialProductData.categoryId) return activeList;
+
     const exists = activeList.some(
       (c) => String(c.id) === String(initialProductData.categoryId)
     );
+
     if (exists) return activeList;
+
     const current = (allCategories || []).find(
       (c) => String(c.id) === String(initialProductData.categoryId)
     );
+
     return current ? [current, ...activeList] : activeList;
   }, [categories, allCategories, initialProductData.categoryId]);
 
   const [draftForId, setDraftForId] = useState(null);
+
   const [draftValues, setDraftValues] = useState(null);
+
   const [imageFile, setImageFile] = useState(null);
+
   const [uploading, setUploading] = useState(false);
 
   const [modalConfig, setModalConfig] = useState({
@@ -128,9 +147,11 @@ export function useEditProductPage() {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
+
     const nextVal = name === 'active' ? value === 'true' : value;
 
     setDraftForId(targetProduct ? String(targetProduct.id) : null);
+
     setDraftValues((prev) => ({
       ...(prev || {}),
       [name]: nextVal,
@@ -147,10 +168,13 @@ export function useEditProductPage() {
 
   const handleRestoreOriginal = () => {
     setDraftForId(null);
+
     setDraftValues(null);
+
     setImageFile(null);
 
     const fileInput = document.getElementById('archiveImage');
+
     if (fileInput) fileInput.value = '';
   };
 
@@ -160,39 +184,21 @@ export function useEditProductPage() {
 
   const closeModal = () => {
     const shouldRedirect = modalConfig.redirectOnClose;
+
     setModalConfig({ show: false, title: '', message: '', redirectOnClose: false });
+
     if (shouldRedirect) {
       navigate('/list-products');
     }
   };
 
-  const uploadToImgBB = async (file) => {
-    const apiKey = import.meta.env.VITE_IMGBB_API_KEY;
-    if (!apiKey) {
-      throw new Error('La API Key de ImgBB no está definida en el archivo .env');
-    }
-
-    const uploadData = new FormData();
-    uploadData.append('image', file);
-
-    const response = await fetch(`https://api.imgbb.com/1/upload?key=${apiKey}`, {
-      method: 'POST',
-      body: uploadData,
-    });
-
-    const data = await response.json();
-    if (!response.ok || !data?.success) {
-      throw new Error(data?.error?.message || 'Error al subir la imagen a ImgBB.');
-    }
-
-    return data.data?.display_url || data.data?.url || '';
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
+
     if (!targetProduct) return;
 
     const trimmedName = String(productData.name || '').trim();
+
     const isActive = Boolean(productData.active);
 
     if (!trimmedName) {
@@ -202,6 +208,7 @@ export function useEditProductPage() {
         message: 'El nombre del producto no puede estar vacío.',
         redirectOnClose: false,
       });
+
       return;
     }
 
@@ -212,6 +219,7 @@ export function useEditProductPage() {
         message: 'Por favor, seleccioná una marca para el producto.',
         redirectOnClose: false,
       });
+
       return;
     }
 
@@ -226,6 +234,7 @@ export function useEditProductPage() {
     }
 
     const numericPrice = Number(productData.price);
+
     const numericStock = Number(productData.stock);
 
     if (Number.isNaN(numericPrice) || numericPrice <= 0) {
@@ -285,7 +294,9 @@ export function useEditProductPage() {
       });
 
       setDraftForId(null);
+
       setDraftValues(null);
+
       setImageFile(null);
 
       setModalConfig({

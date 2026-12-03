@@ -6,13 +6,21 @@
   Fecha: 2026-11-27
 ========================================================================== */
 
+// Importaciones
 import { useState, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+
+// Contexto
 import { useTeam } from '../../../context/Teams/TeamsContext';
+
+// Servicio
+import { uploadToImgBB } from '../../../services/ApiServiceImgBB/apiServiceUploadImge';
 
 export function useEditTeamPage() {
   const { id } = useParams();
+
   const navigate = useNavigate();
+
   const { allTeam, loadingTeam, updateTeamMember } = useTeam();
 
   const targetMember = useMemo(
@@ -35,6 +43,7 @@ export function useEditTeamPage() {
     }
 
     const isActive = Number(targetMember.deleted) !== 1 && targetMember.active !== false;
+
     return {
       name: targetMember.name || '',
       role: targetMember.role || '',
@@ -48,8 +57,11 @@ export function useEditTeamPage() {
   }, [targetMember]);
 
   const [draftForId, setDraftForId] = useState(null);
+
   const [draftValues, setDraftValues] = useState(null);
+
   const [imageFile, setImageFile] = useState(null);
+
   const [uploading, setUploading] = useState(false);
 
   const [modalConfig, setModalConfig] = useState({
@@ -63,6 +75,7 @@ export function useEditTeamPage() {
     if (targetMember && draftForId === String(targetMember.id) && draftValues) {
       return { ...initialFormData, ...draftValues };
     }
+
     return initialFormData;
   }, [targetMember, draftForId, draftValues, initialFormData]);
 
@@ -76,9 +89,11 @@ export function useEditTeamPage() {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
+
     const nextVal = name === 'active' ? value === 'true' : value;
 
     setDraftForId(targetMember ? String(targetMember.id) : null);
+
     setDraftValues((prev) => ({
       ...(prev || {}),
       [name]: nextVal,
@@ -95,54 +110,41 @@ export function useEditTeamPage() {
 
   const handleRestoreOriginal = () => {
     setDraftForId(null);
+
     setDraftValues(null);
+
     setImageFile(null);
 
     const fileInput = document.getElementById('imagen');
+
     if (fileInput) fileInput.value = '';
   };
 
   const handleBack = () => {
-    navigate('/teams');
+    navigate('/list-teams');
   };
 
   const closeModal = () => {
     const shouldRedirect = modalConfig.redirectOnClose;
+
     setModalConfig({ show: false, title: '', message: '', redirectOnClose: false });
+
     if (shouldRedirect) {
-      navigate('/teams');
+      navigate('/list-teams');
     }
-  };
-
-  const uploadToImgBB = async (file) => {
-    const apiKey = import.meta.env.VITE_IMGBB_API_KEY;
-    if (!apiKey) {
-      throw new Error('La API Key de ImgBB no está definida en el archivo .env');
-    }
-
-    const uploadData = new FormData();
-    uploadData.append('image', file);
-
-    const response = await fetch(`https://api.imgbb.com/1/upload?key=${apiKey}`, {
-      method: 'POST',
-      body: uploadData,
-    });
-
-    const data = await response.json();
-    if (!response.ok || !data?.success) {
-      throw new Error(data?.error?.message || 'Error al subir la imagen a ImgBB.');
-    }
-
-    return data.data?.display_url || data.data?.url || '';
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
     if (!targetMember) return;
 
     const trimmedName = String(formData.name || '').trim();
+
     const trimmedRole = String(formData.role || '').trim().replace(/\s+/g, ' ');
+
     const trimmedEmail = String(formData.email || '').trim().toLowerCase();
+
     const isActive = Boolean(formData.active);
 
     if (!trimmedName || !trimmedRole || !trimmedEmail) {
@@ -152,6 +154,7 @@ export function useEditTeamPage() {
         message: 'Por favor, completá los campos obligatorios (Nombre, Rol y Email).',
         redirectOnClose: false,
       });
+
       return;
     }
 
@@ -163,6 +166,7 @@ export function useEditTeamPage() {
         message: 'Por favor, ingresá una dirección de correo electrónico válida.',
         redirectOnClose: false,
       });
+
       return;
     }
 
@@ -209,7 +213,9 @@ export function useEditTeamPage() {
       });
 
       setDraftForId(null);
+
       setDraftValues(null);
+
       setImageFile(null);
 
       setModalConfig({

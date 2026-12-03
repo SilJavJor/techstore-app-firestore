@@ -1,0 +1,52 @@
+/* ==========================================================================
+  Estilos de ScrollNavigator.module.css
+  Descripcion: Estilos unificados para navegación vertical con Bootstrap 5
+  Author: Silvio Jorda
+  Date: 2026-12-03
+========================================================================== */
+
+.scrollBtn {
+  --bs-btn-bg: #8de2d6;
+  --bs-btn-color: #111111;
+  --bs-btn-border-color: #8de2d6;
+  --bs-btn-border-width: 2px;
+  --bs-btn-font-size: 1.2rem;
+  --bs-btn-font-weight: 700;
+
+  --bs-btn-hover-bg: transparent;
+  --bs-btn-hover-color: #8de2d6;
+  --bs-btn-hover-border-color: #8de2d6;
+
+  --bs-btn-active-bg: transparent;
+  --bs-btn-active-color: #8de2d6;
+  --bs-btn-active-border-color: #8de2d6;
+  --bs-btn-focus-shadow-rgb: 141, 226, 214;
+
+  right: 1rem;
+  width: 42px;
+  height: 42px;
+  line-height: 1;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  z-index: 1035;
+  transition: all 0.25s ease;
+}
+
+.scrollBtn:hover {
+  box-shadow: 0 0 12px rgba(141, 226, 214, 0.5);
+}
+
+.scrollBottomBtn {
+  top: 85px;
+}
+
+.scrollBottomBtn:hover {
+  transform: translateY(3px);
+}
+
+.scrollTopBtn {
+  bottom: 2rem;
+}
+
+.scrollTopBtn:hover {
+  transform: translateY(-3px);
+}

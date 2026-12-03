@@ -11,8 +11,7 @@ import { Outlet } from 'react-router-dom';
 import { Container } from 'react-bootstrap';
 import { Header } from '../Header/Header';
 import { Footer } from '../Footer/Footer';
-import { ScrollToBottom } from '../UI/ScrollToBottom/ScrollToBottom';
-import { ScrollToTop } from '../UI/ScrollToTop/ScrollToTop';
+import { ScrollNavigator } from '../UI/ScrollNavigator/ScrollNavigator';
 
 // Estilos
 import styles from './Layout.module.css';
@@ -20,7 +19,7 @@ import styles from './Layout.module.css';
 export function Layout() {
   return (
     <div className={`d-flex flex-column min-vh-100 ${styles.layoutContainer}`}>
-      <ScrollToBottom />
+      <ScrollNavigator />
 
       <Header />
 
@@ -30,8 +29,6 @@ export function Layout() {
       </Container>
 
       <Footer />
-
-      <ScrollToTop />
     </div>
   );
 }

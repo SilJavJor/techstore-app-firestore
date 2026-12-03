@@ -83,7 +83,7 @@ export function useAddCuponPage() {
   };
 
   const handleBack = () => {
-    navigate('/cupons');
+    navigate('/list-cupons');
   };
 
   const closeModal = () => {
@@ -92,7 +92,7 @@ export function useAddCuponPage() {
     setModalConfig({ show: false, title: '', message: '', redirectOnClose: false });
 
     if (shouldRedirect) {
-      navigate('/cupons');
+      navigate('/list-cupons');
     }
   };
 

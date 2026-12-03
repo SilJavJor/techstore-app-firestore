@@ -120,7 +120,7 @@ export function useEditCuponPage() {
   };
 
   const handleBack = () => {
-    navigate('/cupons');
+    navigate('/list-cupons');
   };
 
   const closeModal = () => {
@@ -129,7 +129,7 @@ export function useEditCuponPage() {
     setModalConfig({ show: false, title: '', message: '', redirectOnClose: false });
 
     if (shouldRedirect) {
-      navigate('/cupons');
+      navigate('/list-cupons');
     }
   };
 

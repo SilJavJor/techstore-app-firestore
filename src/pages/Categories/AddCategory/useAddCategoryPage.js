@@ -1,7 +1,7 @@
 /* ==========================================================================
   Hook: useAddCategoryPage.js
   Descripción: Encapsula estado, subida de imagen a ImgBB, validación y alta
-    de categorías en Firestore.
+    de categorías.
   Autor: Silvio Jorda
   Fecha: 2026-11-30
 ========================================================================== */
@@ -172,7 +172,7 @@ export function useAddCategoryPage() {
       setModalConfig({
         show: true,
         title: '¡ Categoría Creada !',
-        message: `La categoría "${trimmedName}" se guardó correctamente en Firestore.`,
+        message: `La categoría "${trimmedName}" se guardó correctamente.`,
         redirectOnClose: true,
       });
     } catch (error) {

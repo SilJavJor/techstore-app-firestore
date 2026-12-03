@@ -43,7 +43,7 @@ export function CuponsProvider({ children }) {
 
       setAllCupons(data);
     } catch (err) {
-      console.error('Error cargando los cupones desde Firestore:', err);
+      console.error('Error cargando los cupones:', err);
 
       setErrorCupons(err.message);
     } finally {

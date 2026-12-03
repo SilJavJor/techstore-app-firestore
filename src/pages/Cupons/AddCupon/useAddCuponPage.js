@@ -1,7 +1,7 @@
 /* ==========================================================================
   Hook: useAddCuponPage.js
   Descripción: Encapsula estado, subida a ImgBB, validación y alta de cupones
-    en Firestore.
+   .
   Autor: Silvio Jorda
   Fecha: 2026-11-26
 ========================================================================== */
@@ -159,7 +159,7 @@ export function useAddCuponPage() {
       setModalConfig({
         show: true,
         title: '¡ Cupón Creado !',
-        message: `El cupón "${trimmedIdentifier}" se guardó correctamente en Firestore.`,
+        message: `El cupón "${trimmedIdentifier}" se guardó correctamente.`,
         redirectOnClose: true,
       });
     } catch (error) {

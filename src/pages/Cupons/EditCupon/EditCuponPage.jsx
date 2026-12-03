@@ -1,6 +1,6 @@
 /* ==========================================================================
   Componente EditCuponPage.jsx
-  Descripción: Página para la edición de cupones en Firestore sin mostrar ID.
+  Descripción: Página para la edición de cupones sin mostrar ID.
   Autor: Silvio Jorda
   Fecha: 2026-11-26
 ========================================================================== */
@@ -49,7 +49,7 @@ export function EditCuponPage() {
           ) : !targetCupon ? (
             <div className="d-flex flex-column gap-3 mt-3">
               <Alert variant="danger" className="mb-0">
-                No se encontró el cupón solicitado en Firestore.
+                No se encontró el cupón solicitado.
               </Alert>
 
               <Button type="button" className="cleanBtn" onClick={handleBack}>

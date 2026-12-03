@@ -45,7 +45,7 @@ export function CategoriesProvider({ children }) {
 
       setAllCategories(data);
     } catch (err) {
-      console.error('Error cargando las categorías desde Firestore:', err);
+      console.error('Error cargando las categorías:', err);
 
       setErrorCategories(err.message);
     } finally {

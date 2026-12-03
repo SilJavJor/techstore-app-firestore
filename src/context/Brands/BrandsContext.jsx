@@ -44,7 +44,7 @@ export function BrandsProvider({ children }) {
 
       setAllBrands(data);
     } catch (err) {
-      console.error('Error cargando las marcas desde Firestore:', err);
+      console.error('Error cargando las Marcas:', err);
 
       setErrorBrands(err.message);
     } finally {

@@ -1,7 +1,7 @@
 /* ==========================================================================
   Hook: useAddBrandPage.js
   Descripcion: Encapsula estado, subida de imagen a ImgBB, validación y alta
-    de marcas en Firestore.
+    de marcas.
   Autor: Silvio Jorda 
   Date: 2026-09-30
 ========================================================================== */
@@ -181,7 +181,7 @@ export function useAddBrandPage() {
       setModalConfig({
         show: true,
         title: '¡ Marca Creada !',
-        message: `La marca "${trimmedName}" se guardó correctamente en Firestore.`,
+        message: `La marca "${trimmedName}" se guardó correctamente.`,
         redirectOnClose: true,
       });
     } catch (error) {

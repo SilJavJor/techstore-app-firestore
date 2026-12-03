@@ -12,10 +12,6 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import React from 'react';
 
-// Base de datos
-//import { doc, getDoc } from "firebase/firestore";
-//import { db } from "./firebase/config";
-
 // Contextos
 import { AuthProvider } from './context/Authentication/AuthContext.jsx';
 import { UsersProvider } from './context/Users/UsersContext';

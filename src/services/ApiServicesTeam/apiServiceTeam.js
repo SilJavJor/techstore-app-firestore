@@ -1,26 +1,4 @@
 /* ==========================================================================
-  Servicio de Datos (apiServicTeam.js)
-  Responsabilidad: Obtención de datos externos o locales (Equipo)
-========================================================================== */
-
-// Obtener los datos de Equips
-/* ==========================================================================
-  Servicio de Datos (apiServiceTeam.js)
-  Responsabilidad: CRUD, borrado lógico, restauración y borrado físico
-    en Firestore para Equipo.
-  Autor: Silvio Jorda
-  Fecha: 2026-11-23
-========================================================================== */
-
-/* ==========================================================================
-  Servicio de Datos (apiServiceTeam.js)
-  Responsabilidad: CRUD, borrado lógico, restauración y borrado físico
-    en Firestore para Equipo.
-  Autor: Silvio Jorda
-  Fecha: 2026-11-23
-========================================================================== */
-
-/* ==========================================================================
   Servicio de Datos (apiServiceTeam.js)
   Responsabilidad: CRUD, borrado lógico, restauración, borrado físico,
     limpieza masiva y carga seed en Firestore para Equipo.
@@ -28,15 +6,8 @@
   Fecha: 2026-11-25
 ========================================================================== */
 
-import {
-  collection,
-  getDocs,
-  addDoc,
-  updateDoc,
-  deleteDoc,
-  doc,
-  writeBatch,
-} from 'firebase/firestore';
+// Importaciones
+import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc, writeBatch, } from 'firebase/firestore';
 import { db } from '../../firebase/config';
 
 const COLLECTION_NAME = 'teams';

@@ -50,7 +50,7 @@ export function BrandsPage() {
           <h1 className={styles.title}>Administración de Marcas</h1>
 
           <p className={styles.subtitle}>
-            Altas, Bajas, Modificaciones, Listado de Marcas en Firestore
+            Altas, Bajas, Modificaciones, Listado de Marcas
           </p>
 
           {/* Barra superior de creación y mantenimiento masivo */}

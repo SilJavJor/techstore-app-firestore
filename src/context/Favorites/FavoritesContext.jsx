@@ -105,7 +105,7 @@ export function FavoritesProvider({ children }) {
 
         if (mergedFavorites.length !== firestoreFavorites.length) {
           updateUserFavorites(user.id, mergedFavorites).catch((err) => {
-            console.error('Error al sincronizar favoritos iniciales en Firestore:', err);
+            console.error('Error al sincronizar favoritos iniciales:', err);
           });
         }
       }
@@ -121,7 +121,7 @@ export function FavoritesProvider({ children }) {
     }
   }, [user, authLoading]);
 
-  // Guarda explícitamente una lista de favoritos en Firestore para un usuario dado
+  // Guarda explícitamente una lista de favoritos para un usuario dado
   const saveFavoritesToFirestore = useCallback(async (userId, itemsToSave) => {
     if (!userId) return;
     const safeFavorites = normalizeFavoritesArray(itemsToSave);
@@ -136,7 +136,7 @@ export function FavoritesProvider({ children }) {
         try {
           await updateUserFavorites(currentUser.id, favoritesRef.current);
         } catch (err) {
-          console.error('Error al guardar favoritos en Firestore durante logout:', err);
+          console.error('Error al guardar favoritos durante logout:', err);
         }
       }
     };
@@ -153,7 +153,7 @@ export function FavoritesProvider({ children }) {
     return favorites.some((id) => String(id) === strId);
   };
 
-  // Alternar estado de favorito (Agregar / Quitar) con guardado inmediato en Firestore
+  // Alternar estado de favorito (Agregar / Quitar) con guardado inmediato
   const toggleFavorite = async (productId) => {
     const strId = String(productId ?? '').trim();
     if (!strId) return;
@@ -172,12 +172,12 @@ export function FavoritesProvider({ children }) {
       try {
         await updateUserFavorites(currentUser.id, nextFavorites);
       } catch (err) {
-        console.error('Error al guardar favoritos en Firestore:', err);
+        console.error('Error al guardar favoritos:', err);
       }
     }
   };
 
-  // Vaciar / Limpiar favoritos (y si hay usuario logueado, refleja el vacío en Firestore)
+  // Vaciar / Limpiar favoritos (y si hay usuario logueado, refleja el vacío)
   const clearFavorites = async () => {
     favoritesRef.current = [];
     setFavorites([]);
@@ -192,7 +192,7 @@ export function FavoritesProvider({ children }) {
       try {
         await saveFavoritesToFirestore(currentUser.id, []);
       } catch (err) {
-        console.error('Error al vaciar favoritos en Firestore:', err);
+        console.error('Error al vaciar favoritos:', err);
       }
     }
   };

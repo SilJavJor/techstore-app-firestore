@@ -1,22 +1,12 @@
 /* ==========================================================================
   Componente ProductPage.jsx
-  Descripción: Pagina para el alta de productos. Obtiene dinámicamente las 
-    categorías registradas consumiendo useCategories() y guarda el producto 
-    utilizando useProducts(). Guarda directamente las imágenes en ImgBB 
-    mediante API Key. La Descripción es opcional.
-  Autor: Silvio Jorda 
-  Date: 2026-09-30
-========================================================================== */
-
-// Importaciones
-/* ==========================================================================
-  Componente ProductPage.jsx
   Descripción: Página para el alta de productos en Firestore. Obtiene
     dinámicamente las marcas y categorías registradas y sube imágenes a ImgBB.
   Autor: Silvio Jorda
   Fecha: 2026-11-25
 ========================================================================== */
 
+// Importaciones
 import { Container, Card, Form, Row, Col, Button, Spinner, Alert } from 'react-bootstrap';
 import { useProductPage } from './useProductPage';
 import { CustomFileInput } from '../../components/UI/CustomFileInput/CustomFileInput';
@@ -24,6 +14,7 @@ import { BroomIcon } from '../../components/UI/Icons/BroomIcon/BroomIcon';
 import { CheckIcon } from '../../components/UI/Icons/CheckIcon/CheckIcon';
 import { MessageBtnAccept } from '../Modal/MessageBtnAccept/MessageBtnAccept';
 
+// Estilos 
 import styles from './ProductPage.module.css';
 import '../../styles/Forms/Globals.css';
 import '../../styles/Titles/Titles.css';

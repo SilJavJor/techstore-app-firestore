@@ -1,6 +1,6 @@
 /* ==========================================================================
   Componente EditBrandPage.jsx
-  Descripción: Página para la edición de marcas en Firestore sin mostrar ID.
+  Descripción: Página para la edición de marcas sin mostrar ID.
   Autor: Silvio Jorda
   Fecha: 2026-11-30
 ========================================================================== */
@@ -51,7 +51,7 @@ export function EditBrandPage() {
           ) : !targetBrand ? (
             <div className="d-flex flex-column gap-3 mt-3">
               <Alert variant="danger" className="mb-0">
-                No se encontró la marca solicitada en Firestore.
+                No se encontró la marca solicitada.
               </Alert>
 
               <Button type="button" className="cleanBtn" onClick={handleBack}>

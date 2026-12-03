@@ -1,7 +1,7 @@
 /* ==========================================================================
   Hook: useEditBrandPage.js
   Descripción: Carga la marca por parámetro de ruta y gestiona su edición
-    en Firestore sin exponer el ID en el formulario.
+    sin exponer el ID en el formulario.
   Autor: Silvio Jorda
   Fecha: 2026-11-30
 ========================================================================== */
@@ -219,7 +219,7 @@ export function useEditBrandPage() {
       setModalConfig({
         show: true,
         title: '¡ Marca Actualizada !',
-        message: `Los datos de la marca "${trimmedName}" se guardaron en Firestore.`,
+        message: `Los datos de la marca "${trimmedName}" se guardaron.`,
         redirectOnClose: true,
       });
     } catch (error) {

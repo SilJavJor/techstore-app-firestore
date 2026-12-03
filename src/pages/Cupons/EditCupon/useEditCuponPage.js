@@ -1,7 +1,7 @@
 /* ==========================================================================
   Hook: useEditCuponPage.js
   Descripción: Carga el cupón por parámetro de ruta y gestiona su edición
-    en Firestore sin exponer el ID en el formulario.
+    sin exponer el ID en el formulario.
   Autor: Silvio Jorda
   Fecha: 2026-11-26
 ========================================================================== */
@@ -202,7 +202,7 @@ export function useEditCuponPage() {
       setModalConfig({
         show: true,
         title: '¡ Cupón Actualizado !',
-        message: `Los datos del cupón "${trimmedIdentifier}" se guardaron en Firestore.`,
+        message: `Los datos del cupón "${trimmedIdentifier}" se guardaron.`,
         redirectOnClose: true,
       });
     } catch (error) {

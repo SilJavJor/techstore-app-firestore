@@ -170,7 +170,7 @@ export function useCategoriesPage() {
 
   const handleClearCategories = async () => {
     const confirmed = window.confirm(
-      `ADVERTENCIA: ¿Vaciar por completo la colección "categories" en Firestore (${(allCategories || []).length} documento(s))?`
+      `ADVERTENCIA: ¿Vaciar por completo la colección "categories" (${(allCategories || []).length} documento(s))?`
     );
     if (!confirmed) return;
 
@@ -180,7 +180,7 @@ export function useCategoriesPage() {
       setModalConfig({
         show: true,
         title: '¡ Colección Limpiada !',
-        message: `Se eliminaron ${count} documento(s) de la colección categories en Firestore.`,
+        message: `Se eliminaron ${count} documento(s) de la colección categories.`,
       });
     } catch (err) {
       setModalConfig({

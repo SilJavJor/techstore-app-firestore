@@ -120,7 +120,7 @@ export function AuthProvider({ children }) {
 
         setUser(buildSessionUser(firebaseUser, profileDoc));
       } catch (err) {
-        console.error('Error al sincronizar sesión con Firestore:', err);
+        console.error('Error al sincronizar sesión:', err);
         setAuthError(err.message);
         setUser(null);
       } finally {
@@ -143,7 +143,7 @@ export function AuthProvider({ children }) {
       if (!profileDoc) {
         await signOut(auth);
         setUser(null);
-        const msg = 'No se encontró un perfil de usuario habilitado en Firestore.';
+        const msg = 'No se encontró un perfil de usuario habilitado.';
         setAuthError(msg);
         return { success: false, error: msg };
       }

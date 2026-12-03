@@ -47,7 +47,7 @@ export function CategoriesPage() {
         <Card.Body>
           <h1 className={styles.title}>Administración de Categorías</h1>
           <p className={styles.subtitle}>
-            Altas, Bajas, Modificaciones, Listado de Categorías en Firestore
+            Altas, Bajas, Modificaciones, Listado de Categorías
           </p>
 
           {/* Barra superior de creación y mantenimiento masivo */}

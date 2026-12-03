@@ -139,7 +139,7 @@ export const CartProvider = ({ children }) => {
 
         if (JSON.stringify(mergedCart) !== JSON.stringify(firestoreCart)) {
           updateUserCart(user.id, mergedCart).catch((err) => {
-            console.error('Error al sincronizar carrito inicial en Firestore:', err);
+            console.error('Error al sincronizar carrito inicial:', err);
           });
         }
       }
@@ -170,7 +170,7 @@ export const CartProvider = ({ children }) => {
         try {
           await updateUserCart(currentUser.id, normalizeCartArray(cartRef.current));
         } catch (err) {
-          console.error('Error al guardar el carrito en Firestore durante logout:', err);
+          console.error('Error al guardar el carrito durante logout:', err);
         }
       }
     };
@@ -191,7 +191,7 @@ export const CartProvider = ({ children }) => {
       try {
         await updateUserCart(currentUser.id, safeCart);
       } catch (err) {
-        console.error('Error al guardar el carrito en Firestore:', err);
+        console.error('Error al guardar el carrito:', err);
       }
     }
   };
@@ -266,7 +266,7 @@ export const CartProvider = ({ children }) => {
       try {
         await saveCartToFirestore(currentUser.id, []);
       } catch (err) {
-        console.error('Error al vaciar el carrito en Firestore:', err);
+        console.error('Error al vaciar el carrito:', err);
       }
     }
   };

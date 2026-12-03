@@ -205,7 +205,7 @@ export function useBrandsPage() {
       setModalConfig({
         show: true,
         title: '¡ Colección Limpiada !',
-        message: `Se eliminaron ${count} documento(s) de la colección brands en Firestore.`,
+        message: `Se eliminaron ${count} documento(s) de la colección brands.`,
       });
     } catch (err) {
       setModalConfig({

@@ -1,47 +1,5 @@
 /* ==========================================================================
   Servicio de Datos (apiServiceUsers.js)
-  Responsabilidad: Lectura, cambio de rol, borrado lógico (deleted = 1),
-    restauración y borrado físico en Firestore para la colección users.
-  Autor: Silvio Jorda
-  Fecha: 2026-11-23
-========================================================================== */
-
-/* ==========================================================================
-  Servicio de Datos (apiServiceUsers.js)
-  Responsabilidad: CRUD, borrado lógico, restauración, borrado físico y
-    persistencia de carrito y favoritos en Firestore para Usuarios.
-  Autor: Silvio Jorda
-  Fecha: 2026-11-24
-========================================================================== */
-
-/* ==========================================================================
-  Servicio de Datos (apiServiceUsers.js)
-  Responsabilidad: CRUD completo, borrado lógico, restauración, borrado físico,
-    limpieza masiva, carga seed y persistencia de carrito/favoritos en Firestore.
-  Autor: Silvio Jorda
-  Fecha: 2026-11-25
-========================================================================== */
-
-/* ==========================================================================
-  Servicio de Datos (apiServiceUsers.js)
-  Responsabilidad: CRUD completo, borrado lógico, restauración, borrado físico,
-    limpieza masiva, carga seed y persistencia de carrito, favoritos y cupones
-    en Firestore para Usuarios.
-  Autor: Silvio Jorda
-  Fecha: 2026-11-25
-========================================================================== */
-
-/* ==========================================================================
-  Servicio de Datos (apiServiceUsers.js)
-  Responsabilidad: CRUD completo, borrado lógico, restauración, borrado físico,
-    limpieza masiva, carga seed y persistencia de carrito, favoritos y cupones
-    en Firestore para Usuarios.
-  Autor: Silvio Jorda
-  Fecha: 2026-11-25
-========================================================================== */
-
-/* ==========================================================================
-  Servicio de Datos (apiServiceUsers.js)
   Responsabilidad: CRUD completo, borrado lógico, restauración, borrado físico,
     limpieza masiva, carga seed y persistencia de carrito, favoritos y cupones
     en Firestore para Usuarios.

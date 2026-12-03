@@ -6,12 +6,12 @@
 ========================================================================== */
 
 // Importaciones
-import { CheckIcon } from '../../../components/UI/Icons/CheckIcon/CheckIcon';
+import { CheckIcon } from '../../../../components/UI/Icons/CheckIcon/CheckIcon';
 
 // Estilos
-import styles from './MessageBtnAccept.module.css';
+import styles from './MsgBtnAccept.module.css';
 
-export function MessageBtnAccept({ isOpen, onClose, title = 'Atención', message }) {
+export function MsgBtnAccept({ isOpen, onClose, title = 'Atención', message }) {
   if (!isOpen) return null;
 
   return (
@@ -22,11 +22,15 @@ export function MessageBtnAccept({ isOpen, onClose, title = 'Atención', message
         <p className={styles.message}>{message}</p>
 
         <div className={styles.buttonContainer}>
+
           <button className={styles.acceptBtn} onClick={onClose}>
             <CheckIcon /> Aceptar
           </button>
+
         </div>
+
       </div>
+
     </div>
   );
 }

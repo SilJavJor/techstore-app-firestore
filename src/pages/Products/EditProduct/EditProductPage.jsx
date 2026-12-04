@@ -11,7 +11,7 @@ import { useEditProductPage } from './useEditProductPage';
 import { CustomFileInput } from '../../../components/UI/CustomFileInput/CustomFileInput';
 import { BroomIcon } from '../../../components/UI/Icons/BroomIcon/BroomIcon';
 import { CheckIcon } from '../../../components/UI/Icons/CheckIcon/CheckIcon';
-import { MessageBtnAccept } from '../../Modal/MessageBtnAccept/MessageBtnAccept';
+import { MsgBtnAccept } from '../../MsgBtnAccept/MsgBtnAccept';
 
 // Estilos
 import styles from './EditProductPage.module.css';
@@ -21,26 +21,9 @@ import '../../../styles/Inputs/Inputs.css';
 import '../../../styles/Buttons/ActionButtons.css';
 
 export function EditProductPage() {
-  const {
-    targetProduct,
-    loadingProducts,
-    productData,
-    categories,
-    loadingCategories,
-    errorCategories,
-    brands,
-    loadingBrands,
-    errorBrands,
-    imageFile,
-    uploading,
-    modalConfig,
-    closeModal,
-    handleChange,
-    handleFileChange,
-    handleRestoreOriginal,
-    handleSubmit,
-    handleBack,
-    handleCustomInvalid,
+  const { targetProduct, loadingProducts, productData, categories, loadingCategories, errorCategories,
+    brands, loadingBrands, errorBrands, imageFile, uploading, modalConfig, closeModal, handleChange,
+    handleFileChange, handleRestoreOriginal, handleSubmit, handleBack, handleCustomInvalid,
   } = useEditProductPage();
 
   return (
@@ -328,7 +311,7 @@ export function EditProductPage() {
         </Card.Body>
       </Card>
 
-      <MessageBtnAccept
+      <MsgBtnAccept
         isOpen={modalConfig.show}
         onClose={closeModal}
         title={modalConfig.title}

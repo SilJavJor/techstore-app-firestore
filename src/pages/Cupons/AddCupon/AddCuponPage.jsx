@@ -11,7 +11,7 @@ import { useAddCuponPage } from './useAddCuponPage';
 import { CustomFileInput } from '../../../components/UI/CustomFileInput/CustomFileInput';
 import { BroomIcon } from '../../../components/UI/Icons/BroomIcon/BroomIcon';
 import { CheckIcon } from '../../../components/UI/Icons/CheckIcon/CheckIcon';
-import { MessageBtnAccept } from '../../Modal/MessageBtnAccept/MessageBtnAccept';
+import { MsgBtnAccept } from '../../MsgBtnAccept/MsgBtnAccept';
 
 import styles from './AddCuponPage.module.css';
 import '../../../styles/Forms/Globals.css';
@@ -172,7 +172,7 @@ export function AddCuponPage() {
         </Card.Body>
       </Card>
 
-      <MessageBtnAccept
+      <MsgBtnAccept
         isOpen={modalConfig.show}
         onClose={closeModal}
         title={modalConfig.title}

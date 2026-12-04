@@ -12,27 +12,14 @@ import { Container, Row, Col, Card, Button, Badge, InputGroup, Spinner } from 'r
 import { useProductDetail } from './useProductDetail';
 
 // CartSummary
-import { CartSummary } from '../../pages/Modal/CartSummary/CartSummary';
+import { CartSummary } from '../../pages/CartSummary/CartSummary';
 
 // Estilos
 import styles from './ProductDetail.module.css';
 
 export function ProductDetail() {
-  const {
-    product,
-    brandName,
-    loading,
-    cantidad,
-    increase,
-    decrement,
-    handleAddToCart,
-    isOpen,
-    closeModal,
-    lastAddedProduct,
-    cart,
-    totalItems,
-    totalPrice
-  } = useProductDetail();
+  const { product, brandName, loading, cantidad, increase, decrement, handleAddToCart, isOpen,
+    closeModal, lastAddedProduct, cart, totalItems, totalPrice } = useProductDetail();
 
   if (loading) {
     return (

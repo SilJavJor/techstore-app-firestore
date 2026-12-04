@@ -14,7 +14,7 @@ import { useState, useMemo } from 'react';
 import { useCategories } from '../../../context/Categories/CategoriesContext';
 
 // JSON
-const CATEGORIES_SEED_ENDPOINT = '/data/categories/categories.json';
+const CATEGORIES_DATA = '/data/categories/categories.json';
 
 const INITIAL_CONFIRM_MODAL = {
   show: false,
@@ -28,20 +28,9 @@ const INITIAL_CONFIRM_MODAL = {
 };
 
 export function useCategoriesPage() {
-  const {
-    categories,
-    allCategories,
-    deletedCategories,
-    loadingCategories,
-    errorCategories,
-    loadCategories,
-    softDeleteCategory,
-    restoreCategory,
-    hardDeleteCategory,
-    clearCategories,
-    seedAllCategories,
-    resetCategories,
-  } = useCategories();
+  const { categories, allCategories, deletedCategories, loadingCategories, errorCategories,
+    loadCategories, softDeleteCategory, restoreCategory, hardDeleteCategory, clearCategories,
+    seedAllCategories, resetCategories, } = useCategories();
 
   const [statusFilter, setStatusFilter] = useState('active'); // 'all' | 'active' | 'deleted'
 
@@ -84,10 +73,10 @@ export function useCategoriesPage() {
   }, [allCategories, statusFilter, searchTerm]);
 
   const fetchSeedData = async () => {
-    const res = await fetch(CATEGORIES_SEED_ENDPOINT);
+    const res = await fetch(CATEGORIES_DATA);
 
     if (!res.ok) {
-      throw new Error(`No se pudo obtener ${CATEGORIES_SEED_ENDPOINT} (HTTP ${res.status}).`);
+      throw new Error(`No se pudo obtener ${CATEGORIES_DATA} (HTTP ${res.status}).`);
     }
 
     const data = await res.json();

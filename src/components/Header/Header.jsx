@@ -15,7 +15,7 @@ import { useAuth } from '../../context/Authentication/AuthContext';
 import { NavBar } from '../NavBar/NavBar';
 import { BoltIcon } from '../UI/Icons/BoltIcon/BoltIcon';
 import { CartWidget } from '../CartWidget/CartWidget';
-import { MsgBtnAcceptCancel } from '../../pages/Modal/Message/MsgBtnAcceptCancel/MsgBtnAcceptCancel';
+import { MsgBtnAcceptCancel } from '../../pages/MsgBtnAcceptCancel/MsgBtnAcceptCancel';
 
 // Estilos
 import styles from './Header.module.css';

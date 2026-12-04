@@ -12,7 +12,7 @@ import { useAddProductPage } from './useAddProductPage';
 import { CustomFileInput } from '../../../components/UI/CustomFileInput/CustomFileInput';
 import { BroomIcon } from '../../../components/UI/Icons/BroomIcon/BroomIcon';
 import { CheckIcon } from '../../../components/UI/Icons/CheckIcon/CheckIcon';
-import { MessageBtnAccept } from '../../Modal/MessageBtnAccept/MessageBtnAccept';
+import { MsgBtnAccept } from '../../MsgBtnAccept/MsgBtnAccept';
 
 // Estilos
 import styles from './AddProductPage.module.css';
@@ -22,25 +22,9 @@ import '../../../styles/Inputs/Inputs.css';
 import '../../../styles/Buttons/ActionButtons.css';
 
 export function AddProductPage() {
-  const {
-    productData,
-    categories,
-    loadingCategories,
-    errorCategories,
-    brands,
-    loadingBrands,
-    errorBrands,
-    imageFile,
-    uploading,
-    modalConfig,
-    closeModal,
-    handleChange,
-    handleFileChange,
-    handleReset,
-    handleSubmit,
-    handleBack,
-    handleCustomInvalid,
-  } = useAddProductPage();
+  const { productData, categories, loadingCategories, errorCategories, brands, loadingBrands,
+    errorBrands, imageFile, uploading, modalConfig, closeModal, handleChange, handleFileChange,
+    handleReset, handleSubmit, handleBack, handleCustomInvalid, } = useAddProductPage();
 
   return (
     <Container className="py-5 d-flex justify-content-center align-items-center">
@@ -81,6 +65,7 @@ export function AddProductPage() {
                   {loadingBrands ? (
                     <div className="d-flex align-items-center gap-2 py-2">
                       <Spinner animation="border" size="sm" style={{ color: '#8de2d6' }} />
+
                       <span className="text-muted small">Cargando...</span>
                     </div>
                   ) : errorBrands ? (
@@ -119,6 +104,7 @@ export function AddProductPage() {
                   {loadingCategories ? (
                     <div className="d-flex align-items-center gap-2 py-2">
                       <Spinner animation="border" size="sm" style={{ color: '#8de2d6' }} />
+
                       <span className="text-muted small">Cargando...</span>
                     </div>
                   ) : errorCategories ? (
@@ -286,7 +272,7 @@ export function AddProductPage() {
         </Card.Body>
       </Card>
 
-      <MessageBtnAccept
+      <MsgBtnAccept
         isOpen={modalConfig.show}
         onClose={closeModal}
         title={modalConfig.title}

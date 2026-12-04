@@ -12,8 +12,8 @@
 import { Link } from 'react-router-dom';
 import { Container, Card, Table, Badge, Button, Form, Row, Col, Spinner, Alert } from 'react-bootstrap';
 import { useBrandsPage } from './useBrandsPage';
-import { MsgBtnAccept } from '../../../pages/Modal/Message/MsgBtnAccept/MsgBtnAccept';
-import { MsgBtnAcceptCancel } from '../../../pages/Modal/Message/MsgBtnAcceptCancel/MsgBtnAcceptCancel';
+import { MsgBtnAccept } from '../../../pages/MsgBtnAccept/MsgBtnAccept';
+import { MsgBtnAcceptCancel } from '../../../pages/MsgBtnAcceptCancel/MsgBtnAcceptCancel';
 
 // Estilos
 import styles from './BrandsPage.module.css';
@@ -263,7 +263,7 @@ export function BrandsPage() {
                                   disabled={isBusy}
                                   onClick={() => handleHardDelete(b)}
                                 >
-                                  Eliminar Definitivo
+                                  Borrado Fisico
                                 </Button>
                               </>
                             )}

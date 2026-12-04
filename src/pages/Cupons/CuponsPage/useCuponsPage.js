@@ -13,8 +13,8 @@ import { useState, useMemo } from 'react';
 // Contexto
 import { useCupons } from '../../../context/Cupons/CuponsContext';
 
-// Endpoint del archivo
-const CUPONS_SEED_ENDPOINT = '/data/cupons/cupons.json';
+// Archivo
+const CUPONS_DATA = '/data/cupons/cupons.json';
 
 const INITIAL_CONFIRM_MODAL = {
   show: false,
@@ -84,10 +84,10 @@ export function useCuponsPage() {
   }, [allCupons, statusFilter, searchTerm]);
 
   const fetchSeedData = async () => {
-    const res = await fetch(CUPONS_SEED_ENDPOINT);
+    const res = await fetch(CUPONS_DATA);
 
     if (!res.ok) {
-      throw new Error(`No se pudo obtener ${CUPONS_SEED_ENDPOINT} (HTTP ${res.status}).`);
+      throw new Error(`No se pudo obtener ${CUPONS_DATA} (HTTP ${res.status}).`);
     }
 
     const data = await res.json();

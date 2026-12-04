@@ -10,7 +10,7 @@ import { Container, Card, Form, Button } from 'react-bootstrap';
 import { useContactUsPage } from './useContactUsPage';
 import { BroomIcon } from '../../components/UI/Icons/BroomIcon/BroomIcon';
 import { CheckIcon } from '../../components/UI/Icons/CheckIcon/CheckIcon';
-import { MessageBtnAccept } from '../Modal/MessageBtnAccept/MessageBtnAccept';
+import { MsgBtnAccept } from '../MsgBtnAccept/MsgBtnAccept';
 
 // Estilos
 import styles from './ContactUsPage.module.css';
@@ -98,7 +98,7 @@ export function ContactUsPage() {
         </Card.Body>
       </Card>
 
-      <MessageBtnAccept
+      <MsgBtnAccept
         isOpen={showModal}
         onClose={handleCloseModal}
         title="¡ Mensaje Enviado !"

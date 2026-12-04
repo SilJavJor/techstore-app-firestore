@@ -11,7 +11,7 @@ import { useAddBrandPage } from './useAddBrandPage';
 import { CustomFileInput } from '../../../components/UI/CustomFileInput/CustomFileInput';
 import { BroomIcon } from '../../../components/UI/Icons/BroomIcon/BroomIcon';
 import { CheckIcon } from '../../../components/UI/Icons/CheckIcon/CheckIcon';
-import { MessageBtnAccept } from '../../Modal/MessageBtnAccept/MessageBtnAccept';
+import { MsgBtnAccept } from '../../MsgBtnAccept/MsgBtnAccept';
 
 // Estilos
 import styles from './AddBrandPage.module.css';
@@ -21,19 +21,8 @@ import '../../../styles/Inputs/Inputs.css';
 import '../../../styles/Buttons/ActionButtons.css';
 
 export function AddBrandPage() {
-  const {
-    formData,
-    imageFile,
-    uploading,
-    modalConfig,
-    closeModal,
-    handleChange,
-    handleFileChange,
-    handleReset,
-    handleSubmit,
-    handleBack,
-    handleCustomInvalid,
-  } = useAddBrandPage();
+  const { formData, imageFile, uploading, modalConfig, closeModal, handleChange, handleFileChange,
+    handleReset, handleSubmit, handleBack, handleCustomInvalid, } = useAddBrandPage();
 
   return (
     <Container className="py-5 d-flex justify-content-center align-items-center">
@@ -171,7 +160,7 @@ export function AddBrandPage() {
         </Card.Body>
       </Card>
 
-      <MessageBtnAccept
+      <MsgBtnAccept
         isOpen={modalConfig.show}
         onClose={closeModal}
         title={modalConfig.title}

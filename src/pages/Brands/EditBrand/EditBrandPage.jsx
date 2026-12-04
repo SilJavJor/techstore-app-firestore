@@ -11,7 +11,7 @@ import { useEditBrandPage } from './useEditBrandPage';
 import { CustomFileInput } from '../../../components/UI/CustomFileInput/CustomFileInput';
 import { BroomIcon } from '../../../components/UI/Icons/BroomIcon/BroomIcon';
 import { CheckIcon } from '../../../components/UI/Icons/CheckIcon/CheckIcon';
-import { MessageBtnAccept } from '../../Modal/MessageBtnAccept/MessageBtnAccept';
+import { MsgBtnAccept } from '../../MsgBtnAccept/MsgBtnAccept';
 
 // Estilos
 import styles from './EditBrandPage.module.css';
@@ -21,21 +21,9 @@ import '../../../styles/Inputs/Inputs.css';
 import '../../../styles/Buttons/ActionButtons.css';
 
 export function EditBrandPage() {
-  const {
-    targetBrand,
-    loadingBrands,
-    formData,
-    imageFile,
-    uploading,
-    modalConfig,
-    closeModal,
-    handleChange,
-    handleFileChange,
-    handleRestoreOriginal,
-    handleSubmit,
-    handleBack,
-    handleCustomInvalid,
-  } = useEditBrandPage();
+  const { targetBrand, loadingBrands, formData, imageFile, uploading, modalConfig, closeModal,
+    handleChange, handleFileChange, handleRestoreOriginal, handleSubmit, handleBack,
+    handleCustomInvalid, } = useEditBrandPage();
 
   return (
     <Container className="py-5 d-flex justify-content-center align-items-center">
@@ -207,7 +195,7 @@ export function EditBrandPage() {
         </Card.Body>
       </Card>
 
-      <MessageBtnAccept
+      <MsgBtnAccept
         isOpen={modalConfig.show}
         onClose={closeModal}
         title={modalConfig.title}

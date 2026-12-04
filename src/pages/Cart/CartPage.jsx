@@ -11,7 +11,7 @@ import { Link } from 'react-router-dom';
 import { Container, Card, Button, InputGroup } from 'react-bootstrap';
 import { useCartPage } from './useCartPage';
 import { CartIcon } from '../../components/UI/Icons/CartIcon/CartIcon';
-import { MessageBtnAccept } from '../Modal/MessageBtnAccept/MessageBtnAccept';
+import { MsgBtnAccept } from '../MsgBtnAccept/MsgBtnAccept';
 
 
 // Estilos
@@ -172,7 +172,7 @@ export function CartPage() {
       </Container>
 
       {/* Modal de Confirmación */}
-      <MessageBtnAccept
+      <MsgBtnAccept
         isOpen={isCheckoutModalOpen}
         onClose={handleCloseCheckoutModal}
         title="¡ Operación Exitosa !"

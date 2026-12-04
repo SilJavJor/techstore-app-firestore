@@ -13,8 +13,8 @@ import { useState, useMemo } from 'react';
 // Contexto
 import { useTeam } from '../../../context/Teams/TeamsContext';
 
-// Endpoint del archivo
-const TEAM_SEED_ENDPOINT = '/data/team/team.json';
+// Archivo
+const TEAM_DATA = '/data/team/team.json';
 
 const INITIAL_CONFIRM_MODAL = {
   show: false,
@@ -28,24 +28,16 @@ const INITIAL_CONFIRM_MODAL = {
 };
 
 export function useTeamsPage() {
-  const {
-    team,
-    allTeam,
-    deletedTeam,
-    loadingTeam,
-    errorTeam,
-    loadTeams,
-    softDeleteTeamMember,
-    restoreTeamMember,
-    hardDeleteTeamMember,
-    clearTeams,
-    seedAllTeams,
-    resetTeams,
+  const { team, allTeam, deletedTeam, loadingTeam, errorTeam, loadTeams, softDeleteTeamMember,
+    restoreTeamMember, hardDeleteTeamMember, clearTeams, seedAllTeams, resetTeams,
   } = useTeam();
 
   const [statusFilter, setStatusFilter] = useState('active');
+
   const [searchTerm, setSearchTerm] = useState('');
+
   const [processingId, setProcessingId] = useState(null);
+
   const [bulkBusy, setBulkBusy] = useState(false);
 
   const [modalConfig, setModalConfig] = useState({
@@ -61,14 +53,20 @@ export function useTeamsPage() {
       const isDeleted = Number(member.deleted) === 1 || member.active === false;
 
       if (statusFilter === 'active' && isDeleted) return false;
+
       if (statusFilter === 'deleted' && !isDeleted) return false;
 
       if (searchTerm.trim() !== '') {
         const q = searchTerm.toLowerCase();
+
         const matchesName = (member.name || '').toLowerCase().includes(q);
+
         const matchesRole = (member.role || '').toLowerCase().includes(q);
+
         const matchesEmail = (member.email || '').toLowerCase().includes(q);
+
         const matchesBio = (member.bio || '').toLowerCase().includes(q);
+
         if (!matchesName && !matchesRole && !matchesEmail && !matchesBio) return false;
       }
 
@@ -77,11 +75,12 @@ export function useTeamsPage() {
   }, [allTeam, statusFilter, searchTerm]);
 
   const fetchSeedData = async () => {
-    const res = await fetch(TEAM_SEED_ENDPOINT);
+    const res = await fetch(TEAM_DATA);
     if (!res.ok) {
-      throw new Error(`No se pudo obtener ${TEAM_SEED_ENDPOINT} (HTTP ${res.status}).`);
+      throw new Error(`No se pudo obtener ${TEAM_DATA} (HTTP ${res.status}).`);
     }
     const data = await res.json();
+
     return Array.isArray(data) ? data : [];
   };
 
@@ -127,6 +126,7 @@ export function useTeamsPage() {
   const handleSeedTeam = async () => {
     try {
       setBulkBusy(true);
+
       const seedList = await fetchSeedData();
 
       setConfirmModal({
@@ -166,6 +166,7 @@ export function useTeamsPage() {
   const handleResetTeam = async () => {
     try {
       setBulkBusy(true);
+
       const seedList = await fetchSeedData();
 
       setConfirmModal({
@@ -203,6 +204,7 @@ export function useTeamsPage() {
     if (action === 'softDelete' && targetMember) {
       try {
         setProcessingId(targetMember.id);
+
         await softDeleteTeamMember(targetMember.id);
       } catch (err) {
         setModalConfig({
@@ -219,6 +221,7 @@ export function useTeamsPage() {
     if (action === 'restore' && targetMember) {
       try {
         setProcessingId(targetMember.id);
+
         await restoreTeamMember(targetMember.id);
       } catch (err) {
         setModalConfig({
@@ -229,6 +232,7 @@ export function useTeamsPage() {
       } finally {
         setProcessingId(null);
       }
+
       return;
     }
 
@@ -245,13 +249,16 @@ export function useTeamsPage() {
       } finally {
         setProcessingId(null);
       }
+
       return;
     }
 
     if (action === 'seed' && Array.isArray(seedList)) {
       try {
         setBulkBusy(true);
+
         const count = await seedAllTeams(seedList);
+
         setModalConfig({
           show: true,
           title: '¡ Carga Completada !',
@@ -272,7 +279,9 @@ export function useTeamsPage() {
     if (action === 'clear') {
       try {
         setBulkBusy(true);
+
         const count = await clearTeams();
+
         setModalConfig({
           show: true,
           title: '¡ Colección Eliminada !',
@@ -287,13 +296,16 @@ export function useTeamsPage() {
       } finally {
         setBulkBusy(false);
       }
+
       return;
     }
 
     if (action === 'reset' && Array.isArray(seedList)) {
       try {
         setBulkBusy(true);
+
         await resetTeams(seedList);
+
         setModalConfig({
           show: true,
           title: '¡ Reinicio de Equipo Completado !',

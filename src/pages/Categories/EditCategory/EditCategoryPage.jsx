@@ -11,7 +11,7 @@ import { useEditCategoryPage } from './useEditCategoryPage';
 import { CustomFileInput } from '../../../components/UI/CustomFileInput/CustomFileInput';
 import { BroomIcon } from '../../../components/UI/Icons/BroomIcon/BroomIcon';
 import { CheckIcon } from '../../../components/UI/Icons/CheckIcon/CheckIcon';
-import { MessageBtnAccept } from '../../Modal/MessageBtnAccept/MessageBtnAccept';
+import { MsgBtnAccept } from '../../MsgBtnAccept/MsgBtnAccept';
 
 // Estilos
 import styles from './EditCategoryPage.module.css';
@@ -21,20 +21,8 @@ import '../../../styles/Inputs/Inputs.css';
 import '../../../styles/Buttons/ActionButtons.css';
 
 export function EditCategoryPage() {
-  const {
-    targetCategory,
-    loadingCategories,
-    formData,
-    imageFile,
-    uploading,
-    modalConfig,
-    closeModal,
-    handleChange,
-    handleFileChange,
-    handleRestoreOriginal,
-    handleSubmit,
-    handleBack,
-    handleCustomInvalid,
+  const { targetCategory, loadingCategories, formData, imageFile, uploading, modalConfig, closeModal,
+    handleChange, handleFileChange, handleRestoreOriginal, handleSubmit, handleBack, handleCustomInvalid,
   } = useEditCategoryPage();
 
   return (
@@ -46,6 +34,7 @@ export function EditCategoryPage() {
           {loadingCategories ? (
             <div className="text-center py-5">
               <Spinner animation="border" style={{ color: '#8de2d6' }} role="status" />
+
               <p className="mt-3 text-secondary">Cargando datos de la categoría...</p>
             </div>
           ) : !targetCategory ? (
@@ -207,7 +196,7 @@ export function EditCategoryPage() {
         </Card.Body>
       </Card>
 
-      <MessageBtnAccept
+      <MsgBtnAccept
         isOpen={modalConfig.show}
         onClose={closeModal}
         title={modalConfig.title}

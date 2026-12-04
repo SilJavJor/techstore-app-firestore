@@ -12,7 +12,7 @@ import { Container, Card, Form, Button, Row, Col, Badge } from 'react-bootstrap'
 import { BoltIcon } from '../../components/UI/Icons/BoltIcon/BoltIcon';
 import { BroomIcon } from '../../components/UI/Icons/BroomIcon/BroomIcon';
 import { CheckIcon } from '../../components/UI/Icons/CheckIcon/CheckIcon';
-import { MessageBtnAccept } from '../Modal/MessageBtnAccept/MessageBtnAccept';
+import { MsgBtnAccept } from '../MsgBtnAccept/MsgBtnAccept';
 import { useMaintenancePage } from './useMaintenancePage';
 
 // Estilos
@@ -217,7 +217,7 @@ export function MaintenancePage() {
         </Card.Body>
       </Card>
 
-      <MessageBtnAccept
+      <MsgBtnAccept
         isOpen={modalConfig.show}
         onClose={closeModal}
         title={modalConfig.title}

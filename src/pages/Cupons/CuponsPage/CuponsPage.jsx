@@ -12,44 +12,24 @@
 import { Link } from 'react-router-dom';
 import { Container, Card, Table, Badge, Button, Form, Row, Col, Spinner, Alert } from 'react-bootstrap';
 import { useCuponsPage } from './useCuponsPage';
-import { MsgBtnAccept } from '../../Modal/Message/MsgBtnAccept/MsgBtnAccept';
-import { MsgBtnAcceptCancel } from '../../Modal/Message/MsgBtnAcceptCancel/MsgBtnAcceptCancel';
+import { MsgBtnAccept } from '../../MsgBtnAccept/MsgBtnAccept';
+import { MsgBtnAcceptCancel } from '../../MsgBtnAcceptCancel/MsgBtnAcceptCancel';
 
 // Estilos
 import styles from './CuponsPage.module.css';
 import '../../../styles/Inputs/Inputs.css';
 
 export function CuponsPage() {
-  const {
-    filteredCupons,
-    totalCount,
-    activeCount,
-    deletedCount,
-    loadingCupons,
-    errorCupons,
-    bulkBusy,
-    statusFilter,
-    setStatusFilter,
-    searchTerm,
-    setSearchTerm,
-    processingId,
-    reloadCupons,
-    handleSoftDelete,
-    handleRestore,
-    handleHardDelete,
-    handleSeedCupons,
-    handleClearCupons,
-    handleResetCupons,
-    modalConfig,
-    closeModal,
-    confirmModal,
-    closeConfirmModal,
-    handleConfirmAction,
-  } = useCuponsPage();
+  const { filteredCupons, totalCount, activeCount, deletedCount, loadingCupons, errorCupons, bulkBusy,
+    statusFilter, setStatusFilter, searchTerm, setSearchTerm, processingId, reloadCupons, handleSoftDelete,
+    handleRestore, handleHardDelete, handleSeedCupons, handleClearCupons, handleResetCupons, modalConfig,
+    closeModal, confirmModal, closeConfirmModal, handleConfirmAction, } = useCuponsPage();
 
   const isExpired = (expiration) => {
     if (!expiration) return false;
+
     const today = new Date().toISOString().slice(0, 10);
+
     return String(expiration) < today;
   };
 
@@ -184,7 +164,9 @@ export function CuponsPage() {
                 <tbody>
                   {filteredCupons.map((c) => {
                     const isDeleted = Number(c.deleted) === 1 || c.active === false;
+
                     const expired = isExpired(c.expiration);
+
                     const isBusy = processingId === c.id || bulkBusy;
 
                     return (
@@ -276,7 +258,7 @@ export function CuponsPage() {
                                   disabled={isBusy}
                                   onClick={() => handleHardDelete(c)}
                                 >
-                                  Eliminaación Definitiva
+                                  Borrado Fisico
                                 </Button>
                               </>
                             )}

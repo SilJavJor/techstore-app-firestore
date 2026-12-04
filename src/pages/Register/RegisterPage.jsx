@@ -13,6 +13,7 @@
   Fecha: 2026-11-25
 ========================================================================== */
 
+// Importaciones
 import { Link } from 'react-router-dom';
 import { Container, Card, Form, Button, Row, Col } from 'react-bootstrap';
 import { useRegisterPage } from './useRegisterPage';
@@ -20,8 +21,9 @@ import { BroomIcon } from '../../components/UI/Icons/BroomIcon/BroomIcon';
 import { CheckIcon } from '../../components/UI/Icons/CheckIcon/CheckIcon';
 import { GoogleIcon } from '../../components/UI/Icons/GoogleIcon/GoogleIcon';
 import { GitHubIcon } from '../../components/UI/Icons/GitHubIcon/GitHubIcon';
-import { MessageBtnAccept } from '../Modal/MessageBtnAccept/MessageBtnAccept';
+import { MsgBtnAccept } from '../MsgBtnAccept/MsgBtnAccept';
 
+// Estilos
 import styles from './RegisterPage.module.css';
 import '../../styles/Forms/Globals.css';
 import '../../styles/Titles/Titles.css';
@@ -32,17 +34,8 @@ import '../../styles/Buttons/ActionButtons.css';
 import '../../styles/Buttons/SocialButtons.css';
 
 export function RegisterPage() {
-  const {
-    formData,
-    submitting,
-    modalConfig,
-    handleChange,
-    handleReset,
-    handleSubmit,
-    handleNotImplemented,
-    handleCloseModal,
-    handleCustomInvalid,
-  } = useRegisterPage();
+  const { formData, submitting, modalConfig, handleChange, handleReset, handleSubmit, handleNotImplemented,
+    handleCloseModal,  handleCustomInvalid, } = useRegisterPage();
 
   return (
     <Container className="py-5 d-flex justify-content-center align-items-center">
@@ -224,7 +217,7 @@ export function RegisterPage() {
         </Card.Body>
       </Card>
 
-      <MessageBtnAccept
+      <MsgBtnAccept
         isOpen={modalConfig.show}
         onClose={handleCloseModal}
         title={modalConfig.title}

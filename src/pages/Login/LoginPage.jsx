@@ -15,7 +15,7 @@ import { BroomIcon } from '../../components/UI/Icons/BroomIcon/BroomIcon';
 import { CheckIcon } from '../../components/UI/Icons/CheckIcon/CheckIcon';
 import { GoogleIcon } from '../../components/UI/Icons/GoogleIcon/GoogleIcon';
 import { GitHubIcon } from '../../components/UI/Icons/GitHubIcon/GitHubIcon';
-import { MessageBtnAccept } from '../Modal/MessageBtnAccept/MessageBtnAccept';
+import { MsgBtnAccept } from '../MsgBtnAccept/MsgBtnAccept';
 
 // Estilos
 import styles from './LoginPage.module.css';
@@ -28,17 +28,8 @@ import '../../styles/Buttons/ActionButtons.css';
 import '../../styles/Buttons/SocialButtons.css';
 
 export function LoginPage() {
-  const {
-    formData,
-    error,
-    modalConfig,
-    handleChange,
-    handleReset,
-    handleSubmit,
-    handleNotImplemented,
-    handleCloseModal,
-    handleCustomInvalid
-  } = useLoginPage();
+  const { formData, error, modalConfig, handleChange, handleReset, handleSubmit, handleNotImplemented,
+    handleCloseModal, handleCustomInvalid } = useLoginPage();
 
   return (
     <Container className="py-5 d-flex justify-content-center align-items-center">
@@ -162,7 +153,7 @@ export function LoginPage() {
       </Card>
 
       {/* Modal para opciones no implementadas */}
-      <MessageBtnAccept
+      <MsgBtnAccept
         isOpen={modalConfig.show}
         onClose={handleCloseModal}
         title={modalConfig.title}

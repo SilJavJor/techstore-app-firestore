@@ -5,13 +5,15 @@
   Fecha: 2026-11-26
 ========================================================================== */
 
+// Importaciones
 import { Container, Card, Form, Row, Col, Button, Spinner, Alert } from 'react-bootstrap';
 import { useEditCuponPage } from './useEditCuponPage';
 import { CustomFileInput } from '../../../components/UI/CustomFileInput/CustomFileInput';
 import { BroomIcon } from '../../../components/UI/Icons/BroomIcon/BroomIcon';
 import { CheckIcon } from '../../../components/UI/Icons/CheckIcon/CheckIcon';
-import { MessageBtnAccept } from '../../Modal/MessageBtnAccept/MessageBtnAccept';
+import { MsgBtnAccept } from '../../MsgBtnAccept/MsgBtnAccept';
 
+// Estilos
 import styles from './EditCuponPage.module.css';
 import '../../../styles/Forms/Globals.css';
 import '../../../styles/Titles/Titles.css';
@@ -203,7 +205,7 @@ export function EditCuponPage() {
         </Card.Body>
       </Card>
 
-      <MessageBtnAccept
+      <MsgBtnAccept
         isOpen={modalConfig.show}
         onClose={closeModal}
         title={modalConfig.title}

@@ -16,30 +16,23 @@ import { useBrands } from '../../../context/Brands/BrandsContext';
 import { useCategories } from '../../../context/Categories/CategoriesContext';
 
 // JSON
-const PRODUCTS_SEED_ENDPOINT = '/data/products/products.json';
+const PRODUCTS_DATA = '/data/products/products.json';
 
 export function useProductsPage() {
-  const {
-    products,
-    allProducts,
-    deletedProducts,
-    loadingProducts,
-    errorProducts,
-    loadProducts,
-    softDeleteProduct,
-    restoreProduct,
-    hardDeleteProduct,
-    clearProducts,
-    seedAllProducts,
-    resetProducts,
-  } = useProducts();
+  const { products, allProducts, deletedProducts, loadingProducts, errorProducts, loadProducts,
+    softDeleteProduct, restoreProduct, hardDeleteProduct, clearProducts, seedAllProducts,
+    resetProducts, } = useProducts();
 
   const { allBrands } = useBrands();
+
   const { allCategories } = useCategories();
 
   const [statusFilter, setStatusFilter] = useState('active'); // 'all' | 'active' | 'deleted'
+
   const [searchTerm, setSearchTerm] = useState('');
+
   const [processingId, setProcessingId] = useState(null);
+
   const [bulkBusy, setBulkBusy] = useState(false);
 
   const [modalConfig, setModalConfig] = useState({
@@ -52,8 +45,10 @@ export function useProductsPage() {
     const map = new Map();
     (allBrands || []).forEach((b) => {
       map.set(String(b.id), b.name);
+
       if (b.slug) map.set(String(b.slug).toLowerCase(), b.name);
     });
+
     return map;
   }, [allBrands]);
 
@@ -61,8 +56,10 @@ export function useProductsPage() {
     const map = new Map();
     (allCategories || []).forEach((c) => {
       map.set(String(c.id), c.name);
+
       if (c.slug) map.set(String(c.slug).toLowerCase(), c.name);
     });
+
     return map;
   }, [allCategories]);
 
@@ -71,9 +68,11 @@ export function useProductsPage() {
       if (product.brandId && brandMap.has(String(product.brandId))) {
         return brandMap.get(String(product.brandId));
       }
+
       if (product.brandSlug && brandMap.has(String(product.brandSlug).toLowerCase())) {
         return brandMap.get(String(product.brandSlug).toLowerCase());
       }
+
       return product.brandSlug || '';
     },
     [brandMap]
@@ -84,9 +83,11 @@ export function useProductsPage() {
       if (product.categoryId && categoryMap.has(String(product.categoryId))) {
         return categoryMap.get(String(product.categoryId));
       }
+
       if (product.categorySlug && categoryMap.has(String(product.categorySlug).toLowerCase())) {
         return categoryMap.get(String(product.categorySlug).toLowerCase());
       }
+
       return product.categorySlug || '';
     },
     [categoryMap]
@@ -97,15 +98,22 @@ export function useProductsPage() {
       const isDeleted = Number(p.deleted) === 1 || p.active === false;
 
       if (statusFilter === 'active' && isDeleted) return false;
+
       if (statusFilter === 'deleted' && !isDeleted) return false;
 
       if (searchTerm.trim() !== '') {
         const q = searchTerm.toLowerCase();
+
         const brandLabel = getBrandLabel(p).toLowerCase();
+
         const categoryLabel = getCategoryLabel(p).toLowerCase();
+
         const matchesName = (p.name || '').toLowerCase().includes(q);
+
         const matchesDescription = (p.description || '').toLowerCase().includes(q);
+
         const matchesBrand = brandLabel.includes(q);
+
         const matchesCategory = categoryLabel.includes(q);
 
         if (!matchesName && !matchesDescription && !matchesBrand && !matchesCategory) {
@@ -118,11 +126,13 @@ export function useProductsPage() {
   }, [allProducts, statusFilter, searchTerm, getBrandLabel, getCategoryLabel]);
 
   const fetchSeedData = async () => {
-    const res = await fetch(PRODUCTS_SEED_ENDPOINT);
+    const res = await fetch(PRODUCTS_DATA);
+
     if (!res.ok) {
-      throw new Error(`No se pudo obtener ${PRODUCTS_SEED_ENDPOINT} (HTTP ${res.status}).`);
+      throw new Error(`No se pudo obtener ${PRODUCTS_DATA} (HTTP ${res.status}).`);
     }
     const data = await res.json();
+
     return Array.isArray(data) ? data : [];
   };
 
@@ -130,11 +140,14 @@ export function useProductsPage() {
     const confirmed = window.confirm(
       `¿Aplicar BAJA LÓGICA (active = false, deleted = 1) al producto "${targetProduct.name}"?`
     );
+
     if (!confirmed) return;
 
     try {
       setProcessingId(targetProduct.id);
+
       await softDeleteProduct(targetProduct.id);
+
       setModalConfig({
         show: true,
         title: '¡ Baja Lógica Aplicada !',
@@ -155,11 +168,14 @@ export function useProductsPage() {
     const confirmed = window.confirm(
       `¿Restaurar el producto "${targetProduct.name}" (active = true, deleted = 0)?`
     );
+
     if (!confirmed) return;
 
     try {
       setProcessingId(targetProduct.id);
+
       await restoreProduct(targetProduct.id);
+
       setModalConfig({
         show: true,
         title: '¡ Producto Restaurado !',
@@ -180,11 +196,14 @@ export function useProductsPage() {
     const confirmed = window.confirm(
       `ADVERTENCIA: ¿Eliminar FÍSICAMENTE de Firestore el producto "${targetProduct.name}"?\n\nEsta acción es irreversible.`
     );
+
     if (!confirmed) return;
 
     try {
       setProcessingId(targetProduct.id);
+
       await hardDeleteProduct(targetProduct.id);
+
       setModalConfig({
         show: true,
         title: '¡ Producto Eliminado !',
@@ -204,13 +223,17 @@ export function useProductsPage() {
   const handleSeedProducts = async () => {
     try {
       setBulkBusy(true);
+
       const seedList = await fetchSeedData();
+
       const confirmed = window.confirm(
-        `¿Ejecutar CARGA MASIVA (seed) de ${seedList.length} producto(s) desde products.json hacia Firestore?`
+        `¿ Ejecutar CARGA MASIVA (seed) de ${seedList.length} producto(s) desde products.json ?`
       );
+
       if (!confirmed) return;
 
       const count = await seedAllProducts(seedList);
+
       setModalConfig({
         show: true,
         title: '¡ Carga Seed Completada !',
@@ -231,11 +254,14 @@ export function useProductsPage() {
     const confirmed = window.confirm(
       `ADVERTENCIA: ¿Vaciar por completo la colección "products" en Firestore (${(allProducts || []).length} documento(s))?`
     );
+
     if (!confirmed) return;
 
     try {
       setBulkBusy(true);
+
       const count = await clearProducts();
+
       setModalConfig({
         show: true,
         title: '¡ Colección Limpiada !',
@@ -255,17 +281,21 @@ export function useProductsPage() {
   const handleResetProducts = async () => {
     try {
       setBulkBusy(true);
+
       const seedList = await fetchSeedData();
+
       const confirmed = window.confirm(
-        `¿Limpiar la colección "products" y volver a cargar los ${seedList.length} producto(s) base desde products.json?`
+        `¿ Eliminar la colección "Productos" y volver a cargar los ${seedList.length} producto(s) base desde products.json?`
       );
+
       if (!confirmed) return;
 
       await resetProducts(seedList);
+
       setModalConfig({
         show: true,
-        title: '¡ Reset de Productos Completado !',
-        message: 'La colección products fue reiniciada con los datos de products.json.',
+        title: '¡ Reinicio de Productos Completado !',
+        message: 'La colección Productos fue reiniciada con los datos de products.json.',
       });
     } catch (err) {
       setModalConfig({

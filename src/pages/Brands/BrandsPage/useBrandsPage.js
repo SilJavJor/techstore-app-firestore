@@ -14,7 +14,7 @@ import { useState, useMemo } from 'react';
 import { useBrands } from '../../../context/Brands/BrandsContext';
 
 // JSON
-const BRANDS_SEED_ENDPOINT = '/data/brands/brands.json';
+const BRANDS_DATA = '/data/brands/brands.json';
 
 const INITIAL_CONFIRM_MODAL = {
   show: false,
@@ -84,10 +84,10 @@ export function useBrandsPage() {
   }, [allBrands, statusFilter, searchTerm]);
 
   const fetchSeedData = async () => {
-    const res = await fetch(BRANDS_SEED_ENDPOINT);
+    const res = await fetch(BRANDS_DATA);
 
     if (!res.ok) {
-      throw new Error(`No se pudo obtener ${BRANDS_SEED_ENDPOINT} (HTTP ${res.status}).`);
+      throw new Error(`No se pudo obtener ${BRANDS_DATA} (HTTP ${res.status}).`);
     }
 
     const data = await res.json();
@@ -127,8 +127,8 @@ export function useBrandsPage() {
       action: 'hardDelete',
       targetBrand,
       seedList: null,
-      title: '¡ Advertencia: Eliminación Definitiva !',
-      message: `ADVERTENCIA: ¿ Eliminar FÍSICAMENTE la marca "${targetBrand.name}" ?\n\nEsta acción es irreversible.`,
+      title: '¡ Advertencia: Borrado Fisíco !',
+      message: `ADVERTENCIA: ¿ Eliminar FÍSICAMENTE la Marca "${targetBrand.name}" ?\n\nEsta acción es irreversible.`,
       confirmText: 'Aceptar',
       cancelText: 'Cancelar',
     });

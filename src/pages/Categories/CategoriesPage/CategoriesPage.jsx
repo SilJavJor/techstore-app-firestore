@@ -12,39 +12,18 @@
 import { Link } from 'react-router-dom';
 import { Container, Card, Table, Badge, Button, Form, Row, Col, Spinner, Alert } from 'react-bootstrap';
 import { useCategoriesPage } from './useCategoriesPage';
-import { MsgBtnAccept } from '../../../pages/Modal/Message/MsgBtnAccept/MsgBtnAccept';
-import { MsgBtnAcceptCancel } from '../../../pages/Modal/Message/MsgBtnAcceptCancel/MsgBtnAcceptCancel';
+import { MsgBtnAccept } from '../../../pages/MsgBtnAccept/MsgBtnAccept';
+import { MsgBtnAcceptCancel } from '../../../pages/MsgBtnAcceptCancel/MsgBtnAcceptCancel';
 
 // Estilos
 import styles from './CategoriesPage.module.css';
 import '../../../styles/Inputs/Inputs.css';
 
 export function CategoriesPage() {
-  const {
-    filteredCategories,
-    totalCount,
-    activeCount,
-    deletedCount,
-    loadingCategories,
-    errorCategories,
-    bulkBusy,
-    statusFilter,
-    setStatusFilter,
-    searchTerm,
-    setSearchTerm,
-    processingId,
-    reloadCategories,
-    handleSoftDelete,
-    handleRestore,
-    handleHardDelete,
-    handleSeedCategories,
-    handleClearCategories,
-    handleResetCategories,
-    modalConfig,
-    closeModal,
-    confirmModal,
-    closeConfirmModal,
-    handleConfirmAction,
+  const { filteredCategories, totalCount, activeCount, deletedCount, loadingCategories, errorCategories,
+    bulkBusy, statusFilter, setStatusFilter, searchTerm, setSearchTerm, processingId, reloadCategories,
+    handleSoftDelete, handleRestore, handleHardDelete, handleSeedCategories, handleClearCategories,
+    handleResetCategories, modalConfig, closeModal, confirmModal, closeConfirmModal, handleConfirmAction,
   } = useCategoriesPage();
 
   return (
@@ -263,7 +242,7 @@ export function CategoriesPage() {
                                   disabled={isBusy}
                                   onClick={() => handleHardDelete(cat)}
                                 >
-                                  Eliminar Definitivo
+                                  Borrado Físico
                                 </Button>
                               </>
                             )}

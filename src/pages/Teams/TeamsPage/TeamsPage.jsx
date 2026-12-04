@@ -11,39 +11,18 @@
 import { Link } from 'react-router-dom';
 import { Container, Card, Table, Badge, Button, Form, Row, Col, Spinner, Alert } from 'react-bootstrap';
 import { useTeamsPage } from './useTeamsPage';
-import { MsgBtnAccept } from '../../Modal/Message/MsgBtnAccept/MsgBtnAccept';
-import { MsgBtnAcceptCancel } from '../../Modal/Message/MsgBtnAcceptCancel/MsgBtnAcceptCancel';
+import { MsgBtnAccept } from '../../MsgBtnAccept/MsgBtnAccept';
+import { MsgBtnAcceptCancel } from '../../MsgBtnAcceptCancel/MsgBtnAcceptCancel';
 
 // Estilos
 import styles from './TeamsPage.module.css';
 import '../../../styles/Inputs/Inputs.css';
 
 export function TeamsPage() {
-  const {
-    filteredTeam,
-    totalCount,
-    activeCount,
-    deletedCount,
-    loadingTeam,
-    errorTeam,
-    bulkBusy,
-    statusFilter,
-    setStatusFilter,
-    searchTerm,
-    setSearchTerm,
-    processingId,
-    reloadTeam,
-    handleSoftDelete,
-    handleRestore,
-    handleHardDelete,
-    handleSeedTeam,
-    handleClearTeam,
-    handleResetTeam,
-    modalConfig,
-    closeModal,
-    confirmModal,
-    closeConfirmModal,
-    handleConfirmAction,
+  const { filteredTeam, totalCount, activeCount, deletedCount, loadingTeam, errorTeam, bulkBusy, 
+    statusFilter, setStatusFilter, searchTerm, setSearchTerm, processingId, reloadTeam, 
+    handleSoftDelete, handleRestore, handleHardDelete, handleSeedTeam, handleClearTeam, 
+    handleResetTeam, modalConfig, closeModal, confirmModal, closeConfirmModal, handleConfirmAction,
   } = useTeamsPage();
 
   return (
@@ -299,7 +278,7 @@ export function TeamsPage() {
                                   disabled={isBusy}
                                   onClick={() => handleHardDelete(member)}
                                 >
-                                  Eliminación Definitiva
+                                  Borrado Físico
                                 </Button>
                               </>
                             )}

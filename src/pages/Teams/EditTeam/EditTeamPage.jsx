@@ -6,12 +6,14 @@
   Fecha: 2026-11-27
 ========================================================================== */
 
+// Importaciones
 import { Container, Card, Form, Row, Col, Button, Spinner, Alert } from 'react-bootstrap';
 import { useEditTeamPage } from './useEditTeamPage';
 import { BroomIcon } from '../../../components/UI/Icons/BroomIcon/BroomIcon';
 import { CheckIcon } from '../../../components/UI/Icons/CheckIcon/CheckIcon';
-import { MessageBtnAccept } from '../../Modal/MessageBtnAccept/MessageBtnAccept';
+import { MsgBtnAccept } from '../../MsgBtnAccept/MsgBtnAccept';
 
+// Estilos
 import styles from './EditTeamPage.module.css';
 import '../../../styles/Forms/Globals.css';
 import '../../../styles/Titles/Titles.css';
@@ -19,21 +21,9 @@ import '../../../styles/Inputs/Inputs.css';
 import '../../../styles/Buttons/ActionButtons.css';
 
 export function EditTeamPage() {
-  const {
-    targetMember,
-    loadingTeam,
-    formData,
-    imageFile,
-    uploading,
-    modalConfig,
-    closeModal,
-    handleChange,
-    handleFileChange,
-    handleRestoreOriginal,
-    handleSubmit,
-    handleBack,
-    handleCustomInvalid,
-  } = useEditTeamPage();
+  const { targetMember, loadingTeam, formData, imageFile, uploading, modalConfig, closeModal,
+    handleChange, handleFileChange, handleRestoreOriginal, handleSubmit, handleBack,
+    handleCustomInvalid, } = useEditTeamPage();
 
   return (
     <Container className="py-5 d-flex justify-content-center align-items-center">
@@ -44,6 +34,7 @@ export function EditTeamPage() {
           {loadingTeam ? (
             <div className="text-center py-5">
               <Spinner animation="border" style={{ color: '#8de2d6' }} role="status" />
+
               <p className="mt-3 text-secondary">Cargando datos del integrante...</p>
             </div>
           ) : !targetMember ? (
@@ -259,7 +250,7 @@ export function EditTeamPage() {
         </Card.Body>
       </Card>
 
-      <MessageBtnAccept
+      <MsgBtnAccept
         isOpen={modalConfig.show}
         onClose={closeModal}
         title={modalConfig.title}

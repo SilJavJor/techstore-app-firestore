@@ -7,7 +7,7 @@
 ========================================================================== */
 
 // Importaciones
-import { useCartSummary } from '../../pages/Modal/CartSummary/useCartSummary';
+import { useCartSummary } from '../../pages/CartSummary/useCartSummary';
 
 // Contexto
 import { useFavorites } from '../../context/Favorites/FavoritesContext';

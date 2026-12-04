@@ -15,7 +15,7 @@ import { useProducts } from '../../context/Products/ProductsContext';
 import { useBrands } from '../../context/Brands/BrandsContext';
 
 // CartSummary
-import { useCartSummary } from '../../pages/Modal/CartSummary/useCartSummary';
+import { useCartSummary } from '../../pages/CartSummary/useCartSummary';
 
 export function useProductDetail() {
   const { id } = useParams();
@@ -26,15 +26,8 @@ export function useProductDetail() {
   const { brands } = useBrands();
 
   // CartSummary
-  const {
-    isOpen,
-    lastAddedProduct,
-    cart,
-    totalItems,
-    totalPrice,
-    openModalWithProduct,
-    closeModal
-  } = useCartSummary();
+  const { isOpen, lastAddedProduct, cart, totalItems, totalPrice, openModalWithProduct,
+    closeModal } = useCartSummary();
 
   const [cantidad, setCantidad] = useState(1);
 

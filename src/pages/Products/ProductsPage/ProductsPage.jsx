@@ -13,37 +13,17 @@
 import { Link } from 'react-router-dom';
 import { Container, Card, Table, Badge, Button, Form, Row, Col, Spinner, Alert } from 'react-bootstrap';
 import { useProductsPage } from './useProductsPage';
-import { MessageBtnAccept } from '../../Modal/MessageBtnAccept/MessageBtnAccept';
+import { MsgBtnAccept } from '../../MsgBtnAccept/MsgBtnAccept';
 
 // Estilos
 import styles from './ProductsPage.module.css';
 import '../../../styles/Inputs/Inputs.css';
 
 export function ProductsPage() {
-  const {
-    filteredProducts,
-    totalCount,
-    activeCount,
-    deletedCount,
-    loadingProducts,
-    errorProducts,
-    bulkBusy,
-    statusFilter,
-    setStatusFilter,
-    searchTerm,
-    setSearchTerm,
-    processingId,
-    reloadProducts,
-    getBrandLabel,
-    getCategoryLabel,
-    handleSoftDelete,
-    handleRestore,
-    handleHardDelete,
-    handleSeedProducts,
-    handleClearProducts,
-    handleResetProducts,
-    modalConfig,
-    closeModal,
+  const { filteredProducts, totalCount, activeCount, deletedCount, loadingProducts, errorProducts,
+    bulkBusy, statusFilter, setStatusFilter, searchTerm, setSearchTerm, processingId, reloadProducts,
+    getBrandLabel, getCategoryLabel, handleSoftDelete, handleRestore, handleHardDelete,
+    handleSeedProducts, handleClearProducts, handleResetProducts, modalConfig, closeModal,
   } = useProductsPage();
 
   return (
@@ -299,7 +279,7 @@ export function ProductsPage() {
                                   disabled={isBusy}
                                   onClick={() => handleHardDelete(p)}
                                 >
-                                  Eliminar Definitivo
+                                  Borrado Físico
                                 </Button>
                               </>
                             )}
@@ -315,7 +295,7 @@ export function ProductsPage() {
         </Card.Body>
       </Card>
 
-      <MessageBtnAccept
+      <MsgBtnAccept
         isOpen={modalConfig.show}
         onClose={closeModal}
         title={modalConfig.title}

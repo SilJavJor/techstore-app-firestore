@@ -11,8 +11,8 @@
 import { Link } from 'react-router-dom';
 import { Container, Card, Table, Badge, Button, Form, Row, Col, Spinner, Alert } from 'react-bootstrap';
 import { useUsersPage } from './useUsersPage';
-import { MsgBtnAccept } from '../../Modal/Message/MsgBtnAccept/MsgBtnAccept';
-import { MsgBtnAcceptCancel } from '../../Modal/Message/MsgBtnAcceptCancel/MsgBtnAcceptCancel';
+import { MsgBtnAccept } from '../../MsgBtnAccept/MsgBtnAccept';
+import { MsgBtnAcceptCancel } from '../../MsgBtnAcceptCancel/MsgBtnAcceptCancel';
 
 // Estilos
 import styles from './UsersPage.module.css';

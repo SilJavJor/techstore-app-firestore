@@ -103,7 +103,7 @@ export function useCuponsPage() {
       seedList: null,
       title: '¡ Confirmar Baja Lógica !',
       message: `¿Aplicar BAJA LÓGICA (active = false, deleted = 1) al cupón "${targetCupon.identifier}"?`,
-      confirmText: 'Sí, dar de baja',
+      confirmText: 'Aceptar',
       cancelText: 'Cancelar',
     });
   };

@@ -103,7 +103,7 @@ export function useBrandsPage() {
       seedList: null,
       title: '¡ Confirmar Baja Lógica !',
       message: `¿Aplicar BAJA LÓGICA (active = false, deleted = 1) a la marca "${targetBrand.name}"?`,
-      confirmText: 'Sí, dar de baja',
+      confirmText: 'Aceptar',
       cancelText: 'Cancelar',
     });
   };
@@ -128,8 +128,8 @@ export function useBrandsPage() {
       targetBrand,
       seedList: null,
       title: '¡ Advertencia: Eliminación Definitiva !',
-      message: `ADVERTENCIA: ¿Eliminar FÍSICAMENTE la marca "${targetBrand.name}"?\n\nEsta acción es irreversible.`,
-      confirmText: 'Eliminar Definitivo',
+      message: `ADVERTENCIA: ¿ Eliminar FÍSICAMENTE la marca "${targetBrand.name}"?\n\nEsta acción es irreversible.`,
+      confirmText: 'Eliminacón Definitiva',
       cancelText: 'Cancelar',
     });
   };
@@ -147,7 +147,7 @@ export function useBrandsPage() {
         seedList,
         title: '¡ Confirmar Carga Masiva !',
         message: `¿Ejecutar CARGA MASIVA de ${seedList.length} marca(s) desde brands.json hacia la base?`,
-        confirmText: 'Cargar Todo',
+        confirmText: 'Aceptar',
         cancelText: 'Cancelar',
       });
     } catch (err) {
@@ -167,9 +167,9 @@ export function useBrandsPage() {
       action: 'clear',
       targetBrand: null,
       seedList: null,
-      title: '¡ Advertencia: Limpiar Colección !',
-      message: `ADVERTENCIA: ¿Vaciar por completo la colección "Marcas" (${allBrands.length} documento(s))?`,
-      confirmText: 'Limpiar Todo',
+      title: '¡ Advertencia: Eliminar Colección !',
+      message: `ADVERTENCIA: ¿ Vaciar por completo la colección "Marcas" (${allBrands.length} documento(s)) ?`,
+      confirmText: 'Aceptar',
       cancelText: 'Cancelar',
     });
   };
@@ -185,9 +185,9 @@ export function useBrandsPage() {
         action: 'reset',
         targetBrand: null,
         seedList,
-        title: '¡ Confirmar Reset de Marcas !',
-        message: `¿Limpiar la colección "brands" y volver a cargar las ${seedList.length} marca(s) base desde brands.json?`,
-        confirmText: 'Limpiar y Cargar',
+        title: '¡ Confirmar Rinicio de Marcas !',
+        message: `¿ Eliminar la colección "Marcas" y volver a cargar las ${seedList.length} marca(s) base desde marcas.json ?`,
+        confirmText: 'Aceptar',
         cancelText: 'Cancelar',
       });
     } catch (err) {
@@ -281,7 +281,7 @@ export function useBrandsPage() {
         setModalConfig({
           show: true,
           title: '¡ Error en Carga Seed !',
-          message: err.message || 'No se pudo completar la carga seed.',
+          message: err.message || 'No se pudo completar la carga.',
         });
       } finally {
         setBulkBusy(false);
@@ -298,14 +298,14 @@ export function useBrandsPage() {
 
         setModalConfig({
           show: true,
-          title: '¡ Colección Limpiada !',
-          message: `Se eliminaron ${count} documento(s) de la colección brands.`,
+          title: '¡ Colección Eliminada !',
+          message: `Se eliminaron ${count} documento(s) de la colección Maarcas.`,
         });
       } catch (err) {
         setModalConfig({
           show: true,
-          title: '¡ Error en Limpieza !',
-          message: err.message || 'No se pudo limpiar la colección brands.',
+          title: '¡ Error en la Eliinació !',
+          message: err.message || 'No se pudo eliminar la colección Marcas.',
         });
       } finally {
         setBulkBusy(false);

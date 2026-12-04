@@ -87,7 +87,7 @@ export function BrandsPage() {
                 disabled={bulkBusy}
                 onClick={handleResetBrands}
               >
-                Limpiar y Cargar Todo
+                Eliminar y Cargar Todo
               </Button>
 
               <Button
@@ -97,7 +97,7 @@ export function BrandsPage() {
                 disabled={bulkBusy || totalCount === 0}
                 onClick={handleClearBrands}
               >
-                Limpiar Todo
+                Eliminar Todo
               </Button>
             </div>
           </div>

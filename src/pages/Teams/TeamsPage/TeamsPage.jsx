@@ -4,22 +4,35 @@
     (estilo CuponsPage), sin mostrar IDs en la grilla y manteniendo los
     botones de acción en una sola línea.
   Autor: Silvio Jorda
-  Fecha: 2026-11-27
+  Fecha: 2026-12-03
 ========================================================================== */
 
 // Importaciones
 import { Link } from 'react-router-dom';
 import { Container, Card, Table, Badge, Button, Form, Row, Col, Spinner, Alert } from 'react-bootstrap';
 import { useTeamsPage } from './useTeamsPage';
-import { MessageBtnAccept } from '../../Modal/MessageBtnAccept/MessageBtnAccept';
+import { MsgBtnAccept } from '../../Modal/Message/MsgBtnAccept/MsgBtnAccept';
+import { MsgBtnAcceptCancel } from '../../Modal/Message/MsgBtnAcceptCancel/MsgBtnAcceptCancel';
 
 // Estilos
 import styles from './TeamsPage.module.css';
 import '../../../styles/Inputs/Inputs.css';
 
 export function TeamsPage() {
-  const { filteredTeam, totalCount, activeCount, deletedCount, loadingTeam, errorTeam, bulkBusy,
-    statusFilter, setStatusFilter, searchTerm, setSearchTerm, processingId, reloadTeam,
+  const {
+    filteredTeam,
+    totalCount,
+    activeCount,
+    deletedCount,
+    loadingTeam,
+    errorTeam,
+    bulkBusy,
+    statusFilter,
+    setStatusFilter,
+    searchTerm,
+    setSearchTerm,
+    processingId,
+    reloadTeam,
     handleSoftDelete,
     handleRestore,
     handleHardDelete,
@@ -28,6 +41,9 @@ export function TeamsPage() {
     handleResetTeam,
     modalConfig,
     closeModal,
+    confirmModal,
+    closeConfirmModal,
+    handleConfirmAction,
   } = useTeamsPage();
 
   return (
@@ -69,7 +85,7 @@ export function TeamsPage() {
                 disabled={bulkBusy}
                 onClick={handleResetTeam}
               >
-                Limpiar y Cargar Todo
+                Elimninar y Cargar Todo
               </Button>
 
               <Button
@@ -79,7 +95,7 @@ export function TeamsPage() {
                 disabled={bulkBusy || totalCount === 0}
                 onClick={handleClearTeam}
               >
-                Limpiar Todo
+                Eliminar Todo
               </Button>
             </div>
           </div>
@@ -161,6 +177,7 @@ export function TeamsPage() {
                 <tbody>
                   {filteredTeam.map((member) => {
                     const isDeleted = Number(member.deleted) === 1 || member.active === false;
+
                     const isBusy = processingId === member.id || bulkBusy;
 
                     return (
@@ -282,7 +299,7 @@ export function TeamsPage() {
                                   disabled={isBusy}
                                   onClick={() => handleHardDelete(member)}
                                 >
-                                  Eliminar Definitivo
+                                  Eliminación Definitiva
                                 </Button>
                               </>
                             )}
@@ -298,13 +315,21 @@ export function TeamsPage() {
         </Card.Body>
       </Card>
 
-      <MessageBtnAccept
+      <MsgBtnAcceptCancel
+        isOpen={confirmModal.show}
+        onClose={closeConfirmModal}
+        onConfirm={handleConfirmAction}
+        title={confirmModal.title}
+        message={confirmModal.message}
+        confirmText={confirmModal.confirmText}
+        cancelText={confirmModal.cancelText}
+      />
+
+      <MsgBtnAccept
         isOpen={modalConfig.show}
         onClose={closeModal}
         title={modalConfig.title}
         message={modalConfig.message}
-        confirmText="Aceptar"
-        showCancel={false}
       />
     </Container>
   );

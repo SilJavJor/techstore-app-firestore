@@ -6,8 +6,11 @@
   Fecha: 2026-11-26
 ========================================================================== */
 
+// Importaciones
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+
+// Contextos
 import { useUsers } from '../../../context/Users/UsersContext';
 
 const INITIAL_FORM = {
@@ -21,10 +24,13 @@ const INITIAL_FORM = {
 
 export function useAddUserPage() {
   const navigate = useNavigate();
+
   const { allUsers, addUser } = useUsers();
 
   const [formData, setFormData] = useState(INITIAL_FORM);
+
   const [imageFile, setImageFile] = useState(null);
+
   const [uploading, setUploading] = useState(false);
 
   const [modalConfig, setModalConfig] = useState({
@@ -61,31 +67,37 @@ export function useAddUserPage() {
 
   const handleReset = () => {
     setFormData(INITIAL_FORM);
+
     setImageFile(null);
 
     const fileInput = document.getElementById('archiveImage');
+
     if (fileInput) fileInput.value = '';
   };
 
   const handleBack = () => {
-    navigate('/users');
+    navigate('/list-users');
   };
 
   const closeModal = () => {
     const shouldRedirect = modalConfig.redirectOnClose;
+
     setModalConfig({ show: false, title: '', message: '', redirectOnClose: false });
+
     if (shouldRedirect) {
-      navigate('/users');
+      navigate('/list-users');
     }
   };
 
   const uploadToImgBB = async (file) => {
     const apiKey = import.meta.env.VITE_IMGBB_API_KEY;
+
     if (!apiKey) {
       throw new Error('La API Key de ImgBB no está definida en el archivo .env');
     }
 
     const uploadData = new FormData();
+
     uploadData.append('image', file);
 
     const response = await fetch(`https://api.imgbb.com/1/upload?key=${apiKey}`, {
@@ -94,6 +106,7 @@ export function useAddUserPage() {
     });
 
     const data = await response.json();
+
     if (!response.ok || !data?.success) {
       throw new Error(data?.error?.message || 'Error al subir la imagen a ImgBB.');
     }
@@ -171,7 +184,7 @@ export function useAddUserPage() {
       setModalConfig({
         show: true,
         title: '¡ Usuario Creado !',
-        message: `Se creó el perfil de "${normalizedEmail}" en Firestore. Recordá verificar también su acceso en Firebase Authentication si iniciará sesión.`,
+        message: `Se creó el perfil de "${normalizedEmail}". Recordá verificar también su acceso en Firebase Authentication si iniciará sesión.`,
         redirectOnClose: true,
       });
     } catch (error) {

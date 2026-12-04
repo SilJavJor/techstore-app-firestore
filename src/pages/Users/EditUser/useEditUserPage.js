@@ -4,19 +4,24 @@
     validaciones (incluyendo protección de la cuenta admin propia),
     subida de avatar a ImgBB y actualización en Firestore.
   Autor: Silvio Jorda
-  Fecha: 2026-11-26
+  Fecha: 2026-12-04
 ========================================================================== */
 
-import { useState, useEffect, useMemo } from 'react';
+// Importaciones
+import { useState, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+
+// Contextos
 import { useAuth } from '../../../context/Authentication/AuthContext';
 import { useUsers } from '../../../context/Users/UsersContext';
 
 export function useEditUserPage() {
   const { id } = useParams();
+
   const navigate = useNavigate();
 
   const { user: currentUser } = useAuth();
+
   const { allUsers, loadingUsers, updateUser } = useUsers();
 
   const targetUser = useMemo(
@@ -26,22 +31,44 @@ export function useEditUserPage() {
 
   const isSelfAccount = useMemo(() => {
     if (!targetUser || !currentUser) return false;
+
     const sameUid = Boolean(currentUser?.uid) && String(targetUser.id) === String(currentUser.uid);
+
     const sameEmail =
       Boolean(currentUser?.email) &&
       String(targetUser.email || '').toLowerCase() === String(currentUser.email).toLowerCase();
-    return sameUid || sameEmail;
+
+      return sameUid || sameEmail;
   }, [targetUser, currentUser]);
 
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    role: 'user',
-    image: '',
-    active: true,
-  });
+  const initialFormData = useMemo(() => {
+    if (!targetUser) {
+      return {
+        name: '',
+        email: '',
+        role: 'user',
+        image: '',
+        active: true,
+      };
+    }
+
+    const isActive = Number(targetUser.deleted) !== 1 && targetUser.active !== false;
+
+    return {
+      name: targetUser.name || '',
+      email: targetUser.email || '',
+      role: targetUser.role === 'admin' ? 'admin' : 'user',
+      image: targetUser.image || '',
+      active: isActive,
+    };
+  }, [targetUser]);
+
+  const [draftForId, setDraftForId] = useState(null);
+
+  const [draftValues, setDraftValues] = useState(null);
 
   const [imageFile, setImageFile] = useState(null);
+
   const [uploading, setUploading] = useState(false);
 
   const [modalConfig, setModalConfig] = useState({
@@ -51,19 +78,13 @@ export function useEditUserPage() {
     redirectOnClose: false,
   });
 
-  useEffect(() => {
-    if (targetUser) {
-      const isActive = Number(targetUser.deleted) !== 1 && targetUser.active !== false;
-      setFormData({
-        name: targetUser.name || '',
-        email: targetUser.email || '',
-        role: targetUser.role === 'admin' ? 'admin' : 'user',
-        image: targetUser.image || '',
-        active: isActive,
-      });
-      setImageFile(null);
+  const formData = useMemo(() => {
+    if (targetUser && draftForId === String(targetUser.id) && draftValues) {
+      return { ...initialFormData, ...draftValues };
     }
-  }, [targetUser]);
+
+    return initialFormData;
+  }, [targetUser, draftForId, draftValues, initialFormData]);
 
   const handleCustomInvalid = (e, customMsg, typeMismatchMsg) => {
     if (e.target.validity.valueMissing) {
@@ -76,9 +97,13 @@ export function useEditUserPage() {
   const handleChange = (e) => {
     const { name, value } = e.target;
 
-    setFormData((prev) => ({
-      ...prev,
-      [name]: name === 'active' ? value === 'true' : value,
+    const nextVal = name === 'active' ? value === 'true' : value;
+
+    setDraftForId(targetUser ? String(targetUser.id) : null);
+
+    setDraftValues((prev) => ({
+      ...(prev || {}),
+      [name]: nextVal,
     }));
   };
 
@@ -91,40 +116,40 @@ export function useEditUserPage() {
   };
 
   const handleRestoreOriginal = () => {
-    if (!targetUser) return;
-    const isActive = Number(targetUser.deleted) !== 1 && targetUser.active !== false;
-    setFormData({
-      name: targetUser.name || '',
-      email: targetUser.email || '',
-      role: targetUser.role === 'admin' ? 'admin' : 'user',
-      image: targetUser.image || '',
-      active: isActive,
-    });
+    setDraftForId(null);
+
+    setDraftValues(null);
+
     setImageFile(null);
 
     const fileInput = document.getElementById('archiveImage');
+
     if (fileInput) fileInput.value = '';
   };
 
   const handleBack = () => {
-    navigate('/users');
+    navigate('/list-users');
   };
 
   const closeModal = () => {
     const shouldRedirect = modalConfig.redirectOnClose;
+
     setModalConfig({ show: false, title: '', message: '', redirectOnClose: false });
+
     if (shouldRedirect) {
-      navigate('/users');
+      navigate('/list-users');
     }
   };
 
   const uploadToImgBB = async (file) => {
     const apiKey = import.meta.env.VITE_IMGBB_API_KEY;
+
     if (!apiKey) {
       throw new Error('La API Key de ImgBB no está definida en el archivo .env');
     }
 
     const uploadData = new FormData();
+
     uploadData.append('image', file);
 
     const response = await fetch(`https://api.imgbb.com/1/upload?key=${apiKey}`, {
@@ -133,6 +158,7 @@ export function useEditUserPage() {
     });
 
     const data = await response.json();
+
     if (!response.ok || !data?.success) {
       throw new Error(data?.error?.message || 'Error al subir la imagen a ImgBB.');
     }
@@ -142,11 +168,15 @@ export function useEditUserPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
     if (!targetUser) return;
 
     const trimmedName = String(formData.name || '').trim();
+
     const normalizedEmail = String(formData.email || '').trim().toLowerCase();
+
     const normalizedRole = formData.role === 'admin' ? 'admin' : 'user';
+
     const isActive = Boolean(formData.active);
 
     if (!trimmedName) {
@@ -166,6 +196,7 @@ export function useEditUserPage() {
         message: 'Ingresá un correo electrónico válido.',
         redirectOnClose: false,
       });
+
       return;
     }
 
@@ -176,6 +207,7 @@ export function useEditUserPage() {
         message: 'No podés cambiar tu propio rol ni desactivar tu propia cuenta.',
         redirectOnClose: false,
       });
+
       return;
     }
 
@@ -197,14 +229,20 @@ export function useEditUserPage() {
         deleted: isActive ? 0 : 1,
       });
 
+      setDraftForId(null);
+
+      setDraftValues(null);
+
+      setImageFile(null);
+
       setModalConfig({
         show: true,
         title: '¡ Usuario Actualizado !',
-        message: `Los datos de "${normalizedEmail}" se guardaron correctamente en Firestore.`,
+        message: `Los datos de "${normalizedEmail}" se guardaron correctamente.`,
         redirectOnClose: true,
       });
     } catch (error) {
-      console.error('Error al actualizar usuario:', error);
+      console.error('Error al actualizar Usuario:', error);
 
       setModalConfig({
         show: true,

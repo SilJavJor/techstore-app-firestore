@@ -1,99 +1,29 @@
 /* ==========================================================================
   Componente UsersPage.jsx
-  Descripción: Vista de administración de usuarios para aplicar borrado lógico
-    (deleted = 1), restauración (deleted = 0), borrado físico y gestión de roles.
-  Autor: Silvio Jorda
-  Fecha: 2026-11-23
-========================================================================== */
-
-/* ==========================================================================
-  Componente UsersPage.jsx
-  Descripción: Vista de administración de usuarios con CRUD completo,
-    borrado lógico (active = false, deleted = 1), restauración, borrado físico,
-    seed y limpieza masiva.
-  Autor: Silvio Jorda
-  Fecha: 2026-11-25
-========================================================================== */
-
-/* ==========================================================================
-  Componente UsersPage.jsx
-  Descripción: Vista de administración de usuarios con CRUD completo,
-    borrado lógico (active = false, deleted = 1), restauración, borrado físico,
-    seed y limpieza masiva.
-  Autor: Silvio Jorda
-  Fecha: 2026-11-25
-========================================================================== */
-
-/* ==========================================================================
-  Componente UsersPage.jsx
-  Descripción: Vista de administración de usuarios con CRUD completo (incluyendo
-    campo image), borrado lógico (active = false, deleted = 1), restauración,
-    borrado físico, seed y limpieza masiva.
-  Autor: Silvio Jorda
-  Fecha: 2026-11-25
-========================================================================== */
-
-/* ==========================================================================
-  Componente UsersPage.jsx
-  Descripción: Vista de administración de usuarios. El alta y la edición
-    redirigen a AddUserPage (/add-user) y EditUserPage (/edit-user/:id).
-  Autor: Silvio Jorda
-  Fecha: 2026-11-26
-========================================================================== */
-
-/* ==========================================================================
-  Componente EditUserPage.jsx
-  Descripción: Página para la edición de usuarios en Firestore sin mostrar
-    el campo ID / UID de Firestore.
-  Autor: Silvio Jorda
-  Fecha: 2026-11-26
-========================================================================== */
-
-/* ==========================================================================
-  Componente UsersPage.jsx
   Descripción: Vista de administración de usuarios. El alta y la edición
     redirigen a AddUserPage (/add-user) y EditUserPage (/edit-user/:id), sin
     mostrar IDs / UIDs en la grilla.
   Autor: Silvio Jorda
-  Fecha: 2026-11-27
+  Fecha: 2026-12-03
 ========================================================================== */
 
+// Importaciones
 import { Link } from 'react-router-dom';
 import { Container, Card, Table, Badge, Button, Form, Row, Col, Spinner, Alert } from 'react-bootstrap';
 import { useUsersPage } from './useUsersPage';
-import { MessageBtnAccept } from '../../Modal/MessageBtnAccept/MessageBtnAccept';
+import { MsgBtnAccept } from '../../Modal/Message/MsgBtnAccept/MsgBtnAccept';
+import { MsgBtnAcceptCancel } from '../../Modal/Message/MsgBtnAcceptCancel/MsgBtnAcceptCancel';
 
+// Estilos
 import styles from './UsersPage.module.css';
 import '../../../styles/Inputs/Inputs.css';
 
 export function UsersPage() {
-  const {
-    filteredUsers,
-    totalCount,
-    activeCount,
-    deletedCount,
-    loadingUsers,
-    errorUsers,
-    bulkBusy,
-    statusFilter,
-    setStatusFilter,
-    roleFilter,
-    setRoleFilter,
-    searchTerm,
-    setSearchTerm,
-    processingId,
-    isSelf,
-    reloadUsers,
-    handleToggleRole,
-    handleSoftDelete,
-    handleRestore,
-    handleHardDelete,
-    handleSeedUsers,
-    handleClearUsers,
-    handleResetUsers,
-    modalConfig,
-    closeModal,
-  } = useUsersPage();
+  const { filteredUsers, totalCount, activeCount, deletedCount, loadingUsers, errorUsers,
+    bulkBusy, statusFilter, setStatusFilter, roleFilter, setRoleFilter, searchTerm, setSearchTerm,
+    processingId, isSelf, reloadUsers, handleToggleRole, handleSoftDelete, handleRestore, handleHardDelete,
+    handleSeedUsers, handleClearUsers, handleResetUsers, modalConfig, closeModal, confirmModal,
+    closeConfirmModal, handleConfirmAction, } = useUsersPage();
 
   return (
     <Container fluid="lg" className="py-5">
@@ -135,7 +65,7 @@ export function UsersPage() {
                 disabled={bulkBusy}
                 onClick={handleResetUsers}
               >
-                Limpiar y Cargar Todo
+                Eliminar y Cargar Todo
               </Button>
 
               <Button
@@ -145,7 +75,7 @@ export function UsersPage() {
                 disabled={bulkBusy || totalCount === 0}
                 onClick={handleClearUsers}
               >
-                Limpiar Todo
+                Eliminar Todo
               </Button>
             </div>
           </div>
@@ -218,7 +148,8 @@ export function UsersPage() {
           {loadingUsers ? (
             <div className="text-center py-5">
               <Spinner animation="border" style={{ color: '#8de2d6' }} role="status" />
-              <p className="mt-3 text-secondary">Cargando usuarios desde Firestore...</p>
+
+              <p className="mt-3 text-secondary">Cargando Usuarios...</p>
             </div>
           ) : errorUsers ? (
             <Alert variant="danger">Error al cargar usuarios: {errorUsers}</Alert>
@@ -241,7 +172,9 @@ export function UsersPage() {
                 <tbody>
                   {filteredUsers.map((u) => {
                     const isDeleted = Number(u.deleted) === 1 || u.active === false;
+
                     const selfAccount = isSelf(u);
+
                     const isBusy = processingId === u.id || bulkBusy;
 
                     return (
@@ -377,13 +310,21 @@ export function UsersPage() {
         </Card.Body>
       </Card>
 
-      <MessageBtnAccept
+      <MsgBtnAcceptCancel
+        isOpen={confirmModal.show}
+        onClose={closeConfirmModal}
+        onConfirm={handleConfirmAction}
+        title={confirmModal.title}
+        message={confirmModal.message}
+        confirmText={confirmModal.confirmText}
+        cancelText={confirmModal.cancelText}
+      />
+
+      <MsgBtnAccept
         isOpen={modalConfig.show}
         onClose={closeModal}
         title={modalConfig.title}
         message={modalConfig.message}
-        confirmText="Aceptar"
-        showCancel={false}
       />
     </Container>
   );

@@ -1,19 +1,12 @@
 /* ==========================================================================
   Componente EditUserPage.jsx
-  Descripción: Página para la edición de usuarios en Firestore con estética
-    homologada a Alta de Marcas y subida de avatar a ImgBB.
-  Autor: Silvio Jorda
-  Fecha: 2026-11-26
-========================================================================== */
-
-/* ==========================================================================
-  Componente EditUserPage.jsx
   Descripción: Página para la edición de usuarios en Firestore sin mostrar
     el campo ID / UID de Firestore.
   Autor: Silvio Jorda
   Fecha: 2026-11-26
 ========================================================================== */
 
+// Importaciones
 import { Container, Card, Form, Row, Col, Button, Spinner, Alert } from 'react-bootstrap';
 import { useEditUserPage } from './useEditUserPage';
 import { CustomFileInput } from '../../../components/UI/CustomFileInput/CustomFileInput';
@@ -21,6 +14,7 @@ import { BroomIcon } from '../../../components/UI/Icons/BroomIcon/BroomIcon';
 import { CheckIcon } from '../../../components/UI/Icons/CheckIcon/CheckIcon';
 import { MessageBtnAccept } from '../../Modal/MessageBtnAccept/MessageBtnAccept';
 
+// Estilos
 import styles from './EditUserPage.module.css';
 import '../../../styles/Forms/Globals.css';
 import '../../../styles/Titles/Titles.css';
@@ -28,22 +22,9 @@ import '../../../styles/Inputs/Inputs.css';
 import '../../../styles/Buttons/ActionButtons.css';
 
 export function EditUserPage() {
-  const {
-    targetUser,
-    loadingUsers,
-    isSelfAccount,
-    formData,
-    imageFile,
-    uploading,
-    modalConfig,
-    closeModal,
-    handleChange,
-    handleFileChange,
-    handleRestoreOriginal,
-    handleSubmit,
-    handleBack,
-    handleCustomInvalid,
-  } = useEditUserPage();
+  const { targetUser, loadingUsers, isSelfAccount, formData, imageFile, uploading,
+    modalConfig, closeModal, handleChange, handleFileChange, handleRestoreOriginal,
+    handleSubmit, handleBack, handleCustomInvalid, } = useEditUserPage();
 
   return (
     <Container className="py-5 d-flex justify-content-center align-items-center">
@@ -59,7 +40,7 @@ export function EditUserPage() {
           ) : !targetUser ? (
             <div className="d-flex flex-column gap-3 mt-3">
               <Alert variant="danger" className="mb-0">
-                No se encontró el usuario solicitado en Firestore.
+                No se encontró el usuario solicitado.
               </Alert>
 
               <Button type="button" className="cleanBtn" onClick={handleBack}>

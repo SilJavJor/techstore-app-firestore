@@ -5,14 +5,17 @@
     navega a EditCategoryPage (/edit-category/:id), sin mostrar IDs en la
     grilla y manteniendo los botones de acción en una sola línea.
   Autor: Silvio Jorda
-  Fecha: 2026-11-30
+  Fecha: 2026-12-03
 ========================================================================== */
 
+// Importaciones
 import { Link } from 'react-router-dom';
 import { Container, Card, Table, Badge, Button, Form, Row, Col, Spinner, Alert } from 'react-bootstrap';
 import { useCategoriesPage } from './useCategoriesPage';
-import { MessageBtnAccept } from '../../Modal/MessageBtnAccept/MessageBtnAccept';
+import { MsgBtnAccept } from '../../../pages/Modal/Message/MsgBtnAccept/MsgBtnAccept';
+import { MsgBtnAcceptCancel } from '../../../pages/Modal/Message/MsgBtnAcceptCancel/MsgBtnAcceptCancel';
 
+// Estilos
 import styles from './CategoriesPage.module.css';
 import '../../../styles/Inputs/Inputs.css';
 
@@ -39,6 +42,9 @@ export function CategoriesPage() {
     handleResetCategories,
     modalConfig,
     closeModal,
+    confirmModal,
+    closeConfirmModal,
+    handleConfirmAction,
   } = useCategoriesPage();
 
   return (
@@ -80,7 +86,7 @@ export function CategoriesPage() {
                 disabled={bulkBusy}
                 onClick={handleResetCategories}
               >
-                Limpiar y Cargar Todo
+                Eliminar y Cargar Todo
               </Button>
 
               <Button
@@ -90,7 +96,7 @@ export function CategoriesPage() {
                 disabled={bulkBusy || totalCount === 0}
                 onClick={handleClearCategories}
               >
-                Limpiar Todo
+                Eliminar Todo
               </Button>
             </div>
           </div>
@@ -273,13 +279,21 @@ export function CategoriesPage() {
         </Card.Body>
       </Card>
 
-      <MessageBtnAccept
+      <MsgBtnAcceptCancel
+        isOpen={confirmModal.show}
+        onClose={closeConfirmModal}
+        onConfirm={handleConfirmAction}
+        title={confirmModal.title}
+        message={confirmModal.message}
+        confirmText={confirmModal.confirmText}
+        cancelText={confirmModal.cancelText}
+      />
+
+      <MsgBtnAccept
         isOpen={modalConfig.show}
         onClose={closeModal}
         title={modalConfig.title}
         message={modalConfig.message}
-        confirmText="Aceptar"
-        showCancel={false}
       />
     </Container>
   );

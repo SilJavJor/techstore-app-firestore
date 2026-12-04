@@ -102,7 +102,7 @@ export function useBrandsPage() {
       targetBrand,
       seedList: null,
       title: '¡ Confirmar Baja Lógica !',
-      message: `¿Aplicar BAJA LÓGICA (active = false, deleted = 1) a la marca "${targetBrand.name}"?`,
+      message: `¿ Aplicar BAJA LÓGICA (active = false, deleted = 1) a la marca "${targetBrand.name}" ?`,
       confirmText: 'Aceptar',
       cancelText: 'Cancelar',
     });
@@ -115,8 +115,8 @@ export function useBrandsPage() {
       targetBrand,
       seedList: null,
       title: '¡ Confirmar Restauración !',
-      message: `¿Restaurar la marca "${targetBrand.name}" (active = true, deleted = 0)?`,
-      confirmText: 'Sí, restaurar',
+      message: `¿ Restaurar la marca "${targetBrand.name}" ?`,
+      confirmText: 'Aceptar',
       cancelText: 'Cancelar',
     });
   };
@@ -128,8 +128,8 @@ export function useBrandsPage() {
       targetBrand,
       seedList: null,
       title: '¡ Advertencia: Eliminación Definitiva !',
-      message: `ADVERTENCIA: ¿ Eliminar FÍSICAMENTE la marca "${targetBrand.name}"?\n\nEsta acción es irreversible.`,
-      confirmText: 'Eliminacón Definitiva',
+      message: `ADVERTENCIA: ¿ Eliminar FÍSICAMENTE la marca "${targetBrand.name}" ?\n\nEsta acción es irreversible.`,
+      confirmText: 'Aceptar',
       cancelText: 'Cancelar',
     });
   };

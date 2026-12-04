@@ -5,14 +5,15 @@
     EditBrandPage (/edit-brand/:id), sin mostrar IDs en la grilla y manteniendo
     los botones de acción en una sola línea.
   Autor: Silvio Jorda 
-  Date: 2026-09-30
+  Date: 2026-12-03
 ========================================================================== */
 
 // Importaciones
 import { Link } from 'react-router-dom';
 import { Container, Card, Table, Badge, Button, Form, Row, Col, Spinner, Alert } from 'react-bootstrap';
 import { useBrandsPage } from './useBrandsPage';
-import { MessageBtnAccept } from '../../Modal/MessageBtnAccept/MessageBtnAccept';
+import { MsgBtnAccept } from '../../../pages/Modal/Message/MsgBtnAccept/MsgBtnAccept';
+import { MsgBtnAcceptCancel } from '../../../pages/Modal/Message/MsgBtnAcceptCancel/MsgBtnAcceptCancel';
 
 // Estilos
 import styles from './BrandsPage.module.css';
@@ -41,6 +42,9 @@ export function BrandsPage() {
     handleResetBrands,
     modalConfig,
     closeModal,
+    confirmModal,
+    closeConfirmModal,
+    handleConfirmAction,
   } = useBrandsPage();
 
   return (
@@ -275,13 +279,21 @@ export function BrandsPage() {
         </Card.Body>
       </Card>
 
-      <MessageBtnAccept
+      <MsgBtnAcceptCancel
+        isOpen={confirmModal.show}
+        onClose={closeConfirmModal}
+        onConfirm={handleConfirmAction}
+        title={confirmModal.title}
+        message={confirmModal.message}
+        confirmText={confirmModal.confirmText}
+        cancelText={confirmModal.cancelText}
+      />
+
+      <MsgBtnAccept
         isOpen={modalConfig.show}
         onClose={closeModal}
         title={modalConfig.title}
         message={modalConfig.message}
-        confirmText="Aceptar"
-        showCancel={false}
       />
     </Container>
   );

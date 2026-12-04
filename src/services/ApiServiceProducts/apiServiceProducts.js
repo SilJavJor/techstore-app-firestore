@@ -1,38 +1,21 @@
 /* ==========================================================================
   Servicio de Datos (apiServiceProducts.js)
-  Responsabilidad: Obtención de datos externos o locales (Productos)
-========================================================================== */
-
-// Importaciones 
-/* ==========================================================================
-  Servicio de Datos (apiServiceProducts.js)
-  Responsabilidad: Obtención y persistencia en Firestore (Productos)
-========================================================================== */
-
-/* ==========================================================================
-  Servicio de Datos (apiServiceProducts.js)
   Responsabilidad: CRUD, borrado lógico, restauración, borrado físico,
     limpieza masiva y carga seed en Firestore para Productos.
   Autor: Silvio Jorda
   Fecha: 2026-11-25
 ========================================================================== */
 
-import {
-  collection,
-  getDocs,
-  addDoc,
-  updateDoc,
-  deleteDoc,
-  doc,
-  writeBatch,
-} from 'firebase/firestore';
+import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc, writeBatch, } from 'firebase/firestore';
 import { db } from '../../firebase/config';
 
 const COLLECTION_NAME = 'products';
+
 const productsCollection = collection(db, COLLECTION_NAME);
 
 const toNonNegativeNumber = (value, fallback = 0) => {
   const num = Number(value);
+
   return Number.isFinite(num) && num >= 0 ? num : fallback;
 };
 

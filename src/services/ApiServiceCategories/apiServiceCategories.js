@@ -1,39 +1,17 @@
 /* ==========================================================================
   Servicio de Datos (apiServiceCategories.js)
-  Descripcion: CRUD en Firestore para Categorías.
-  Autor: Silvio Jorda
-  Fecha: 2026-11-23
-========================================================================== */
-
-// Importaciones
-/* ==========================================================================
-  Servicio de Datos (apiServiceCategories.js)
-  Descripcion: CRUD, borrado lógico, restauración y borrado físico
-    en Firestore para Categorías.
-  Autor: Silvio Jorda
-  Fecha: 2026-11-23
-========================================================================== */
-
-/* ==========================================================================
-  Servicio de Datos (apiServiceCategories.js)
   Responsabilidad: CRUD, borrado lógico, restauración, borrado físico,
     limpieza masiva y carga seed en Firestore para Categorías.
   Autor: Silvio Jorda
   Fecha: 2026-11-25
 ========================================================================== */
 
-import {
-  collection,
-  getDocs,
-  addDoc,
-  updateDoc,
-  deleteDoc,
-  doc,
-  writeBatch,
-} from 'firebase/firestore';
+// Importaciones
+import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc, writeBatch, } from 'firebase/firestore';
 import { db } from '../../firebase/config';
 
 const COLLECTION_NAME = 'categories';
+
 const categoriesCollection = collection(db, COLLECTION_NAME);
 
 const buildSlug = (value = '') =>
@@ -47,7 +25,9 @@ const buildSlug = (value = '') =>
 
 const normalizeCategoryDoc = (document) => {
   const data = document.data() || {};
+
   const isDeleted = Number(data.deleted) === 1 || data.active === false;
+
   const name = String(data.name ?? '').trim();
 
   return {
@@ -66,12 +46,15 @@ const normalizeCategoryDoc = (document) => {
 
 export const fetchCategories = async () => {
   const snapshot = await getDocs(categoriesCollection);
+
   return snapshot.docs.map(normalizeCategoryDoc);
 };
 
 export const createCategory = async (categoryData = {}) => {
   const now = new Date().toISOString();
+
   const isDeleted = Number(categoryData.deleted) === 1 || categoryData.active === false;
+
   const name = String(categoryData.name ?? '').trim();
 
   const payload = {
@@ -87,11 +70,13 @@ export const createCategory = async (categoryData = {}) => {
   };
 
   const docRef = await addDoc(categoriesCollection, payload);
+
   return { id: docRef.id, ...payload };
 };
 
 export const updateCategory = async (id, updatedData = {}) => {
   const categoryRef = doc(db, COLLECTION_NAME, String(id));
+
   const updatedAt = new Date().toISOString();
 
   const payload = {
@@ -110,14 +95,17 @@ export const updateCategory = async (id, updatedData = {}) => {
   };
 
   delete payload.id;
+
   delete payload.imageURL;
 
   await updateDoc(categoryRef, payload);
+
   return { id: String(id), ...payload };
 };
 
 export const softDeleteCategory = async (id) => {
   const categoryRef = doc(db, COLLECTION_NAME, String(id));
+
   const deletedAt = new Date().toISOString();
 
   await updateDoc(categoryRef, {
@@ -138,6 +126,7 @@ export const softDeleteCategory = async (id) => {
 
 export const restoreCategory = async (id) => {
   const categoryRef = doc(db, COLLECTION_NAME, String(id));
+
   const updatedAt = new Date().toISOString();
 
   await updateDoc(categoryRef, {
@@ -158,17 +147,23 @@ export const restoreCategory = async (id) => {
 
 export const hardDeleteCategory = async (id) => {
   const categoryRef = doc(db, COLLECTION_NAME, String(id));
+
   await deleteDoc(categoryRef);
+
   return String(id);
 };
 
 export const clearAllCategories = async () => {
   const snapshot = await getDocs(categoriesCollection);
+
   if (snapshot.empty) return 0;
 
   const batch = writeBatch(db);
+
   snapshot.docs.forEach((document) => batch.delete(document.ref));
+
   await batch.commit();
+
   return snapshot.size;
 };
 
@@ -176,14 +171,18 @@ export const seedCategories = async (initialCategories = []) => {
   if (!Array.isArray(initialCategories) || initialCategories.length === 0) return 0;
 
   const batch = writeBatch(db);
+
   const now = new Date().toISOString();
 
   initialCategories.forEach((item) => {
     const cleanItem = { ...item };
+
     delete cleanItem.id;
 
     const isDeleted = Number(cleanItem.deleted) === 1 || cleanItem.active === false;
+
     const name = String(cleanItem.name ?? '').trim();
+
     const newDocRef = doc(categoriesCollection);
 
     batch.set(newDocRef, {
@@ -200,5 +199,6 @@ export const seedCategories = async (initialCategories = []) => {
   });
 
   await batch.commit();
+  
   return initialCategories.length;
 };

@@ -6,28 +6,26 @@
   Fecha: 2026-11-26
 ========================================================================== */
 
-import {
-  collection,
-  getDocs,
-  addDoc,
-  updateDoc,
-  deleteDoc,
-  doc,
-  writeBatch,
-} from 'firebase/firestore';
+// Importaciones
+import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc, writeBatch, } from 'firebase/firestore';
 import { db } from '../../firebase/config';
 
 const COLLECTION_NAME = 'cupons';
+
 const cuponsCollection = collection(db, COLLECTION_NAME);
 
 const normalizeExpiration = (value) => {
+
   if (!value) return null;
+
   const trimmed = String(value).trim();
+
   return trimmed === '' ? null : trimmed;
 };
 
 const normalizeCuponDoc = (document) => {
   const data = document.data() || {};
+
   const isDeleted = Number(data.deleted) === 1 || data.active === false;
 
   return {
@@ -46,11 +44,13 @@ const normalizeCuponDoc = (document) => {
 
 export const fetchCupons = async () => {
   const snapshot = await getDocs(cuponsCollection);
+
   return snapshot.docs.map(normalizeCuponDoc);
 };
 
 export const createCupon = async (cuponData = {}) => {
   const now = new Date().toISOString();
+
   const isDeleted = Number(cuponData.deleted) === 1 || cuponData.active === false;
 
   const payload = {
@@ -66,11 +66,13 @@ export const createCupon = async (cuponData = {}) => {
   };
 
   const docRef = await addDoc(cuponsCollection, payload);
+
   return { id: docRef.id, ...payload };
 };
 
 export const updateCupon = async (id, updatedData = {}) => {
   const cuponRef = doc(db, COLLECTION_NAME, String(id));
+
   const updatedAt = new Date().toISOString();
 
   const hasStatusChange =
@@ -82,7 +84,8 @@ export const updateCupon = async (id, updatedData = {}) => {
           updatedData.deleted !== undefined
             ? Number(updatedData.deleted) === 1
             : updatedData.active === false;
-        return {
+
+            return {
           active: !isDeleted,
           deleted: isDeleted ? 1 : 0,
           deletedAt: isDeleted ? (updatedData.deletedAt || updatedAt) : null,
@@ -109,14 +112,17 @@ export const updateCupon = async (id, updatedData = {}) => {
   };
 
   delete payload.id;
+
   delete payload.imageURL;
 
   await updateDoc(cuponRef, payload);
+
   return { id: String(id), ...payload };
 };
 
 export const softDeleteCupon = async (id) => {
   const cuponRef = doc(db, COLLECTION_NAME, String(id));
+
   const deletedAt = new Date().toISOString();
 
   await updateDoc(cuponRef, {
@@ -137,6 +143,7 @@ export const softDeleteCupon = async (id) => {
 
 export const restoreCupon = async (id) => {
   const cuponRef = doc(db, COLLECTION_NAME, String(id));
+
   const updatedAt = new Date().toISOString();
 
   await updateDoc(cuponRef, {
@@ -157,17 +164,23 @@ export const restoreCupon = async (id) => {
 
 export const hardDeleteCupon = async (id) => {
   const cuponRef = doc(db, COLLECTION_NAME, String(id));
+
   await deleteDoc(cuponRef);
+
   return String(id);
 };
 
 export const clearAllCupons = async () => {
   const snapshot = await getDocs(cuponsCollection);
+
   if (snapshot.empty) return 0;
 
   const batch = writeBatch(db);
+
   snapshot.docs.forEach((document) => batch.delete(document.ref));
+
   await batch.commit();
+
   return snapshot.size;
 };
 
@@ -175,13 +188,16 @@ export const seedCupons = async (initialCupons = []) => {
   if (!Array.isArray(initialCupons) || initialCupons.length === 0) return 0;
 
   const batch = writeBatch(db);
+
   const now = new Date().toISOString();
 
   initialCupons.forEach((item) => {
     const cleanItem = { ...item };
+
     delete cleanItem.id;
 
     const isDeleted = Number(cleanItem.deleted) === 1 || cleanItem.active === false;
+
     const newDocRef = doc(cuponsCollection);
 
     batch.set(newDocRef, {
@@ -198,5 +214,6 @@ export const seedCupons = async (initialCupons = []) => {
   });
 
   await batch.commit();
+  
   return initialCupons.length;
 };

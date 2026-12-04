@@ -25,6 +25,7 @@ export function MsgBtnAcceptCancel({
 }) {
   const handleAccept = () => {
     if (onConfirm) onConfirm();
+
     onClose();
   };
 

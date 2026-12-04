@@ -1,50 +1,21 @@
 /* ==========================================================================
   Componente CuponsPage.jsx
-  Descripción: Vista de listado y administración de cupones con botones
-    Agregar, Editar y Eliminar al lado de cada ítem.
-  Autor: Silvio Jorda
-  Fecha: 2026-11-26
-========================================================================== */
-
-/* ==========================================================================
-  Componente CuponsPage.jsx
-  Descripción: Vista de listado y administración de cupones. El alta y la
-    edición redirigen a AddCuponPage (/add-cupon) y EditCuponPage (/edit-cupon/:id).
-  Autor: Silvio Jorda
-  Fecha: 2026-11-26
-========================================================================== */
-
-/* ==========================================================================
-  Componente CuponsPage.jsx
-  Descripción: Vista de listado y administración de cupones. La edición
-    redirige a EditCuponPage (/edit-cupon/:id).
-  Autor: Silvio Jorda
-  Fecha: 2026-11-27
-========================================================================== */
-/* ==========================================================================
-  Componente CuponsPage.jsx
-  Descripción: Vista de listado y administración de cupones. El botón superior
-    "+ Agregar Cupón" navega a AddCuponPage (/add-cupon) y "Editar" navega a
-    EditCuponPage (/edit-cupon/:id).
-  Autor: Silvio Jorda
-  Fecha: 2026-11-27
-========================================================================== */
-
-/* ==========================================================================
-  Componente CuponsPage.jsx
   Descripción: Vista de listado y administración de cupones. El botón superior
     "+ Agregar Cupón" navega a AddCuponPage (/add-cupon) y "Editar" navega a
     EditCuponPage (/edit-cupon/:id), sin mostrar IDs en la grilla y manteniendo
     los botones de acción en una sola línea.
   Autor: Silvio Jorda
-  Fecha: 2026-11-27
+  Fecha: 2026-12-03
 ========================================================================== */
 
+// Importaciones
 import { Link } from 'react-router-dom';
 import { Container, Card, Table, Badge, Button, Form, Row, Col, Spinner, Alert } from 'react-bootstrap';
 import { useCuponsPage } from './useCuponsPage';
-import { MessageBtnAccept } from '../../Modal/MessageBtnAccept/MessageBtnAccept';
+import { MsgBtnAccept } from '../../Modal/Message/MsgBtnAccept/MsgBtnAccept';
+import { MsgBtnAcceptCancel } from '../../Modal/Message/MsgBtnAcceptCancel/MsgBtnAcceptCancel';
 
+// Estilos
 import styles from './CuponsPage.module.css';
 import '../../../styles/Inputs/Inputs.css';
 
@@ -71,6 +42,9 @@ export function CuponsPage() {
     handleResetCupons,
     modalConfig,
     closeModal,
+    confirmModal,
+    closeConfirmModal,
+    handleConfirmAction,
   } = useCuponsPage();
 
   const isExpired = (expiration) => {
@@ -85,7 +59,7 @@ export function CuponsPage() {
         <Card.Body>
           <h1 className={styles.title}>Administración de Cupones</h1>
           <p className={styles.subtitle}>
-            Altas, Bajas, Modificaciones, Listado de Cupones en Firestore
+            Altas, Bajas, Modificaciones, Listado de Cupones
           </p>
 
           {/* Barra superior de creación y mantenimiento masivo */}
@@ -118,7 +92,7 @@ export function CuponsPage() {
                 disabled={bulkBusy}
                 onClick={handleResetCupons}
               >
-                Limpiar y Cargar Todo
+                Eliminar y Cargar Todo
               </Button>
 
               <Button
@@ -128,7 +102,7 @@ export function CuponsPage() {
                 disabled={bulkBusy || totalCount === 0}
                 onClick={handleClearCupons}
               >
-                Limpiar Todo
+                Eliminar Todo
               </Button>
             </div>
           </div>
@@ -187,7 +161,7 @@ export function CuponsPage() {
           {loadingCupons ? (
             <div className="text-center py-5">
               <Spinner animation="border" style={{ color: '#8de2d6' }} role="status" />
-              <p className="mt-3 text-secondary">Cargando cupones desde Firestore...</p>
+              <p className="mt-3 text-secondary">Cargando cupones...</p>
             </div>
           ) : errorCupons ? (
             <Alert variant="danger">Error al cargar cupones: {errorCupons}</Alert>
@@ -302,7 +276,7 @@ export function CuponsPage() {
                                   disabled={isBusy}
                                   onClick={() => handleHardDelete(c)}
                                 >
-                                  Eliminar Definitivo
+                                  Eliminaación Definitiva
                                 </Button>
                               </>
                             )}
@@ -318,13 +292,21 @@ export function CuponsPage() {
         </Card.Body>
       </Card>
 
-      <MessageBtnAccept
+      <MsgBtnAcceptCancel
+        isOpen={confirmModal.show}
+        onClose={closeConfirmModal}
+        onConfirm={handleConfirmAction}
+        title={confirmModal.title}
+        message={confirmModal.message}
+        confirmText={confirmModal.confirmText}
+        cancelText={confirmModal.cancelText}
+      />
+
+      <MsgBtnAccept
         isOpen={modalConfig.show}
         onClose={closeModal}
         title={modalConfig.title}
         message={modalConfig.message}
-        confirmText="Aceptar"
-        showCancel={false}
       />
     </Container>
   );

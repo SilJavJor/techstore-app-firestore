@@ -7,7 +7,7 @@
 
 // Importaciones
 import { Modal, Button } from 'react-bootstrap';
-import { CheckIcon } from '../../components/UI/Icons/CheckIcon/CheckIcon';
+import { CheckIcon } from '../../components/UI/Icons/Check/CheckIcon';
 
 // Estilos
 import styles from './MsgBtnAccept.module.css';

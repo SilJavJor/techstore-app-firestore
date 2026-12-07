@@ -1,26 +1,19 @@
 /* ==========================================================================
   Hook: useRegisterPage.js
-  Descripción: Encapsula la lógica de estado, validación por capas,
-    confirmación de contraseña y modales de funciones no implementadas.
-  Autor: Silvio Jorda
-  Fecha: 2026-11-04
-========================================================================== */
-
-/* ==========================================================================
-  Hook: useRegisterPage.js
   Descripción: Encapsula el registro de usuarios en Firebase Authentication
     y la creación de su perfil en la colección "users" de Firestore.
   Autor: Silvio Jorda
   Fecha: 2026-11-25
 ========================================================================== */
 
+// Importaciones
 import { useState } from 'react';
-import {
-  createUserWithEmailAndPassword,
-  updateProfile,
-  deleteUser,
-} from 'firebase/auth';
+import { createUserWithEmailAndPassword, updateProfile, deleteUser, } from 'firebase/auth';
+
+// Firebase
 import { auth } from '../../firebase/config';
+
+// Contexto
 import { useUsers } from '../../context/Users/UsersContext';
 
 const INITIAL_FORM = {

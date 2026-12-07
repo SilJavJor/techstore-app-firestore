@@ -69,7 +69,9 @@ export function ScrollNavigator({ threshold = 200 }) {
 
     return () => {
       window.removeEventListener('scroll', handleScrollOrResize);
+
       window.removeEventListener('resize', handleScrollOrResize);
+
       if (resizeObserver) resizeObserver.disconnect();
     };
   }, [threshold]);

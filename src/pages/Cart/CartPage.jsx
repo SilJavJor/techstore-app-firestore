@@ -10,7 +10,7 @@
 import { Link } from 'react-router-dom';
 import { Container, Card, Button, InputGroup } from 'react-bootstrap';
 import { useCartPage } from './useCartPage';
-import { CartIcon } from '../../components/UI/Icons/CartIcon/CartIcon';
+import { CartIcon } from '../../components/UI/Icons/Cart/CartIcon';
 import { MsgBtnAccept } from '../MsgBtnAccept/MsgBtnAccept';
 
 

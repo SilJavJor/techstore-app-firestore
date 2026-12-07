@@ -8,6 +8,8 @@
 
 // Importaciones
 import { useMemo } from 'react';
+
+// Contextos
 import { useBrands } from '../../context/Brands/BrandsContext';
 import { useCategories } from '../../context/Categories/CategoriesContext';
 import { useProducts } from '../../context/Products/ProductsContext';

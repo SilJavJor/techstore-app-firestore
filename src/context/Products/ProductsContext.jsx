@@ -1,21 +1,4 @@
 /* ==========================================================================
-  Componente ProductContext.jsx
-  Descripción: Sub-contexto independiente para el catálogo de productos
-    con operaciones CRUD completas y persistencia local.
-  Autor: Silvio Jorda
-  Date: 2026-10-09
-========================================================================== */
-
-/* ==========================================================================
-  Componente ProductsContext.jsx
-  Descripción: Contexto de productos con soporte para borrado lógico
-    (softDeleteProduct), restauración (restoreProduct) y borrado físico
-    (hardDeleteProduct).
-  Autor: Silvio Jorda
-  Fecha: 2026-11-23
-========================================================================== */
-
-/* ==========================================================================
   Componente ProductsContext.jsx
   Descripción: Contexto de administración de productos conectado a Firestore
     con CRUD, borrado lógico, restauración, borrado físico, limpieza y seed.

@@ -1,14 +1,5 @@
 /* ==========================================================================
   Hook: useMaintenancePage.js
-  Descripción: Orquesta las estadísticas, limpieza y carga de semillas junto
-    al estado del modal para MaintenancePage.
-  Autor: Silvio Jorda
-  Fecha: 2026-11-17
-========================================================================== */
-
-// Importaciones
-/* ==========================================================================
-  Hook: useMaintenancePage.js
   Descripción: Orquesta estadísticas, limpieza selectiva y carga de semillas
     junto al estado del modal para MaintenancePage.
   Autor: Silvio Jorda

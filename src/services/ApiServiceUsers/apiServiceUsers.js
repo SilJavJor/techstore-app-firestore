@@ -7,23 +7,18 @@
   Fecha: 2026-11-25
 ========================================================================== */
 
-import {
-  collection,
-  getDocs,
-  addDoc,
-  setDoc,
-  updateDoc,
-  deleteDoc,
-  doc,
-  writeBatch,
-} from 'firebase/firestore';
+// Importaciones
+import { collection, getDocs, addDoc, setDoc, updateDoc, deleteDoc, doc, writeBatch,
+  } from 'firebase/firestore';
 import { db } from '../../firebase/config';
 
 const COLLECTION_NAME = 'users';
+
 const usersCollection = collection(db, COLLECTION_NAME);
 
 const resolveStatusFlags = (data = {}) => {
   const isDeleted = Number(data.deleted) === 1 || data.active === false;
+
   return {
     active: !isDeleted,
     deleted: isDeleted ? 1 : 0,
@@ -32,6 +27,7 @@ const resolveStatusFlags = (data = {}) => {
 
 const normalizeUserDoc = (document) => {
   const data = document.data() || {};
+
   const { active, deleted } = resolveStatusFlags(data);
 
   return {
@@ -54,6 +50,7 @@ const normalizeUserDoc = (document) => {
 // READ
 export const fetchUsers = async () => {
   const snapshot = await getDocs(usersCollection);
+
   return snapshot.docs.map(normalizeUserDoc);
 };
 
@@ -80,17 +77,21 @@ export const createUser = async (userData = {}) => {
 
   if (customDocId) {
     const userRef = doc(db, COLLECTION_NAME, customDocId);
+
     await setDoc(userRef, payload);
+
     return { id: customDocId, ...payload };
   }
 
   const docRef = await addDoc(usersCollection, payload);
+
   return { id: docRef.id, ...payload };
 };
 
 // UPDATE
 export const updateUser = async (id, updatedData = {}) => {
   const userRef = doc(db, COLLECTION_NAME, String(id));
+
   const updatedAt = new Date().toISOString();
 
   const hasStatusChange =
@@ -142,12 +143,15 @@ export const updateUser = async (id, updatedData = {}) => {
   delete payload.modificatedAt;
 
   await updateDoc(userRef, payload);
+
   return { id: String(id), ...payload };
 };
 
 export const updateUserCart = async (id, cart = []) => {
   const userRef = doc(db, COLLECTION_NAME, String(id));
+
   const safeCart = Array.isArray(cart) ? cart : [];
+
   const updatedAt = new Date().toISOString();
 
   await updateDoc(userRef, {
@@ -160,7 +164,9 @@ export const updateUserCart = async (id, cart = []) => {
 
 export const updateUserFavorites = async (id, favorites = []) => {
   const userRef = doc(db, COLLECTION_NAME, String(id));
+
   const safeFavorites = Array.isArray(favorites) ? favorites : [];
+
   const updatedAt = new Date().toISOString();
 
   await updateDoc(userRef, {
@@ -171,9 +177,9 @@ export const updateUserFavorites = async (id, favorites = []) => {
   return { id: String(id), favorites: safeFavorites, updatedAt };
 };
 
-// BAJA LÓGICA (active = false, deleted = 1)
 export const softDeleteUser = async (id) => {
   const userRef = doc(db, COLLECTION_NAME, String(id));
+
   const deletedAt = new Date().toISOString();
 
   await updateDoc(userRef, {
@@ -195,6 +201,7 @@ export const softDeleteUser = async (id) => {
 // RESTAURACIÓN (active = true, deleted = 0)
 export const restoreUser = async (id) => {
   const userRef = doc(db, COLLECTION_NAME, String(id));
+
   const updatedAt = new Date().toISOString();
 
   await updateDoc(userRef, {
@@ -216,18 +223,23 @@ export const restoreUser = async (id) => {
 // BORRADO FÍSICO
 export const hardDeleteUser = async (id) => {
   const userRef = doc(db, COLLECTION_NAME, String(id));
+
   await deleteDoc(userRef);
+
   return String(id);
 };
 
-// LIMPIEZA MASIVA
 export const clearAllUsers = async () => {
   const snapshot = await getDocs(usersCollection);
+
   if (snapshot.empty) return 0;
 
   const batch = writeBatch(db);
+
   snapshot.docs.forEach((document) => batch.delete(document.ref));
+
   await batch.commit();
+
   return snapshot.size;
 };
 
@@ -236,16 +248,20 @@ export const seedUsers = async (initialUsers = []) => {
   if (!Array.isArray(initialUsers) || initialUsers.length === 0) return 0;
 
   const batch = writeBatch(db);
+
   const now = new Date().toISOString();
 
   initialUsers.forEach((item) => {
     const cleanItem = { ...item };
+
     const customId = String(cleanItem.uid || cleanItem.id || '').trim();
+
     delete cleanItem.id;
     delete cleanItem.uid;
     delete cleanItem.modificatedAt;
 
     const { active, deleted } = resolveStatusFlags(cleanItem);
+
     const targetRef = customId
       ? doc(db, COLLECTION_NAME, customId)
       : doc(usersCollection);
@@ -267,5 +283,6 @@ export const seedUsers = async (initialUsers = []) => {
   });
 
   await batch.commit();
+
   return initialUsers.length;
 };

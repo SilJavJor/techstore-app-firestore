@@ -7,15 +7,19 @@
 ========================================================================== */
 
 // Importaciones
-import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc, writeBatch, } from 'firebase/firestore';
+import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc, writeBatch, 
+  } from 'firebase/firestore';
 import { db } from '../../firebase/config';
 
 const COLLECTION_NAME = 'teams';
+
 const teamsCollection = collection(db, COLLECTION_NAME);
 
 const normalizeTeamDoc = (document) => {
   const data = document.data() || {};
+
   const isDeleted = Number(data.deleted) === 1 || data.active === false;
+
   const image = String(data.image ?? data.photo ?? '').trim();
 
   return {
@@ -37,11 +41,13 @@ const normalizeTeamDoc = (document) => {
 
 export const fetchTeams = async () => {
   const snapshot = await getDocs(teamsCollection);
+
   return snapshot.docs.map(normalizeTeamDoc);
 };
 
 export const createTeam = async (teamData = {}) => {
   const now = new Date().toISOString();
+
   const isDeleted = Number(teamData.deleted) === 1 || teamData.active === false;
 
   const payload = {
@@ -60,11 +66,13 @@ export const createTeam = async (teamData = {}) => {
   };
 
   const docRef = await addDoc(teamsCollection, payload);
+
   return { id: docRef.id, ...payload };
 };
 
 export const updateTeam = async (id, updatedData = {}) => {
   const teamRef = doc(db, COLLECTION_NAME, String(id));
+
   const updatedAt = new Date().toISOString();
 
   const payload = {
@@ -93,11 +101,13 @@ export const updateTeam = async (id, updatedData = {}) => {
   delete payload.photo;
 
   await updateDoc(teamRef, payload);
+
   return { id: String(id), ...payload };
 };
 
 export const softDeleteTeam = async (id) => {
   const teamRef = doc(db, COLLECTION_NAME, String(id));
+
   const deletedAt = new Date().toISOString();
 
   await updateDoc(teamRef, {
@@ -118,6 +128,7 @@ export const softDeleteTeam = async (id) => {
 
 export const restoreTeam = async (id) => {
   const teamRef = doc(db, COLLECTION_NAME, String(id));
+
   const updatedAt = new Date().toISOString();
 
   await updateDoc(teamRef, {
@@ -138,17 +149,23 @@ export const restoreTeam = async (id) => {
 
 export const hardDeleteTeam = async (id) => {
   const teamRef = doc(db, COLLECTION_NAME, String(id));
+
   await deleteDoc(teamRef);
+
   return String(id);
 };
 
 export const clearAllTeams = async () => {
   const snapshot = await getDocs(teamsCollection);
+
   if (snapshot.empty) return 0;
 
   const batch = writeBatch(db);
+
   snapshot.docs.forEach((document) => batch.delete(document.ref));
+
   await batch.commit();
+
   return snapshot.size;
 };
 
@@ -156,6 +173,7 @@ export const seedTeams = async (initialTeams = []) => {
   if (!Array.isArray(initialTeams) || initialTeams.length === 0) return 0;
 
   const batch = writeBatch(db);
+
   const now = new Date().toISOString();
 
   initialTeams.forEach((item) => {
@@ -163,6 +181,7 @@ export const seedTeams = async (initialTeams = []) => {
     delete cleanItem.id;
 
     const isDeleted = Number(cleanItem.deleted) === 1 || cleanItem.active === false;
+
     const newDocRef = doc(teamsCollection);
 
     batch.set(newDocRef, {
@@ -182,5 +201,6 @@ export const seedTeams = async (initialTeams = []) => {
   });
 
   await batch.commit();
+
   return initialTeams.length;
 };

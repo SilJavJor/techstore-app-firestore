@@ -7,7 +7,8 @@
 ========================================================================== */
 
 // Importaciones
-import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc, writeBatch, } from 'firebase/firestore';
+import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc, writeBatch,
+  } from 'firebase/firestore';
 import { db } from '../../firebase/config';
 
 const COLLECTION_NAME = 'cupons';

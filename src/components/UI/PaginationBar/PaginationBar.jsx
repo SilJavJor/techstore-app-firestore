@@ -1,55 +1,5 @@
 /* ==========================================================================
   Componente: PaginationBar.jsx
-  Descripción: Selector de cantidad por página y barra de navegación 
-    reutilizable para cualquier listado.
-  Autor: Silvio Jorda
-  Fecha: 2026-10-21
-========================================================================== */
-
-// Importaciones
-/* ==========================================================================
-  Componente: PaginationBar.jsx
-  Descripción: Selector de cantidad por página y barra de navegación alineados
-    en la misma fila horizontal.
-  Autor: Silvio Jorda
-  Fecha: 2026-10-21
-========================================================================== */
-
-
-/* ==========================================================================
-  Componente: PaginationBar.jsx
-  Descripción: Selector de cantidad por página y barra de navegación alineados
-    horizontalmente sin errores de sintaxis en JSX.
-  Autor: Silvio Jorda
-  Fecha: 2026-10-21
-========================================================================== */
-
-/* ==========================================================================
-  Componente: PaginationBar.jsx
-  Descripción: Selector de cantidad por página y barra de navegación alineados
-    a la derecha.
-  Autor: Silvio Jorda
-  Fecha: 2026-10-21
-========================================================================== */
-
-/* ==========================================================================
-  Componente: PaginationBar.jsx
-  Descripción: Selector de cantidad por página y barra de navegación agrupados
-    lado a lado en el extremo derecho.
-  Autor: Silvio Jorda
-  Fecha: 2026-10-21
-========================================================================== */
-
-/* ==========================================================================
-  Componente: PaginationBar.jsx
-  Descripción: Selector de cantidad por página y barra de navegación agrupados
-    lado a lado en el extremo derecho.
-  Autor: Silvio Jorda
-  Fecha: 2026-10-21
-========================================================================== */
-
-/* ==========================================================================
-  Componente: PaginationBar.jsx
   Descripción: Selector de cantidad por página y botones de paginación
     alineados horizontalmente y sin márgenes verticales desequilibrantes.
   Autor: Silvio Jorda

@@ -6,6 +6,7 @@
   Fecha: 2026-11-26
 ========================================================================== */
 
+// Importaiones
 import { Container, Card, Form, Row, Col, Button } from 'react-bootstrap';
 import { useAddUserPage } from './useAddUserPage';
 import { CustomFileInput } from '../../../components/UI/CustomFileInput/CustomFileInput';
@@ -13,6 +14,7 @@ import { BroomIcon } from '../../../components/UI/Icons/BroomIcon/BroomIcon';
 import { CheckIcon } from '../../../components/UI/Icons/CheckIcon/CheckIcon';
 import { MsgBtnAccept } from '../../MsgBtnAccept/MsgBtnAccept';
 
+// Estilos
 import styles from './AddUserPage.module.css';
 import '../../../styles/Forms/Globals.css';
 import '../../../styles/Titles/Titles.css';

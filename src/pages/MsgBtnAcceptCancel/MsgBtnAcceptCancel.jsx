@@ -8,7 +8,7 @@
 // Importaciones
 import { Modal, Button } from 'react-bootstrap';
 import { CancelIcon } from '../../components/UI/Icons/Cancel/CancelIcon';
-import { CheckIcon } from '../../components/UI/Icons/CheckIcon/CheckIcon';
+import { CheckIcon } from '../../components/UI/Icons/Check/CheckIcon';
 
 // Estilos
 import styles from './MsgBtnAcceptCancel.module.css';

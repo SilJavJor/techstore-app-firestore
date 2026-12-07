@@ -9,9 +9,9 @@
 
 // Importaciones
 import { Container, Card, Form, Button, Row, Col, Badge } from 'react-bootstrap';
-import { BoltIcon } from '../../components/UI/Icons/BoltIcon/BoltIcon';
-import { BroomIcon } from '../../components/UI/Icons/BroomIcon/BroomIcon';
-import { CheckIcon } from '../../components/UI/Icons/CheckIcon/CheckIcon';
+import { BoltIcon } from '../../components/UI/Icons/Bolt/BoltIcon';
+import { BroomIcon } from '../../components/UI/Icons/Broom/BroomIcon';
+import { CheckIcon } from '../../components/UI/Icons/Check/CheckIcon';
 import { MsgBtnAccept } from '../MsgBtnAccept/MsgBtnAccept';
 import { useMaintenancePage } from './useMaintenancePage';
 

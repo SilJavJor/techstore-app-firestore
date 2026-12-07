@@ -6,7 +6,6 @@
   Date: 2026-09-30
 ========================================================================== */
 
-/* Guardar / Enviar*/
 .submitBtn {
   flex: 1;
   display: flex;
@@ -36,7 +35,6 @@
   cursor: not-allowed;
 }
 
-/* Limpiar */
 .cleanBtn {
   flex: 1;
   display: flex;
@@ -64,7 +62,6 @@
   stroke: #8de2d6;
 }
 
-/* Agregar al Carrito */
 .addBtn {
   background-color: transparent !important;
   color: #cccccc !important;
@@ -89,7 +86,6 @@
   cursor: not-allowed;
 }
 
-/* Ver Detalle */
 .detailsBtn {
   background-color: #8de2d6 !important;
   color: #111111 !important;

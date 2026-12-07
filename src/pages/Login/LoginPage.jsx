@@ -11,10 +11,10 @@
 import { Link } from 'react-router-dom';
 import { Container, Card, Form, Button, Alert } from 'react-bootstrap';
 import { useLoginPage } from './useLoginPage';
-import { BroomIcon } from '../../components/UI/Icons/BroomIcon/BroomIcon';
-import { CheckIcon } from '../../components/UI/Icons/CheckIcon/CheckIcon';
-import { GoogleIcon } from '../../components/UI/Icons/GoogleIcon/GoogleIcon';
-import { GitHubIcon } from '../../components/UI/Icons/GitHubIcon/GitHubIcon';
+import { BroomIcon } from '../../components/UI/Icons/Broom/BroomIcon';
+import { CheckIcon } from '../../components/UI/Icons/Check/CheckIcon';
+import { GoogleIcon } from '../../components/UI/Icons/Google/GoogleIcon';
+import { GitHubIcon } from '../../components/UI/Icons/GitHub/GitHubIcon';
 import { MsgBtnAccept } from '../MsgBtnAccept/MsgBtnAccept';
 
 // Estilos

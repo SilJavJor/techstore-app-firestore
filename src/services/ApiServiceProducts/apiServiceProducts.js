@@ -6,7 +6,8 @@
   Fecha: 2026-11-25
 ========================================================================== */
 
-import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc, writeBatch, } from 'firebase/firestore';
+import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc, writeBatch,
+  } from 'firebase/firestore';
 import { db } from '../../firebase/config';
 
 const COLLECTION_NAME = 'products';
@@ -21,6 +22,7 @@ const toNonNegativeNumber = (value, fallback = 0) => {
 
 const normalizeProductDoc = (document) => {
   const data = document.data() || {};
+
   const isDeleted = Number(data.deleted) === 1 || data.active === false;
 
   return {
@@ -44,11 +46,13 @@ const normalizeProductDoc = (document) => {
 
 export const fetchProducts = async () => {
   const snapshot = await getDocs(productsCollection);
+
   return snapshot.docs.map(normalizeProductDoc);
 };
 
 export const createProduct = async (productData = {}) => {
   const now = new Date().toISOString();
+
   const isDeleted = Number(productData.deleted) === 1 || productData.active === false;
 
   const payload = {
@@ -69,11 +73,13 @@ export const createProduct = async (productData = {}) => {
   };
 
   const docRef = await addDoc(productsCollection, payload);
+
   return { id: docRef.id, ...payload };
 };
 
 export const updateProduct = async (id, updatedData = {}) => {
   const productRef = doc(db, COLLECTION_NAME, String(id));
+
   const updatedAt = new Date().toISOString();
 
   const payload = {
@@ -114,11 +120,13 @@ export const updateProduct = async (id, updatedData = {}) => {
   delete payload.id_categorie;
 
   await updateDoc(productRef, payload);
+
   return { id: String(id), ...payload };
 };
 
 export const softDeleteProduct = async (id) => {
   const productRef = doc(db, COLLECTION_NAME, String(id));
+
   const deletedAt = new Date().toISOString();
 
   await updateDoc(productRef, {
@@ -139,6 +147,7 @@ export const softDeleteProduct = async (id) => {
 
 export const restoreProduct = async (id) => {
   const productRef = doc(db, COLLECTION_NAME, String(id));
+
   const updatedAt = new Date().toISOString();
 
   await updateDoc(productRef, {
@@ -159,7 +168,9 @@ export const restoreProduct = async (id) => {
 
 export const hardDeleteProduct = async (id) => {
   const productRef = doc(db, COLLECTION_NAME, String(id));
+
   await deleteDoc(productRef);
+
   return String(id);
 };
 
@@ -167,11 +178,15 @@ export const deleteProduct = hardDeleteProduct;
 
 export const clearAllProducts = async () => {
   const snapshot = await getDocs(productsCollection);
+
   if (snapshot.empty) return 0;
 
   const batch = writeBatch(db);
+
   snapshot.docs.forEach((document) => batch.delete(document.ref));
+
   await batch.commit();
+
   return snapshot.size;
 };
 
@@ -179,6 +194,7 @@ export const seedProducts = async (initialProducts = []) => {
   if (!Array.isArray(initialProducts) || initialProducts.length === 0) return 0;
 
   const batch = writeBatch(db);
+
   const now = new Date().toISOString();
 
   initialProducts.forEach((item) => {
@@ -186,6 +202,7 @@ export const seedProducts = async (initialProducts = []) => {
     delete cleanItem.id;
 
     const isDeleted = Number(cleanItem.deleted) === 1 || cleanItem.active === false;
+
     const newDocRef = doc(productsCollection);
 
     batch.set(newDocRef, {
@@ -207,5 +224,6 @@ export const seedProducts = async (initialProducts = []) => {
   });
 
   await batch.commit();
+
   return initialProducts.length;
 };

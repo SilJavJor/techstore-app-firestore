@@ -61,6 +61,7 @@ const normalizeCartArray = (list) => {
 // Combina el carrito guardado en Firestore con posibles ítems agregados como invitado
 const mergeCartArrays = (firestoreItems = [], localItems = []) => {
   const base = normalizeCartArray(firestoreItems);
+
   const incoming = normalizeCartArray(localItems);
 
   if (incoming.length === 0) return base;
@@ -74,7 +75,9 @@ const mergeCartArrays = (firestoreItems = [], localItems = []) => {
 
     if (existingIndex !== -1) {
       const existing = merged[existingIndex];
+
       const maxStock = existing.stock ?? localItem.stock ?? Infinity;
+
       const nextQty = Math.min(existing.quantity + localItem.quantity, maxStock);
       merged[existingIndex] = { ...existing, quantity: nextQty };
     } else {
@@ -88,7 +91,9 @@ const mergeCartArrays = (firestoreItems = [], localItems = []) => {
 const readLocalCart = () => {
   try {
     const savedCart = localStorage.getItem('techstore_cart');
+
     const parsed = savedCart ? JSON.parse(savedCart) : [];
+
     return normalizeCartArray(parsed);
   } catch (e) {
     console.error('Error al leer el carrito desde localStorage:', e);
@@ -102,7 +107,9 @@ export const CartProvider = ({ children }) => {
   const [cart, setCart] = useState(() => readLocalCart());
 
   const cartRef = useRef(cart);
+
   const userRef = useRef(user);
+
   const lastLoadedUserIdRef = useRef(null);
 
   // Sincronización de refs fuera del render
@@ -130,11 +137,15 @@ export const CartProvider = ({ children }) => {
     if (user?.id) {
       if (lastLoadedUserIdRef.current !== String(user.id)) {
         const firestoreCart = normalizeCartArray(user.cart);
+
         const localGuestCart = normalizeCartArray(cartRef.current);
+
         const mergedCart = mergeCartArrays(firestoreCart, localGuestCart);
 
         cartRef.current = mergedCart;
+
         setCart(mergedCart);
+
         lastLoadedUserIdRef.current = String(user.id);
 
         if (JSON.stringify(mergedCart) !== JSON.stringify(firestoreCart)) {
@@ -145,8 +156,11 @@ export const CartProvider = ({ children }) => {
       }
     } else if (lastLoadedUserIdRef.current !== null) {
       lastLoadedUserIdRef.current = null;
+
       cartRef.current = [];
+
       setCart([]);
+
       try {
         localStorage.setItem('techstore_cart', JSON.stringify([]));
       } catch (e) {
@@ -158,7 +172,9 @@ export const CartProvider = ({ children }) => {
   // Guarda explícitamente un carrito en Firestore para un usuario dado
   const saveCartToFirestore = useCallback(async (userId, itemsToSave) => {
     if (!userId) return;
+
     const safeItems = normalizeCartArray(itemsToSave);
+
     await updateUserCart(userId, safeItems);
   }, []);
 
@@ -166,6 +182,7 @@ export const CartProvider = ({ children }) => {
   useEffect(() => {
     registerCartLogoutSync = async () => {
       const currentUser = userRef.current;
+
       if (currentUser?.id) {
         try {
           await updateUserCart(currentUser.id, normalizeCartArray(cartRef.current));
@@ -183,10 +200,13 @@ export const CartProvider = ({ children }) => {
   // Helper interno para aplicar el nuevo estado del carrito y persistirlo en Firestore
   const applyAndPersistCart = async (nextCart) => {
     const safeCart = normalizeCartArray(nextCart);
+
     cartRef.current = safeCart;
+
     setCart(safeCart);
 
     const currentUser = userRef.current;
+
     if (currentUser?.id) {
       try {
         await updateUserCart(currentUser.id, safeCart);
@@ -201,23 +221,28 @@ export const CartProvider = ({ children }) => {
     if (!product || product.id === undefined || product.id === null) return;
 
     const prevCart = cartRef.current;
+
     const existingIndex = prevCart.findIndex(
       (prod) => String(prod.id) === String(product.id)
     );
 
     let nextCart;
+
     if (existingIndex !== -1) {
       nextCart = prevCart.map((item, index) => {
         if (index !== existingIndex) return item;
 
         const maxStock = item.stock ?? Infinity;
+
         const nextQty = Math.min(item.quantity + quantity, maxStock);
 
         return { ...item, quantity: nextQty };
       });
     } else {
       const maxStock = product.stock ?? Infinity;
+
       const initialQty = Math.min(Math.max(1, quantity), maxStock);
+
       nextCart = [...prevCart, { ...product, quantity: initialQty }];
     }
 
@@ -227,16 +252,20 @@ export const CartProvider = ({ children }) => {
   // Restar una cantidad específica (por defecto 1, o N unidades) sin borrar todo el ítem
   const decreaseQuantity = async (id, amount = 1) => {
     const prevCart = cartRef.current;
+
     const nextCart = prevCart.reduce((acc, item) => {
       if (String(item.id) !== String(id)) {
         acc.push(item);
+
         return acc;
       }
 
       const newQty = item.quantity - amount;
+
       if (newQty > 0) {
         acc.push({ ...item, quantity: newQty });
       }
+
       return acc;
     }, []);
 
@@ -246,6 +275,7 @@ export const CartProvider = ({ children }) => {
   // Eliminar un producto completo (todas sus unidades)
   const removeFromCart = async (id) => {
     const prevCart = cartRef.current;
+
     const nextCart = prevCart.filter((product) => String(product.id) !== String(id));
 
     await applyAndPersistCart(nextCart);
@@ -254,7 +284,9 @@ export const CartProvider = ({ children }) => {
   // Vaciar / Limpiar el carrito (y si hay usuario logueado, refleja el vacío en Firestore)
   const clearCart = async () => {
     cartRef.current = [];
+
     setCart([]);
+
     try {
       localStorage.setItem('techstore_cart', JSON.stringify([]));
     } catch (e) {
@@ -262,6 +294,7 @@ export const CartProvider = ({ children }) => {
     }
 
     const currentUser = userRef.current;
+
     if (currentUser?.id) {
       try {
         await saveCartToFirestore(currentUser.id, []);
@@ -273,6 +306,7 @@ export const CartProvider = ({ children }) => {
 
   // Totales
   const totalQuantity = cart.reduce((acc, product) => acc + product.quantity, 0);
+
   const totalPrice = cart.reduce(
     (acc, product) => acc + (product.price || 0) * product.quantity,
     0

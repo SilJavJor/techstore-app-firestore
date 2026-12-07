@@ -8,7 +8,7 @@
 // Importaciones
 import { Link } from 'react-router-dom';
 import { Container, Row, Col } from 'react-bootstrap';
-import { BoltIcon } from '../UI/Icons/BoltIcon/BoltIcon';
+import { BoltIcon } from '../UI/Icons/Bolt/BoltIcon';
 
 // Estilos
 import styles from './Footer.module.css';

@@ -10,9 +10,9 @@
 import { Link } from 'react-router-dom';
 import { Container, Card, Row, Col, Button, Spinner } from 'react-bootstrap';
 import { useHomePage } from './useHomePage';
-import { RocketIcon } from '../../components/UI/Icons/RocketIcon/RocketIcon';
-import { ShieldIcon } from '../../components/UI/Icons/ShieldIcon/ShieldIcon';
-import { CreditCardIcon } from '../../components/UI/Icons/CreditCardIcon/CreditCardIcon';
+import { RocketIcon } from '../../components/UI/Icons/Rocket/RocketIcon';
+import { ShieldIcon } from '../../components/UI/Icons/Shield/ShieldIcon';
+import { CreditCardIcon } from '../../components/UI/Icons/CreditCard/CreditCardIcon';
 import { ProductList } from '../../components/ProductList/ProductList';
 
 // Estilos

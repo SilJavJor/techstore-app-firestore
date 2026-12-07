@@ -1,28 +1,24 @@
 /* ==========================================================================
   Hook: useProductPage.js
-  Descripción: Encapsula la lógica de estado, categorías, marcas, validación por capas
-    y alta de productos con ImgBB.
-  Autor: Silvio Jorda
-  Fecha: 2026-11-04
-========================================================================== */
-
-// Importaciones
-/* ==========================================================================
-  Hook: useProductPage.js
   Descripción: Encapsula la lógica de estado, categorías, marcas, validación,
     subida de imagen a ImgBB y alta de productos en Firestore.
   Autor: Silvio Jorda
   Fecha: 2026-11-25
 ========================================================================== */
 
+// Importaciones
 import { useState } from 'react';
+
+// Contextos
 import { useProducts } from '../../context/Products/ProductsContext';
 import { useCategories } from '../../context/Categories/CategoriesContext';
 import { useBrands } from '../../context/Brands/BrandsContext';
 
 export function useProductPage() {
   const { addProduct } = useProducts();
+
   const { categories, loadingCategories, errorCategories } = useCategories();
+
   const { brands, loadingBrands, errorBrands } = useBrands();
 
   const [productData, setProductData] = useState({
@@ -36,6 +32,7 @@ export function useProductPage() {
   });
 
   const [imageFile, setImageFile] = useState(null);
+
   const [uploading, setUploading] = useState(false);
 
   const [modalConfig, setModalConfig] = useState({
@@ -56,6 +53,7 @@ export function useProductPage() {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
+
     setProductData((prev) => ({ ...prev, [name]: value }));
   };
 
@@ -80,16 +78,19 @@ export function useProductPage() {
     setImageFile(null);
 
     const fileInput = document.getElementById('archiveImage');
+
     if (fileInput) fileInput.value = '';
   };
 
   const uploadToImgBB = async (file) => {
     const apiKey = import.meta.env.VITE_IMGBB_API_KEY;
+
     if (!apiKey) {
       throw new Error('La API Key de ImgBB no está definida en el archivo .env');
     }
 
     const uploadData = new FormData();
+
     uploadData.append('image', file);
 
     const response = await fetch(`https://api.imgbb.com/1/upload?key=${apiKey}`, {
@@ -98,6 +99,7 @@ export function useProductPage() {
     });
 
     const data = await response.json();
+
     if (!response.ok || !data?.success) {
       throw new Error(data?.error?.message || 'Error al subir la imagen a ImgBB.');
     }
@@ -116,6 +118,7 @@ export function useProductPage() {
         title: '¡ Atención !',
         message: 'El nombre del producto no puede estar vacío.',
       });
+
       return;
     }
 
@@ -125,6 +128,7 @@ export function useProductPage() {
         title: '¡ Atención !',
         message: 'Por favor, seleccioná una marca para el producto.',
       });
+
       return;
     }
 
@@ -138,6 +142,7 @@ export function useProductPage() {
     }
 
     const numericPrice = Number(productData.price);
+
     const numericStock = Number(productData.stock);
 
     if (Number.isNaN(numericPrice) || numericPrice <= 0) {
@@ -146,6 +151,7 @@ export function useProductPage() {
         title: '¡ Precio Inválido !',
         message: 'El precio del producto debe ser mayor a $ 0.',
       });
+
       return;
     }
 
@@ -155,10 +161,12 @@ export function useProductPage() {
         title: '¡ Stock Inválido !',
         message: 'El stock disponible no puede ser negativo.',
       });
+
       return;
     }
 
     const selectedBrand = brands?.find((b) => String(b.id) === String(productData.brandId));
+
     const selectedCategory = categories?.find(
       (c) => String(c.id) === String(productData.categoryId)
     );

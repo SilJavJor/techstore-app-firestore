@@ -34,11 +34,14 @@ export function useFavorites() {
 
 const normalizeFavoritesArray = (list) => {
   if (!Array.isArray(list)) return [];
+
   const seen = new Set();
+
   const result = [];
 
   for (const item of list) {
     const strId = String(item ?? '').trim();
+
     if (strId && !seen.has(strId)) {
       seen.add(strId);
       result.push(strId);
@@ -51,10 +54,13 @@ const normalizeFavoritesArray = (list) => {
 const readLocalFavorites = () => {
   try {
     const savedFavorites = localStorage.getItem('techstore_favorites');
+
     if (!savedFavorites) return [];
+
     return normalizeFavoritesArray(JSON.parse(savedFavorites));
   } catch (e) {
     console.error('Error al cargar favoritos desde localStorage:', e);
+
     return [];
   }
 };
@@ -65,7 +71,9 @@ export function FavoritesProvider({ children }) {
   const [favorites, setFavorites] = useState(() => readLocalFavorites());
 
   const favoritesRef = useRef(favorites);
+
   const userRef = useRef(user);
+
   const lastLoadedUserIdRef = useRef(null);
 
   // Sincronización de refs fuera del render
@@ -93,14 +101,18 @@ export function FavoritesProvider({ children }) {
     if (user?.id) {
       if (lastLoadedUserIdRef.current !== String(user.id)) {
         const firestoreFavorites = normalizeFavoritesArray(user.favorites);
+
         const localGuestFavorites = normalizeFavoritesArray(favoritesRef.current);
+
         const mergedFavorites = normalizeFavoritesArray([
           ...firestoreFavorites,
           ...localGuestFavorites,
         ]);
 
         favoritesRef.current = mergedFavorites;
+
         setFavorites(mergedFavorites);
+
         lastLoadedUserIdRef.current = String(user.id);
 
         if (mergedFavorites.length !== firestoreFavorites.length) {
@@ -111,7 +123,9 @@ export function FavoritesProvider({ children }) {
       }
     } else if (lastLoadedUserIdRef.current !== null) {
       lastLoadedUserIdRef.current = null;
+
       favoritesRef.current = [];
+
       setFavorites([]);
       try {
         localStorage.removeItem('techstore_favorites');
@@ -124,7 +138,9 @@ export function FavoritesProvider({ children }) {
   // Guarda explícitamente una lista de favoritos para un usuario dado
   const saveFavoritesToFirestore = useCallback(async (userId, itemsToSave) => {
     if (!userId) return;
+
     const safeFavorites = normalizeFavoritesArray(itemsToSave);
+
     await updateUserFavorites(userId, safeFavorites);
   }, []);
 
@@ -132,9 +148,11 @@ export function FavoritesProvider({ children }) {
   useEffect(() => {
     registerFavoritesLogoutSync = async () => {
       const currentUser = userRef.current;
+
       if (currentUser?.id) {
         try {
           await updateUserFavorites(currentUser.id, favoritesRef.current);
+
         } catch (err) {
           console.error('Error al guardar favoritos durante logout:', err);
         }
@@ -149,22 +167,28 @@ export function FavoritesProvider({ children }) {
   // Comprobar si un producto está en favoritos
   const isFavorite = (productId) => {
     const strId = String(productId ?? '').trim();
+
     if (!strId) return false;
+
     return favorites.some((id) => String(id) === strId);
   };
 
   // Alternar estado de favorito (Agregar / Quitar) con guardado inmediato
   const toggleFavorite = async (productId) => {
     const strId = String(productId ?? '').trim();
+
     if (!strId) return;
 
     const currentList = favoritesRef.current;
+
     const exists = currentList.some((id) => String(id) === strId);
+
     const nextFavorites = exists
       ? currentList.filter((id) => String(id) !== strId)
       : [...currentList, strId];
 
     favoritesRef.current = nextFavorites;
+
     setFavorites(nextFavorites);
 
     const currentUser = userRef.current;
@@ -180,7 +204,9 @@ export function FavoritesProvider({ children }) {
   // Vaciar / Limpiar favoritos (y si hay usuario logueado, refleja el vacío)
   const clearFavorites = async () => {
     favoritesRef.current = [];
+
     setFavorites([]);
+
     try {
       localStorage.removeItem('techstore_favorites');
     } catch (e) {
@@ -188,6 +214,7 @@ export function FavoritesProvider({ children }) {
     }
 
     const currentUser = userRef.current;
+
     if (currentUser?.id) {
       try {
         await saveFavoritesToFirestore(currentUser.id, []);

@@ -19,9 +19,11 @@ const TeamsContext = createContext();
 // eslint-disable-next-line react-refresh/only-export-components
 export function useTeam() {
   const context = useContext(TeamsContext);
+
   if (!context) {
     throw new Error('useTeam debe ser utilizado dentro de un TeamsProvider');
   }
+
   return context;
 }
 

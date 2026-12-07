@@ -6,12 +6,14 @@
   Fecha: 2026-11-27
 ========================================================================== */
 
+// Importaciones
 import { Container, Card, Form, Row, Col, Button } from 'react-bootstrap';
 import { useAddTeamPage } from './useAddTeamPage';
-import { BroomIcon } from '../../../components/UI/Icons/BroomIcon/BroomIcon';
-import { CheckIcon } from '../../../components/UI/Icons/CheckIcon/CheckIcon';
+import { BroomIcon } from '../../../components/UI/Icons/Broom/BroomIcon';
+import { CheckIcon } from '../../../components/UI/Icons/Check/CheckIcon';
 import { MsgBtnAccept } from '../../MsgBtnAccept/MsgBtnAccept';
 
+// Estilos
 import styles from './AddTeamPage.module.css';
 import '../../../styles/Forms/Globals.css';
 import '../../../styles/Titles/Titles.css';

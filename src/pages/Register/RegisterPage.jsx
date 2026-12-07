@@ -1,13 +1,5 @@
 /* ==========================================================================
   Componente RegisterPage.jsx
-  Descripción: Pagina de registro de Usuarios de la aplicacion-
-  Autor: Silvio Jorda
-  Date: 2026-09-30
-========================================================================== */
-
-// Importaciones
-/* ==========================================================================
-  Componente RegisterPage.jsx
   Descripción: Página de registro de Usuarios de la aplicación.
   Autor: Silvio Jorda
   Fecha: 2026-11-25
@@ -17,10 +9,10 @@
 import { Link } from 'react-router-dom';
 import { Container, Card, Form, Button, Row, Col } from 'react-bootstrap';
 import { useRegisterPage } from './useRegisterPage';
-import { BroomIcon } from '../../components/UI/Icons/BroomIcon/BroomIcon';
-import { CheckIcon } from '../../components/UI/Icons/CheckIcon/CheckIcon';
-import { GoogleIcon } from '../../components/UI/Icons/GoogleIcon/GoogleIcon';
-import { GitHubIcon } from '../../components/UI/Icons/GitHubIcon/GitHubIcon';
+import { BroomIcon } from '../../components/UI/Icons/Broom/BroomIcon';
+import { CheckIcon } from '../../components/UI/Icons/Check/CheckIcon';
+import { GoogleIcon } from '../../components/UI/Icons/Google/GoogleIcon';
+import { GitHubIcon } from '../../components/UI/Icons/GitHub/GitHubIcon';
 import { MsgBtnAccept } from '../MsgBtnAccept/MsgBtnAccept';
 
 // Estilos

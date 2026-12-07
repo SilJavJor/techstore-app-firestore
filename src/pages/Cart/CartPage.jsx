@@ -13,23 +13,13 @@ import { useCartPage } from './useCartPage';
 import { CartIcon } from '../../components/UI/Icons/Cart/CartIcon';
 import { MsgBtnAccept } from '../MsgBtnAccept/MsgBtnAccept';
 
-
 // Estilos
 import styles from './CartPage.module.css';
 import '../../styles/Buttons/ActionButtons.css';
 
 export function CartPage() {
-  const {
-    cart,
-    isEmpty,
-    totalPrice,
-    isCheckoutModalOpen,
-    handleIncreaseOne,
-    handleDecreaseOne,
-    handleRemoveItem,
-    clearCart,
-    handleCheckout,
-    handleCloseCheckoutModal
+  const { cart, isEmpty, totalPrice, isCheckoutModalOpen, handleIncreaseOne, handleDecreaseOne,
+    handleRemoveItem, clearCart, handleCheckout, handleCloseCheckoutModal
   } = useCartPage();
 
   // Estado del Carrito Vacío

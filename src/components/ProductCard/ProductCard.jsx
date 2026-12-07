@@ -10,8 +10,8 @@
 import { Card, Button, Badge } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import { useProductCard } from './useProductCard';
-import { StarInLineIcon } from '../UI/Icons/StarInLineIcon/StarInLineIcon';
-import { StarOutlineIcon } from '../UI/Icons/StarOutLineIcon/StarOutLineIcon';
+import { StarInLineIcon } from '../UI/Icons/StarInLine/StarInLineIcon';
+import { StarOutlineIcon } from '../UI/Icons/StarOutLine/StarOutLineIcon';
 import { CartSummary } from '../../pages/CartSummary/CartSummary';
 
 // Estilos

@@ -9,8 +9,8 @@
 // Importaciones
 import { Container, Card, Form, Row, Col, Button, Spinner, Alert } from 'react-bootstrap';
 import { useEditTeamPage } from './useEditTeamPage';
-import { BroomIcon } from '../../../components/UI/Icons/BroomIcon/BroomIcon';
-import { CheckIcon } from '../../../components/UI/Icons/CheckIcon/CheckIcon';
+import { BroomIcon } from '../../../components/UI/Icons/Broom/BroomIcon';
+import { CheckIcon } from '../../../components/UI/Icons/Check/CheckIcon';
 import { MsgBtnAccept } from '../../MsgBtnAccept/MsgBtnAccept';
 
 // Estilos

@@ -8,8 +8,8 @@
 // Importaciones
 import { Container, Card, Form, Button } from 'react-bootstrap';
 import { useContactUsPage } from './useContactUsPage';
-import { BroomIcon } from '../../components/UI/Icons/BroomIcon/BroomIcon';
-import { CheckIcon } from '../../components/UI/Icons/CheckIcon/CheckIcon';
+import { BroomIcon } from '../../components/UI/Icons/Broom/BroomIcon';
+import { CheckIcon } from '../../components/UI/Icons/Check/CheckIcon';
 import { MsgBtnAccept } from '../MsgBtnAccept/MsgBtnAccept';
 
 // Estilos

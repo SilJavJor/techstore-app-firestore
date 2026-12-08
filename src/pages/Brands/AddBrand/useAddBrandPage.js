@@ -1,14 +1,15 @@
 /* ==========================================================================
   Hook: useAddBrandPage.js
-  Descripcion: Encapsula estado, subida de imagen a ImgBB, validación y alta
-    de marcas.
-  Autor: Silvio Jorda 
-  Date: 2026-09-30
+  Descripción: Encapsula estado, subida de imagen a ImgBB, validación y alta
+    de marcas en Cloud Firestore. Muestra el botón Volver únicamente si se
+    ingresó desde la vista de administración.
+  Autor: Silvio Jorda
+  Fecha: 2026-12-08
 ========================================================================== */
 
 // Importaciones
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useRef, useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 
 // Contexto
 import { useBrands } from '../../../context/Brands/BrandsContext';
@@ -28,18 +29,24 @@ const formatSlug = (value) =>
   String(value || '')
     .toLowerCase()
     .trim()
-    .replace(/[^\w-]+/g, '');
+    .replace(/\s+/g, '-')
+    .replace(/[^\w-]+/g, '')
+    .replace(/--+/g, '-');
 
 export function useAddBrandPage() {
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const showBackButton = Boolean(location.state?.fromAdmin);
 
   const { allBrands, addBrand } = useBrands();
 
   const [formData, setFormData] = useState(INITIAL_FORM);
-
   const [imageFile, setImageFile] = useState(null);
-
+  const [imagePreviewUrl, setImagePreviewUrl] = useState('');
   const [uploading, setUploading] = useState(false);
+
+  const previewUrlRef = useRef('');
 
   const [modalConfig, setModalConfig] = useState({
     show: false,
@@ -47,6 +54,22 @@ export function useAddBrandPage() {
     message: '',
     redirectOnClose: false,
   });
+
+  useEffect(() => {
+    return () => {
+      if (previewUrlRef.current) {
+        URL.revokeObjectURL(previewUrlRef.current);
+      }
+    };
+  }, []);
+
+  const clearLocalPreview = () => {
+    if (previewUrlRef.current) {
+      URL.revokeObjectURL(previewUrlRef.current);
+      previewUrlRef.current = '';
+    }
+    setImagePreviewUrl('');
+  };
 
   const handleCustomInvalid = (e, customMsg, typeMismatchMsg) => {
     if (e.target.validity.valueMissing) {
@@ -57,6 +80,7 @@ export function useAddBrandPage() {
   };
 
   const handleChange = (e) => {
+    e.target.setCustomValidity('');
     const { name, value } = e.target;
 
     if (name === 'name') {
@@ -84,8 +108,14 @@ export function useAddBrandPage() {
   };
 
   const handleFileChange = (e) => {
+    clearLocalPreview();
+
     if (e.target.files && e.target.files[0]) {
-      setImageFile(e.target.files[0]);
+      const file = e.target.files[0];
+      const objectUrl = URL.createObjectURL(file);
+      previewUrlRef.current = objectUrl;
+      setImageFile(file);
+      setImagePreviewUrl(objectUrl);
     } else {
       setImageFile(null);
     }
@@ -93,11 +123,10 @@ export function useAddBrandPage() {
 
   const handleReset = () => {
     setFormData(INITIAL_FORM);
-
     setImageFile(null);
+    clearLocalPreview();
 
     const fileInput = document.getElementById('archiveImage');
-
     if (fileInput) fileInput.value = '';
   };
 
@@ -119,9 +148,7 @@ export function useAddBrandPage() {
     e.preventDefault();
 
     const trimmedName = String(formData.name || '').trim();
-
     const trimmedSlug = formatSlug(formData.slug);
-
     const isActive = Boolean(formData.active);
 
     if (!trimmedName || !trimmedSlug) {
@@ -131,13 +158,13 @@ export function useAddBrandPage() {
         message: 'El nombre y el slug de la marca no pueden estar vacíos.',
         redirectOnClose: false,
       });
-
       return;
     }
 
-    const isDuplicate = allBrands?.some(
+    const isDuplicate = (allBrands || []).some(
       (b) =>
         Number(b.deleted) !== 1 &&
+        b.active !== false &&
         (String(b.name || '').trim().toLowerCase() === trimmedName.toLowerCase() ||
           String(b.slug || '').trim().toLowerCase() === trimmedSlug)
     );
@@ -149,11 +176,20 @@ export function useAddBrandPage() {
         message: `Ya existe una marca activa con el nombre "${trimmedName}" o el slug "${trimmedSlug}".`,
         redirectOnClose: false,
       });
-
       return;
     }
 
     let resolvedImage = String(formData.image || '').trim();
+
+    if (!imageFile && resolvedImage && !/^(https?:\/\/|\.{0,2}\/).+/i.test(resolvedImage)) {
+      setModalConfig({
+        show: true,
+        title: '¡ Ruta o URL Inválida !',
+        message: 'Ingresá una URL válida (http:// o https://) o una ruta local (./ o ../).',
+        redirectOnClose: false,
+      });
+      return;
+    }
 
     try {
       setUploading(true);
@@ -181,7 +217,7 @@ export function useAddBrandPage() {
       setModalConfig({
         show: true,
         title: '¡ Marca Creada !',
-        message: `La marca "${trimmedName}" se guardó correctamente.`,
+        message: `La marca "${trimmedName}" se guardó correctamente en Firestore.`,
         redirectOnClose: true,
       });
     } catch (error) {
@@ -201,7 +237,9 @@ export function useAddBrandPage() {
   return {
     formData,
     imageFile,
+    imagePreviewUrl,
     uploading,
+    showBackButton,
     modalConfig,
     closeModal,
     handleChange,

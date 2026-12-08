@@ -1,17 +1,15 @@
 /* ==========================================================================
   Componente BrandsPage.jsx
-  Descripción: Vista de listado y administración de marcas. El botón superior
-    "+ Agregar Marca" navega a AddBrandPage (/add-brand) y "Editar" navega a
-    EditBrandPage (/edit-brand/:id), sin mostrar IDs en la grilla y manteniendo
-    los botones de acción en una sola línea.
-  Autor: Silvio Jorda 
-  Date: 2026-12-03
+  Descripción: Vista de listado y administración de marcas con React Bootstrap,
+    paleta TechStore y modales MsgBtnAccept / MsgBtnAcceptCancel.
+  Autor: Silvio Jorda
+  Fecha: 2026-12-08
 ========================================================================== */
 
 // Importaciones
 import { Link } from 'react-router-dom';
-import { Container, Card, Table, Badge, Button, Form, Row, Col, Spinner, Alert } from 'react-bootstrap';
-import { useBrandsPage } from './useBrandsPage';
+import { Container, Card, Table, Badge, Button, Form, Row, Col, Spinner } from 'react-bootstrap';
+import { useBrandsPage, formatBrandDeletedDate } from './useBrandsPage';
 import { MsgBtnAccept } from '../../../pages/MsgBtnAccept/MsgBtnAccept';
 import { MsgBtnAcceptCancel } from '../../../pages/MsgBtnAcceptCancel/MsgBtnAcceptCancel';
 
@@ -62,6 +60,7 @@ export function BrandsPage() {
             <Button
               as={Link}
               to="/add-brand"
+              state={{ fromAdmin: true }}
               size="sm"
               className={styles.tabBtnActive}
               disabled={bulkBusy}
@@ -71,6 +70,7 @@ export function BrandsPage() {
 
             <div className="d-flex flex-wrap gap-2">
               <Button
+                type="button"
                 size="sm"
                 variant="outline-success"
                 className={styles.actionBtn}
@@ -81,6 +81,7 @@ export function BrandsPage() {
               </Button>
 
               <Button
+                type="button"
                 size="sm"
                 variant="outline-info"
                 className={styles.actionBtn}
@@ -91,6 +92,7 @@ export function BrandsPage() {
               </Button>
 
               <Button
+                type="button"
                 size="sm"
                 variant="outline-danger"
                 className={styles.actionBtn}
@@ -107,6 +109,7 @@ export function BrandsPage() {
             <Row className="g-3 align-items-center">
               <Col lg={6} className="d-flex flex-wrap gap-2">
                 <Button
+                  type="button"
                   size="sm"
                   className={statusFilter === 'active' ? styles.tabBtnActive : styles.tabBtn}
                   onClick={() => setStatusFilter('active')}
@@ -115,13 +118,16 @@ export function BrandsPage() {
                 </Button>
 
                 <Button
+                  type="button"
                   size="sm"
                   className={statusFilter === 'deleted' ? styles.tabBtnActive : styles.tabBtn}
                   onClick={() => setStatusFilter('deleted')}
                 >
                   Inactivos ({deletedCount})
                 </Button>
+
                 <Button
+                  type="button"
                   size="sm"
                   className={statusFilter === 'all' ? styles.tabBtnActive : styles.tabBtn}
                   onClick={() => setStatusFilter('all')}
@@ -141,10 +147,12 @@ export function BrandsPage() {
                 />
 
                 <Button
+                  type="button"
                   size="sm"
                   variant="outline-secondary"
                   onClick={reloadBrands}
                   title="Recargar"
+                  disabled={loadingBrands || bulkBusy}
                 >
                   ↻
                 </Button>
@@ -154,11 +162,13 @@ export function BrandsPage() {
 
           {loadingBrands ? (
             <div className="text-center py-5">
-              <Spinner animation="border" style={{ color: '#8de2d6' }} role="status" />
+              <Spinner animation="border" className={styles.spinner} role="status" />
               <p className="mt-3 text-secondary">Cargando marcas desde Firestore...</p>
             </div>
           ) : errorBrands ? (
-            <Alert variant="danger">Error al cargar marcas: {errorBrands}</Alert>
+            <div className="text-center py-5 text-secondary">
+              No se pudieron cargar las marcas desde Firestore. Podés reintentar con el botón ↻.
+            </div>
           ) : filteredBrands.length === 0 ? (
             <div className="text-center py-5 text-secondary">
               No se encontraron marcas que coincidan con los filtros seleccionados.
@@ -179,6 +189,7 @@ export function BrandsPage() {
                   {filteredBrands.map((b) => {
                     const isDeleted = Number(b.deleted) === 1 || b.active === false;
                     const isBusy = processingId === b.id || bulkBusy;
+                    const deletedDateLabel = isDeleted ? formatBrandDeletedDate(b.deletedAt) : '';
 
                     return (
                       <tr key={b.id} className={isDeleted ? styles.deletedRow : ''}>
@@ -189,11 +200,12 @@ export function BrandsPage() {
                                 src={b.image}
                                 alt={b.name}
                                 className={styles.thumb}
+                                onError={(e) => {
+                                  e.currentTarget.style.display = 'none';
+                                }}
                               />
                             )}
-                            <div className="fw-bold" style={{ color: '#8de2d6' }}>
-                              {b.name}
-                            </div>
+                            <div className={`fw-bold ${styles.accentText}`}>{b.name}</div>
                           </div>
                         </td>
 
@@ -201,7 +213,7 @@ export function BrandsPage() {
                           <code className={styles.slugText}>{b.slug || '—'}</code>
                         </td>
 
-                        <td className="small text-secondary" style={{ maxWidth: '300px' }}>
+                        <td className={`small text-secondary ${styles.descriptionCell}`}>
                           {b.description || <span className="fst-italic">Sin descripción</span>}
                         </td>
 
@@ -209,9 +221,9 @@ export function BrandsPage() {
                           {isDeleted ? (
                             <div>
                               <Badge bg="danger">Inactivo</Badge>
-                              {b.deletedAt && (
-                                <div className="small text-secondary mt-1" style={{ fontSize: '0.72rem' }}>
-                                  {new Date(b.deletedAt).toLocaleDateString('es-AR')}
+                              {deletedDateLabel && (
+                                <div className={`small text-secondary mt-1 ${styles.deletedDate}`}>
+                                  {deletedDateLabel}
                                 </div>
                               )}
                             </div>
@@ -235,6 +247,7 @@ export function BrandsPage() {
 
                             {!isDeleted ? (
                               <Button
+                                type="button"
                                 size="sm"
                                 variant="outline-warning"
                                 className={`${styles.actionBtn} text-nowrap`}
@@ -247,6 +260,7 @@ export function BrandsPage() {
                             ) : (
                               <>
                                 <Button
+                                  type="button"
                                   size="sm"
                                   variant="outline-info"
                                   className={`${styles.actionBtn} text-nowrap`}
@@ -257,13 +271,14 @@ export function BrandsPage() {
                                 </Button>
 
                                 <Button
+                                  type="button"
                                   size="sm"
                                   variant="danger"
                                   className={`${styles.actionBtn} text-nowrap`}
                                   disabled={isBusy}
                                   onClick={() => handleHardDelete(b)}
                                 >
-                                  Borrado Fisico
+                                  Borrado Físico
                                 </Button>
                               </>
                             )}

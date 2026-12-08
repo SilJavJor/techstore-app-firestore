@@ -1,14 +1,13 @@
 /* ==========================================================================
   Hook: useBrandsPage.js
   Descripción: Gestiona listado, búsqueda, borrado lógico, restauración,
-    borrado físico, carga seed y limpieza masiva de marcas. El alta y la
-    edición se delegan a AddBrandPage y EditBrandPage.
+    borrado físico, carga seed y limpieza masiva de marcas en Firestore.
   Autor: Silvio Jorda
-  Fecha: 2026-12-03
+  Fecha: 2026-12-08
 ========================================================================== */
 
 // Importaciones
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 
 // Contexto
 import { useBrands } from '../../../context/Brands/BrandsContext';
@@ -25,6 +24,15 @@ const INITIAL_CONFIRM_MODAL = {
   message: '',
   confirmText: 'Aceptar',
   cancelText: 'Cancelar',
+};
+
+export const formatBrandDeletedDate = (deletedAt) => {
+  if (!deletedAt) return '';
+  const parsedDate =
+    typeof deletedAt?.toDate === 'function' ? deletedAt.toDate() : new Date(deletedAt);
+  return Number.isNaN(parsedDate.getTime())
+    ? ''
+    : parsedDate.toLocaleDateString('es-AR');
 };
 
 export function useBrandsPage() {
@@ -44,12 +52,10 @@ export function useBrandsPage() {
   } = useBrands();
 
   const [statusFilter, setStatusFilter] = useState('active'); // 'all' | 'active' | 'deleted'
-
   const [searchTerm, setSearchTerm] = useState('');
-
   const [processingId, setProcessingId] = useState(null);
-
   const [bulkBusy, setBulkBusy] = useState(false);
+  const [dismissedError, setDismissedError] = useState(null);
 
   const [modalConfig, setModalConfig] = useState({
     show: false,
@@ -59,21 +65,42 @@ export function useBrandsPage() {
 
   const [confirmModal, setConfirmModal] = useState(INITIAL_CONFIRM_MODAL);
 
+  const showLoadErrorModal = Boolean(errorBrands) && dismissedError !== errorBrands;
+
+  const activeModal = modalConfig.show
+    ? modalConfig
+    : showLoadErrorModal
+      ? {
+          show: true,
+          title: '¡ Error al Cargar Marcas !',
+          message: `No se pudieron cargar las marcas desde Firestore: ${errorBrands}`,
+        }
+      : { show: false, title: '', message: '' };
+
+  const closeModal = useCallback(() => {
+    if (modalConfig.show) {
+      setModalConfig({ show: false, title: '', message: '' });
+    } else if (showLoadErrorModal) {
+      setDismissedError(errorBrands);
+    }
+  }, [modalConfig.show, showLoadErrorModal, errorBrands]);
+
+  const reloadBrands = useCallback(() => {
+    setDismissedError(null);
+    loadBrands();
+  }, [loadBrands]);
+
   const filteredBrands = useMemo(() => {
-    return allBrands.filter((b) => {
+    return (allBrands || []).filter((b) => {
       const isDeleted = Number(b.deleted) === 1 || b.active === false;
 
       if (statusFilter === 'active' && isDeleted) return false;
-
       if (statusFilter === 'deleted' && !isDeleted) return false;
 
       if (searchTerm.trim() !== '') {
         const q = searchTerm.toLowerCase();
-
         const matchesName = (b.name || '').toLowerCase().includes(q);
-
         const matchesSlug = (b.slug || '').toLowerCase().includes(q);
-
         const matchesDescription = (b.description || '').toLowerCase().includes(q);
 
         if (!matchesName && !matchesSlug && !matchesDescription) return false;
@@ -91,7 +118,6 @@ export function useBrandsPage() {
     }
 
     const data = await res.json();
-
     return Array.isArray(data) ? data : [];
   };
 
@@ -102,7 +128,7 @@ export function useBrandsPage() {
       targetBrand,
       seedList: null,
       title: '¡ Confirmar Baja Lógica !',
-      message: `¿ Aplicar BAJA LÓGICA (active = false, deleted = 1) a la marca "${targetBrand.name}" ?`,
+      message: `¿Aplicar baja lógica (inactivo) a la marca "${targetBrand.name}"?`,
       confirmText: 'Aceptar',
       cancelText: 'Cancelar',
     });
@@ -115,7 +141,7 @@ export function useBrandsPage() {
       targetBrand,
       seedList: null,
       title: '¡ Confirmar Restauración !',
-      message: `¿ Restaurar la marca "${targetBrand.name}" ?`,
+      message: `¿Restaurar la marca "${targetBrand.name}" a estado activo?`,
       confirmText: 'Aceptar',
       cancelText: 'Cancelar',
     });
@@ -127,8 +153,8 @@ export function useBrandsPage() {
       action: 'hardDelete',
       targetBrand,
       seedList: null,
-      title: '¡ Advertencia: Borrado Fisíco !',
-      message: `ADVERTENCIA: ¿ Eliminar FÍSICAMENTE la Marca "${targetBrand.name}" ?\n\nEsta acción es irreversible.`,
+      title: '¡ Advertencia: Borrado Físico !',
+      message: `¿Eliminar físicamente de Firestore la marca "${targetBrand.name}"? Esta acción es irreversible.`,
       confirmText: 'Aceptar',
       cancelText: 'Cancelar',
     });
@@ -137,7 +163,6 @@ export function useBrandsPage() {
   const handleSeedBrands = async () => {
     try {
       setBulkBusy(true);
-
       const seedList = await fetchSeedData();
 
       setConfirmModal({
@@ -146,7 +171,7 @@ export function useBrandsPage() {
         targetBrand: null,
         seedList,
         title: '¡ Confirmar Carga Masiva !',
-        message: `¿Ejecutar CARGA MASIVA de ${seedList.length} marca(s) desde brands.json hacia la base?`,
+        message: `¿Ejecutar carga masiva de ${seedList.length} marca(s) desde brands.json hacia Firestore?`,
         confirmText: 'Aceptar',
         cancelText: 'Cancelar',
       });
@@ -168,7 +193,7 @@ export function useBrandsPage() {
       targetBrand: null,
       seedList: null,
       title: '¡ Advertencia: Eliminar Colección !',
-      message: `ADVERTENCIA: ¿ Vaciar por completo la colección "Marcas" (${allBrands.length} documento(s)) ?`,
+      message: `¿Vaciar por completo la colección "Marcas" en Firestore (${(allBrands || []).length} documento(s))? Esta acción es irreversible.`,
       confirmText: 'Aceptar',
       cancelText: 'Cancelar',
     });
@@ -177,7 +202,6 @@ export function useBrandsPage() {
   const handleResetBrands = async () => {
     try {
       setBulkBusy(true);
-
       const seedList = await fetchSeedData();
 
       setConfirmModal({
@@ -185,8 +209,8 @@ export function useBrandsPage() {
         action: 'reset',
         targetBrand: null,
         seedList,
-        title: '¡ Confirmar Rinicio de Marcas !',
-        message: `¿ Eliminar la colección "Marcas" y volver a cargar las ${seedList.length} marca(s) base desde marcas.json ?`,
+        title: '¡ Confirmar Reinicio de Marcas !',
+        message: `¿Eliminar la colección "Marcas" y volver a cargar las ${seedList.length} marca(s) base desde brands.json?`,
         confirmText: 'Aceptar',
         cancelText: 'Cancelar',
       });
@@ -215,8 +239,12 @@ export function useBrandsPage() {
     if (action === 'softDelete' && targetBrand) {
       try {
         setProcessingId(targetBrand.id);
-
         await softDeleteBrand(targetBrand.id);
+        setModalConfig({
+          show: true,
+          title: '¡ Baja Lógica Aplicada !',
+          message: `La marca "${targetBrand.name}" fue movida a inactivas.`,
+        });
       } catch (err) {
         setModalConfig({
           show: true,
@@ -226,15 +254,18 @@ export function useBrandsPage() {
       } finally {
         setProcessingId(null);
       }
-
       return;
     }
 
     if (action === 'restore' && targetBrand) {
       try {
         setProcessingId(targetBrand.id);
-
         await restoreBrand(targetBrand.id);
+        setModalConfig({
+          show: true,
+          title: '¡ Marca Restaurada !',
+          message: `La marca "${targetBrand.name}" volvió a estado activo.`,
+        });
       } catch (err) {
         setModalConfig({
           show: true,
@@ -244,15 +275,18 @@ export function useBrandsPage() {
       } finally {
         setProcessingId(null);
       }
-
       return;
     }
 
     if (action === 'hardDelete' && targetBrand) {
       try {
         setProcessingId(targetBrand.id);
-
         await hardDeleteBrand(targetBrand.id);
+        setModalConfig({
+          show: true,
+          title: '¡ Marca Eliminada !',
+          message: `La marca "${targetBrand.name}" fue eliminada definitivamente de Firestore.`,
+        });
       } catch (err) {
         setModalConfig({
           show: true,
@@ -262,20 +296,17 @@ export function useBrandsPage() {
       } finally {
         setProcessingId(null);
       }
-
       return;
     }
 
     if (action === 'seed' && Array.isArray(seedList)) {
       try {
         setBulkBusy(true);
-
         const count = await seedAllBrands(seedList);
-
         setModalConfig({
           show: true,
           title: '¡ Carga Seed Completada !',
-          message: `Se cargaron ${count} Marca(s) en la colección Marcas.`,
+          message: `Se cargaron ${count} marca(s) en la colección Marcas.`,
         });
       } catch (err) {
         setModalConfig({
@@ -286,44 +317,38 @@ export function useBrandsPage() {
       } finally {
         setBulkBusy(false);
       }
-
       return;
     }
 
     if (action === 'clear') {
       try {
         setBulkBusy(true);
-
         const count = await clearBrands();
-
         setModalConfig({
           show: true,
           title: '¡ Colección Eliminada !',
-          message: `Se eliminaron ${count} documento(s) de la colección Maarcas.`,
+          message: `Se eliminaron ${count} documento(s) de la colección Marcas.`,
         });
       } catch (err) {
         setModalConfig({
           show: true,
-          title: '¡ Error en la Eliinació !',
+          title: '¡ Error en la Eliminación !',
           message: err.message || 'No se pudo eliminar la colección Marcas.',
         });
       } finally {
         setBulkBusy(false);
       }
-
       return;
     }
 
     if (action === 'reset' && Array.isArray(seedList)) {
       try {
         setBulkBusy(true);
-
         await resetBrands(seedList);
-
         setModalConfig({
           show: true,
           title: '¡ Reset de Marcas Completado !',
-          message: 'La colección Marcas fue reestablecida con los datos de brands.json.',
+          message: 'La colección Marcas fue restablecida con los datos de brands.json.',
         });
       } catch (err) {
         setModalConfig({
@@ -337,15 +362,11 @@ export function useBrandsPage() {
     }
   };
 
-  const closeModal = () => {
-    setModalConfig({ show: false, title: '', message: '' });
-  };
-
   return {
     filteredBrands,
-    totalCount: allBrands.length,
-    activeCount: brands.length,
-    deletedCount: deletedBrands.length,
+    totalCount: (allBrands || []).length,
+    activeCount: (brands || []).length,
+    deletedCount: (deletedBrands || []).length,
     loadingBrands,
     errorBrands,
     bulkBusy,
@@ -354,14 +375,14 @@ export function useBrandsPage() {
     searchTerm,
     setSearchTerm,
     processingId,
-    reloadBrands: loadBrands,
+    reloadBrands,
     handleSoftDelete,
     handleRestore,
     handleHardDelete,
     handleSeedBrands,
     handleClearBrands,
     handleResetBrands,
-    modalConfig,
+    modalConfig: activeModal,
     closeModal,
     confirmModal,
     closeConfirmModal,

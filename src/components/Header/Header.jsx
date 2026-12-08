@@ -1,10 +1,10 @@
 /* ==========================================================================
   Componente Header.jsx
   Descripción: Cabecera principal adaptable con React Bootstrap y estilos CSS
-    unificados. responsive con Logo y Carrito siempre visibles en móviles,
+    unificados. Responsive con Logo y Carrito siempre visibles en móviles,
     dejando únicamente la navegación central dentro del menú hamburguesa.
   Autor: Silvio Jorda
-  Fecha: 2026-12-03
+  Fecha: 2026-12-08
 ========================================================================== */
 
 // Importaciones
@@ -22,7 +22,7 @@ import styles from './Header.module.css';
 
 export function Header() {
   const navigate = useNavigate();
-  const { isAdmin, logout } = useAuth();
+  const { user, isAuthenticated, loading, logout } = useAuth();
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
 
   const handleOpenLogoutModal = () => {
@@ -33,10 +33,13 @@ export function Header() {
     setIsLogoutModalOpen(false);
   };
 
-  const handleConfirmLogout = () => {
-    logout();
+  const handleConfirmLogout = async () => {
+    setIsLogoutModalOpen(false);
+    await logout();
     navigate('/');
   };
+
+  const displayName = user?.name?.trim() ? user.name.trim().split(' ')[0] : '';
 
   return (
     <>
@@ -46,7 +49,6 @@ export function Header() {
             {/* Logo y Empresa */}
             <Navbar.Brand as={Link} to="/" className={styles.logo}>
               <BoltIcon />
-
               <span className={styles.highlight}>TechStore</span>
             </Navbar.Brand>
 
@@ -66,34 +68,46 @@ export function Header() {
                 <NavBar />
               </div>
 
-              {/* Autenticacion - Admin */}
-              <div className={styles.authButtons}>
-                {isAdmin ? (
-                  <button
-                    type="button"
-                    className={styles.btnPrimary}
-                    onClick={handleOpenLogoutModal}
-                  >
-                    Salir
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    className={styles.btnPrimary}
-                    onClick={() => navigate('/login')}
-                  >
-                    Ingresar
-                  </button>
-                )}
+              {/* Autenticación */}
+              {!loading && (
+                <div className={styles.authButtons}>
+                  {isAuthenticated ? (
+                    <>
+                      {displayName && (
+                        <span className={styles.userGreeting} title={user?.email || displayName}>
+                          Hola, <strong className={styles.highlight}>{displayName}</strong>
+                        </span>
+                      )}
 
-                <button
-                  type="button"
-                  className={styles.btnSecondary}
-                  onClick={() => navigate('/register')}
-                >
-                  Registrate
-                </button>
-              </div>
+                      <button
+                        type="button"
+                        className={styles.btnPrimary}
+                        onClick={handleOpenLogoutModal}
+                      >
+                        Salir
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        className={styles.btnPrimary}
+                        onClick={() => navigate('/login')}
+                      >
+                        Ingresar
+                      </button>
+
+                      <button
+                        type="button"
+                        className={styles.btnSecondary}
+                        onClick={() => navigate('/register')}
+                      >
+                        Registrate
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
             </Navbar.Collapse>
           </Container>
         </Navbar>
@@ -104,7 +118,7 @@ export function Header() {
         onClose={handleCloseLogoutModal}
         onConfirm={handleConfirmLogout}
         title="Cerrar sesión"
-        message="¿ Realmente desea cerrar la sesión ?"
+        message="¿Realmente desea cerrar la sesión?"
         confirmText="Aceptar"
         cancelText="Cancelar"
       />

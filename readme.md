@@ -1,25 +1,25 @@
 # <img src="https://api.iconify.design/mdi:lightning-bolt.svg?color=%238DE2D6" width="32" alt="TechStore" /> TechStore - E-Commerce de Tecnología
 
-**TechStore** es una plataforma de comercio electrónico orientada a la venta de componentes de hardware, periféricos y tecnología de alta gama. La aplicación está desarrollada como una **Single Page Application (SPA)** responsiva en **React**, con arquitectura desacoplada mediante Custom Hooks, persistencia en **Cloud Firestore**, gestión de estado modular con **Context API** y alojamiento remoto de imágenes en **ImgBB**.
+**TechStore** es una plataforma de comercio electrónico orientada a la venta de hardware, periféricos y equipamiento tecnológico. Desarrollada como una **Single Page Application (SPA)** responsiva en **React**, cuenta con arquitectura desacoplada mediante Custom Hooks (`use*Page`), persistencia y CRUD completo en **Cloud Firestore**, autenticación y control de roles con **Firebase Authentication**, gestión de estado modular con **Context API** y carga de imágenes vía **ImgBB API** o rutas locales/URLs.
 
-## 🚀 Demo e Instalación
+## 🚀 Demo y Repositorio
 
-* 🌐 **Deploy en Vivo:** [TechStore en Netlify](https://react-js-talentotech.netlify.app/)
-
-* 💻 **Repositorio Oficial:** [GitHub - TechStore](https://github.com/SilJavJor/techstore-app-pre-entrega)
+* 🌐 **Deploy en Vivo (Vercel):** [TechStore en Vercel](https://techstore-app.vercel.app/)
+* 💻 **Repositorio Oficial (GitHub):** [GitHub - TechStore](https://github.com/SilJavJor/techstore-app-firestore)
 
 ## 🛠️ Tecnologías Utilizadas
 
-| Tecnología | Descripción / Rol en el Proyecto | 
-| ----- | ----- | 
-|  **React.js** | Librería principal basada en componentes y Custom Hooks (`use*Page`) para separar la lógica de la vista. | 
-|  **Vite** | Bundler y servidor de desarrollo ultra rápido con soporte nativo para ES Modules y variables de entorno. | 
-|  **Firebase / Firestore** | Base de datos NoSQL en la nube para almacenamiento y sincronización CRUD de Productos, Categorías, Marcas, Cupones y Equipo. | 
-|  **JavaScript (ES6+)** | Lógica asíncrona (`async/await`, `fetch`, `writeBatch`), validaciones y manejo de estado. | 
-|  **HTML5 / JSX** | Estructura semántica de componentes con validación nativa personalizada (`setCustomValidity`). | 
-|  **CSS Modules** | Estilado encapsulado por componente (`*.module.css`) con estética oscura (`#1a1a1a`) y acentos turquesa (`#8de2d6`). | 
-|  **React Bootstrap** | Sistema Grid responsivo, tablas administrativas, formularios y componentes de interfaz. | 
-|  **ImgBB API** | Servicio en la nube utilizado para la subida asíncrona de imágenes de productos, marcas, categorías, cupones y perfiles vía `FormData`. | 
+| Tecnología | Rol en el Proyecto |
+| :--- | :--- |
+| **React.js** | Librería principal basada en componentes funcionales y Custom Hooks (`use*Page`) para separar la lógica de negocio de la interfaz. |
+| **Vite** | Bundler y servidor de desarrollo rápido con soporte nativo para ES Modules y variables de entorno (`import.meta.env`). |
+| **React Router DOM** | Navegación SPA, rutas dinámicas (`/edit-product/:id`, detalle de producto) y protección de rutas privadas según autenticación y rol. |
+| **Firebase Authentication** | Registro e inicio de sesión de usuarios, persistencia de sesión (`onAuthStateChanged`) y cierre de sesión seguro. |
+| **Cloud Firestore** | Base de datos NoSQL en tiempo real para el CRUD completo de **Productos**, **Categorías**, **Marcas**, **Cupones**, **Equipo** y **Usuarios**. |
+| **Context API** | Gestión de estado global modular mediante contextos independientes (`Auth`, `Products`, `Categories`, `Brands`, `Cupons`, `Teams`, `Users`, `Cart`, `Favorites`). |
+| **React Bootstrap & Bootstrap 5** | Sistema de grillas responsivo (`Flexbox` / `Grid`), tablas administrativas, formularios y componentes adaptables a móviles. |
+| **CSS Modules** | Estilado encapsulado por componente (`*.module.css`) con estética oscura (`#1a1a1a`) y acentos turquesa (`#8de2d6`). |
+| **ImgBB API** | Servicio externo utilizado para la subida asíncrona de imágenes mediante `FormData`, complementado con soporte para URLs directas y rutas locales. |
 
 ## 📦 Arquitectura del Proyecto
 
@@ -30,118 +30,155 @@ public/
     ├── categories/categories.json  # Datos base (Seed) para Categorías
     ├── cupons/cupons.json          # Datos base (Seed) para Cupones
     ├── products/products.json      # Datos base (Seed) para Productos
-    └── team/team.json              # Datos base (Seed) para Integrantes
+    ├── team/team.json              # Datos base (Seed) para Integrantes del Equipo
+    └── users/users.json            # Datos base (Seed) para Usuarios
 
 src/
-├── assets/                         # Recursos estáticos (Logos e imágenes globales)
+├── assets/                         # Recursos estáticos e imágenes locales
 ├── components/                     # Componentes reutilizables de UI y Catálogo
-│   ├── Item/                       # Tarjeta individual de producto
-│   ├── ItemList/                   # Mapeo y grilla de catálogo
-│   ├── NavBar/                     # Navegación principal y Widget del Carrito
-│   └── UI/                         # CustomFileInput, iconos SVG vectoriales, etc.
+│   ├── CartWidget/                 # Indicador de unidades en el carrito
+│   ├── Header/                     # Cabecera responsiva con control de sesión
+│   ├── Item/                       # Tarjeta individual de producto con validación de stock
+│   ├── ItemList/                   # Grilla responsiva de productos
+│   ├── ItemListContainer/          # Contenedor de catálogo (filtro oferta: true / todos)
+│   ├── NavBar/                     # Barra de navegación principal y menú de administración
+│   └── UI/                         # CustomFileInput e iconos SVG vectoriales
 ├── context/                        # Sub-contextos independientes con Context API
+│   ├── Authentication/AuthContext.jsx
 │   ├── Brands/BrandsContext.jsx
-│   ├── CartContext/
+│   ├── Cart/CartContext.jsx
 │   ├── Categories/CategoriesContext.jsx
 │   ├── Cupons/CuponsContext.jsx
-│   └── Teams/TeamsContext.jsx
+│   ├── Favorites/FavoritesContext.jsx
+│   ├── Products/ProductsContext.jsx
+│   ├── Teams/TeamsContext.jsx
+│   └── Users/UsersContext.jsx
 ├── firebase/
-│   └── config.js                   # Inicialización de Firebase App y Firestore
-├── pages/                          # Vistas y paneles administrativos (JSX + use*Hook.js + CSS Module)
-│   ├── HomeForm/                   # Inicio con Productos Destacados
+│   └── config.js                   # Inicialización de Firebase App, Auth y Firestore
+├── pages/                          # Vistas públicas, autenticación y paneles ABML
+│   ├── HomeForm/                   # Inicio con Productos en Oferta (oferta: true)
+│   ├── ProductsCatalog/            # Catálogo completo de Productos
 │   ├── ProductDetail/              # Vista detallada de producto
-│   ├── OurTeam/                    # Sección pública "Nosotros"
-│   ├── BrandsPage/                 # Listado y administración de Marcas
-│   ├── AddBrandPage/               # Alta de Marcas
-│   ├── EditBrandPage/              # Edición de Marcas
+│   ├── OurTeam/                    # Sección pública "Nosotros" (lectura desde Firestore)
+│   ├── Login/                      # Inicio de sesión con Firebase Auth
+│   ├── Register/                   # Registro de nuevos usuarios en Auth y Firestore
+│   ├── Cart/                       # Vista de carrito de compras
+│   ├── ProductsPage/               # Listado y administración de Productos
+│   ├── AddProductPage/             # Alta de Productos
+│   ├── EditProductPage/            # Edición de Productos
 │   ├── CategoriesPage/             # Listado y administración de Categorías
 │   ├── AddCategoryPage/            # Alta de Categorías
 │   ├── EditCategoryPage/           # Edición de Categorías
+│   ├── BrandsPage/                 # Listado y administración de Marcas
+│   ├── AddBrandPage/               # Alta de Marcas
+│   ├── EditBrandPage/              # Edición de Marcas
 │   ├── CuponsPage/                 # Listado y administración de Cupones
 │   ├── AddCuponPage/               # Alta de Cupones
 │   ├── EditCuponPage/              # Edición de Cupones
-│   ├── TeamsPage/                  # Listado y administración de Integrantes del Equipo
+│   ├── TeamsPage/                  # Listado y administración de Equipo
 │   ├── AddTeamPage/                # Alta de Integrantes del Equipo
 │   ├── EditTeamPage/               # Edición de Integrantes del Equipo
-│   └── Modal/                      # Modales reutilizables de confirmación y feedback
-├── services/                       # Capa de acceso a datos en Firestore
-│   ├── ApiServiceBrands/apiServiceBrands.js
-│   ├── ApiServiceCategories/apiServiceCategories.js
-│   ├── ApiServiceCupons/apiServiceCupons.js
-│   └── ApiServiceTeams/apiServiceTeams.js
+│   ├── UsersPage/                  # Listado y administración de Usuarios
+│   ├── AddUserPage/                # Alta de Usuarios
+│   ├── EditUserPage/               # Edición de Usuarios
+│   ├── MsgBtnAccept/               # Modal reutilizable informativo
+│   └── MsgBtnAcceptCancel/         # Modal reutilizable de confirmación
+├── services/                       # Capa de acceso a datos en Firestore e ImgBB
+│   ├── ApiServiceBrands/
+│   ├── ApiServiceCategories/
+│   ├── ApiServiceCupons/
+│   ├── ApiServiceImgBB/
+│   ├── ApiServiceProducts/
+│   ├── ApiServiceTeams/
+│   └── ApiServiceUsers/
 ├── styles/                         # Estilos globales compartidos (Forms, Inputs, Titles, Buttons)
-└── App.jsx                         # Definición de Rutas (React Router DOM)
+└── App.jsx                         # Definición de Rutas públicas y protegidas
 ```
 
-## ⚡ Características Principales
+## <img src="https://api.iconify.design/mdi:lightning-bolt.svg?color=%238DE2D6" width="24" alt="" /> Funcionalidades Principales
 
-### 1. Persistencia en Cloud Firestore y Sub-Contextos Modulares
+### 1. Autenticación, Roles y Rutas Protegidas (`AuthContext`)
 
-* Cada entidad (**Marcas**, **Categorías**, **Cupones**, **Integrantes del Equipo** y **Productos**) cuenta con su propio servicio en `src/services/` y contexto dedicado en `src/context/`.
+* Registro e inicio de sesión integrados con **Firebase Authentication** y sincronización de perfil en la colección `users` de Firestore.
+* Control de estado de usuario (`active`, `deleted`) y diferenciación de roles (`admin` / `user`).
+* Protección de rutas administrativas y de perfil para usuarios no autenticados o sin permisos.
+* Sincronización automática de **Carrito** y **Favoritos** en Firestore al cerrar sesión.
 
-* Sincronización inmediata en memoria tras cada alta, edición, baja lógica o restauración sin necesidad de recargar la página.
+### 2. Catálogo, Ofertas y Control de Stock (`ProductsContext`)
 
-### 2. Paneles Administrativos Completos (ABM + Mantenimiento)
+* **Inicio (`Home`):** Filtrado automático de productos destacados mediante `oferta === true` a través de `ItemListContainer`.
+* **Catálogo (`Productos`):** Listado completo de productos activos con búsqueda y filtros.
+* **Validaciones de negocio:** Control de nombre obligatorio, precio mayor a `$ 0`, stock no negativo y límite de compra `cantidad <= stock`.
 
-* **Listados con Filtros y Búsqueda en Tiempo Real:** Filtrado por estado (**Activos**, **Inactivos**, **Todos**) y barra de búsqueda instantánea.
+### 3. Carrito de Compras y Favoritos (`CartContext` / `FavoritesContext`)
 
-* **Borrado Lógico y Físico:** Soporte para baja lógica (`active = false`, `deleted = 1`, `deletedAt`), restauración (`active = true`, `deleted = 0`) y eliminación definitiva de Firestore.
+* Agregado de productos desde tarjetas y vista de detalle respetando el stock disponible.
+* Incremento/decremento de unidades, eliminación individual de ítems y vaciado completo del carrito.
+* Cálculo automático de unidades totales (`totalQuantity`) e importe total en pesos (`totalPrice`).
 
-* **Herramientas Seed y Limpieza Masiva:** Carga inicial automatizada (`writeBatch`) desde `/public/data/**/*.json`, reinicio de colecciones y vaciado controlado desde la interfaz.
+### 4. Paneles Administrativos ABML y Herramientas Seed
 
-* **Formularios Desacoplados:** Vistas dedicadas de Alta (`Add*Page`) y Edición (`Edit*Page`) con autogeneración de slugs, detección de duplicados y protección de identificadores internos.
+* **CRUD completo en Firestore:** Alta, edición, baja lógica (`active = false`, `deleted = 1`), restauración y borrado físico para **Productos**, **Categorías**, **Marcas**, **Cupones**, **Equipo** y **Usuarios**.
+* **Filtros y búsqueda instantánea:** Pestañas por estado (**Activos**, **Inactivos**, **Todos**) y buscador en tiempo real.
+* **Carga masiva (Seed) y reinicio:** Importación automatizada desde `/public/data/**/*.json` mediante `writeBatch`.
+* **Gestión flexible de imágenes:** Subida remota a **ImgBB**, URLs externas (`https://...`) o rutas locales (`../../images/...`) con vista previa.
 
-### 3. Carrito de Compras (`CartContext`)
+## ⚙️ Instalación y Configuración de Firebase
 
-* Agregado flexible desde **Productos Destacados**, **Catálogo General** y **Vista Detallada**.
+### 1. Clonar el repositorio e instalar dependencias
 
-* Cálculo automático de la cantidad acumulada (`totalQuantity`) e importe total en pesos (`totalPrice`).
+```bash
+git clone [https://github.com/SilJavJor/techstore-app-firestore.git](https://github.com/SilJavJor/techstore-app-firestore.git)
+cd techstore-app-firestore
+npm install
+```
 
-* Prevención de duplicados con suma automática de unidades para productos existentes.
+Si necesitás instalar o actualizar explícitamente el SDK oficial de **Firebase** en el proyecto:
 
-### 4. Carga Remota de Imágenes con ImgBB
+```bash
+npm install firebase
+```
 
-* Integración vía `FormData` mediante peticiones HTTP `POST` a la API v1 de ImgBB desde formularios de alta y edición, con vista previa de imágenes actuales y soporte alternativo para URLs directas.
+### 2. Configurar servicios en Firebase Console
 
-## ⚙️ Configuración del Entorno Local
+1. Ingresá a [Firebase Console](https://console.firebase.google.com/) y creá o seleccioná tu proyecto.
+2. En **Configuración del proyecto > Tus apps**, registrá una aplicación web (`</>`) para obtener las credenciales del SDK.
+3. En **Compilación > Authentication > Sign-in method**, habilitá el proveedor **Correo electrónico/contraseña** y agregá `localhost` (y tu dominio de Vercel) en **Configuración > Dominios autorizados**.
+4. En **Compilación > Firestore Database**, creá la base de datos y configurá las reglas de lectura/escritura para las colecciones `products`, `categories`, `brands`, `cupons`, `team` y `users`.
 
-1. **Clonar el repositorio:**
+### 3. Configurar variables de entorno (`.env`)
 
-   ```bash
-   git clone https://github.com/SilJavJor/techstore-app-pre-entrega.git
-   cd techstore-app-pre-entrega
-   ```
+Creá un archivo `.env` en la raíz del proyecto con las credenciales obtenidas de **Firebase** y **ImgBB**:
 
-2. **Instalar dependencias:**
+```env
+VITE_IMGBB_API_KEY=tu_api_key_de_imgbb
 
-   ```bash
-   npm install
-   ```
+VITE_FIREBASE_API_KEY=tu_firebase_api_key
+VITE_FIREBASE_AUTH_DOMAIN=tu_proyecto.firebaseapp.com
+VITE_FIREBASE_PROJECT_ID=tu_project_id
+VITE_FIREBASE_STORAGE_BUCKET=tu_proyecto.appspot.com
+VITE_FIREBASE_MESSAGING_SENDER_ID=tu_sender_id
+VITE_FIREBASE_APP_ID=tu_app_id
+```
 
-3. **Configurar Variables de Entorno (`.env`):**
-   Creá un archivo `.env` en la raíz del proyecto con tus credenciales de **ImgBB** y **Firebase**:
+### 4. Ejecutar en entorno local y compilar
 
-   ```env
-   VITE_IMGBB_API_KEY=tu_api_key_de_imgbb
+* **Servidor de desarrollo:**
 
-   VITE_FIREBASE_API_KEY=tu_firebase_api_key
-   VITE_FIREBASE_AUTH_DOMAIN=tu_proyecto.firebaseapp.com
-   VITE_FIREBASE_PROJECT_ID=tu_project_id
-   VITE_FIREBASE_STORAGE_BUCKET=tu_proyecto.appspot.com
-   VITE_FIREBASE_MESSAGING_SENDER_ID=tu_sender_id
-   VITE_FIREBASE_APP_ID=tu_app_id
-   ```
+  ```bash
+  npm run dev
+  ```
 
-4. **Iniciar el servidor de desarrollo:**
+* **Compilación para producción y vista previa:**
 
-   ```bash
-   npm run dev
-   ```
+  ```bash
+  npm run build
+  npm run preview
+  ```
 
 ## 👤 Autor
 
-* **Silvio Jorda** - *Desarrollador React & Estudiante de Software*
+* **Silvio Jorda** — Desarrollador Web Full Stack / React JS
+* **GitHub:** [github.com/SilJavJor](https://github.com/SilJavJor)
 
-* GitHub: [GitHub - Silvio Jorda](https://github.com/SilJavJor)
-
-*TechStore - Proyecto desarrollado en el marco de la cursada de React JS.*
+*Proyecto final desarrollado para la cursada de React JS — Talento Tech.*

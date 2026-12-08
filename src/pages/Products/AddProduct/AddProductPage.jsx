@@ -3,11 +3,11 @@
   Descripción: Página para el alta de productos en Firestore. Obtiene
     dinámicamente las marcas y categorías registradas y sube imágenes a ImgBB.
   Autor: Silvio Jorda
-  Fecha: 2026-12-01
+  Fecha: 2026-12-08
 ========================================================================== */
 
 // Importaciones
-import { Container, Card, Form, Row, Col, Button, Spinner, Alert } from 'react-bootstrap';
+import { Container, Card, Form, Row, Col, Button, Spinner } from 'react-bootstrap';
 import { useAddProductPage } from './useAddProductPage';
 import { CustomFileInput } from '../../../components/UI/CustomFileInput/CustomFileInput';
 import { BroomIcon } from '../../../components/UI/Icons/Broom/BroomIcon';
@@ -22,9 +22,29 @@ import '../../../styles/Inputs/Inputs.css';
 import '../../../styles/Buttons/ActionButtons.css';
 
 export function AddProductPage() {
-  const { productData, categories, loadingCategories, errorCategories, brands, loadingBrands,
-    errorBrands, imageFile, uploading, modalConfig, closeModal, handleChange, handleFileChange,
-    handleReset, handleSubmit, handleBack, handleCustomInvalid, } = useAddProductPage();
+  const {
+    productData,
+    categories,
+    loadingCategories,
+    errorCategories,
+    brands,
+    loadingBrands,
+    errorBrands,
+    imageFile,
+    imagePreviewUrl,
+    uploading,
+    showBackButton,
+    modalConfig,
+    closeModal,
+    handleChange,
+    handleFileChange,
+    handleReset,
+    handleSubmit,
+    handleBack,
+    handleCustomInvalid,
+  } = useAddProductPage();
+
+  const previewSrc = imagePreviewUrl || productData.image;
 
   return (
     <Container className="py-5 d-flex justify-content-center align-items-center">
@@ -53,7 +73,6 @@ export function AddProductPage() {
                 onInvalid={(e) =>
                   handleCustomInvalid(e, 'Por favor, ingresá el nombre del producto.')
                 }
-                onInput={(e) => e.target.setCustomValidity('')}
               />
             </Form.Group>
 
@@ -64,14 +83,13 @@ export function AddProductPage() {
 
                   {loadingBrands ? (
                     <div className="d-flex align-items-center gap-2 py-2">
-                      <Spinner animation="border" size="sm" style={{ color: '#8de2d6' }} />
-
-                      <span className="text-muted small">Cargando...</span>
+                      <Spinner animation="border" size="sm" className={styles.spinner} />
+                      <span className="text-secondary small">Cargando...</span>
                     </div>
                   ) : errorBrands ? (
-                    <Alert variant="danger" className="py-2 mb-0 small">
-                      Error: {errorBrands}
-                    </Alert>
+                    <div className="text-danger small py-2">
+                      Error al cargar marcas: {errorBrands}
+                    </div>
                   ) : (
                     <Form.Select
                       name="brandId"
@@ -83,7 +101,6 @@ export function AddProductPage() {
                       onInvalid={(e) =>
                         handleCustomInvalid(e, 'Seleccioná una marca de la lista.')
                       }
-                      onInput={(e) => e.target.setCustomValidity('')}
                     >
                       <option value="">Seleccioná una marca...</option>
                       {brands &&
@@ -103,14 +120,13 @@ export function AddProductPage() {
 
                   {loadingCategories ? (
                     <div className="d-flex align-items-center gap-2 py-2">
-                      <Spinner animation="border" size="sm" style={{ color: '#8de2d6' }} />
-
-                      <span className="text-muted small">Cargando...</span>
+                      <Spinner animation="border" size="sm" className={styles.spinner} />
+                      <span className="text-secondary small">Cargando...</span>
                     </div>
                   ) : errorCategories ? (
-                    <Alert variant="danger" className="py-2 mb-0 small">
-                      Error: {errorCategories}
-                    </Alert>
+                    <div className="text-danger small py-2">
+                      Error al cargar categorías: {errorCategories}
+                    </div>
                   ) : (
                     <Form.Select
                       name="categoryId"
@@ -122,7 +138,6 @@ export function AddProductPage() {
                       onInvalid={(e) =>
                         handleCustomInvalid(e, 'Seleccioná una categoría.')
                       }
-                      onInput={(e) => e.target.setCustomValidity('')}
                     >
                       <option value="">Seleccioná una categoría...</option>
                       {categories &&
@@ -138,14 +153,14 @@ export function AddProductPage() {
             </Row>
 
             <Row className="g-3">
-              <Col sm={4}>
+              <Col sm={6} md={3}>
                 <Form.Group controlId="price">
                   <Form.Label className="label">Precio ($) *</Form.Label>
 
                   <Form.Control
                     type="number"
                     step="0.01"
-                    min="0"
+                    min="0.01"
                     name="price"
                     value={productData.price}
                     onChange={handleChange}
@@ -156,14 +171,13 @@ export function AddProductPage() {
                     onInvalid={(e) =>
                       handleCustomInvalid(e, 'Ingresá el precio del producto.')
                     }
-                    onInput={(e) => e.target.setCustomValidity('')}
                   />
                 </Form.Group>
               </Col>
 
-              <Col sm={4}>
+              <Col sm={6} md={3}>
                 <Form.Group controlId="stock">
-                  <Form.Label className="label">Stock Disponible *</Form.Label>
+                  <Form.Label className="label">Stock *</Form.Label>
 
                   <Form.Control
                     type="number"
@@ -178,12 +192,28 @@ export function AddProductPage() {
                     onInvalid={(e) =>
                       handleCustomInvalid(e, 'Ingresá el stock inicial disponible.')
                     }
-                    onInput={(e) => e.target.setCustomValidity('')}
                   />
                 </Form.Group>
               </Col>
 
-              <Col sm={4}>
+              <Col sm={6} md={3}>
+                <Form.Group controlId="oferta">
+                  <Form.Label className="label">En Oferta *</Form.Label>
+
+                  <Form.Select
+                    name="oferta"
+                    value={productData.oferta ? 'true' : 'false'}
+                    onChange={handleChange}
+                    disabled={uploading}
+                    className="input"
+                  >
+                    <option value="false">No</option>
+                    <option value="true">Sí</option>
+                  </Form.Select>
+                </Form.Group>
+              </Col>
+
+              <Col sm={6} md={3}>
                 <Form.Group controlId="active">
                   <Form.Label className="label">Estado *</Form.Label>
 
@@ -201,32 +231,44 @@ export function AddProductPage() {
               </Col>
             </Row>
 
+            {previewSrc && (
+              <div className="d-flex align-items-center gap-3">
+                <img
+                  src={previewSrc}
+                  alt={productData.name || 'Vista previa'}
+                  className={styles.imagePreview}
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none';
+                  }}
+                />
+                <span className="small text-secondary">
+                  {imagePreviewUrl ? 'Imagen seleccionada para subir' : 'Vista previa de imagen'}
+                </span>
+              </div>
+            )}
+
             <CustomFileInput
               controlId="archiveImage"
               label={
                 <>
                   Imagen de Producto{' '}
-                  <span className="text-muted fw-normal">(Subida a ImgBB)</span>
+                  <span className="text-secondary fw-normal">(Subida a ImgBB)</span>
                 </>
               }
               onChange={handleFileChange}
             />
 
             <Form.Group controlId="image">
-              <Form.Label className="label">O ingresar URL directa de la imagen</Form.Label>
+              <Form.Label className="label">O ingresar URL / ruta local de la imagen</Form.Label>
 
               <Form.Control
-                type="url"
+                type="text"
                 name="image"
                 value={productData.image}
                 onChange={handleChange}
-                placeholder="https://..."
+                placeholder="https://... o ../../images/producto.webp"
                 disabled={uploading || Boolean(imageFile)}
                 className="input"
-                onInvalid={(e) =>
-                  handleCustomInvalid(e, null, 'Ingresá una URL de imagen válida.')
-                }
-                onInput={(e) => e.target.setCustomValidity('')}
               />
             </Form.Group>
 
@@ -246,14 +288,16 @@ export function AddProductPage() {
             </Form.Group>
 
             <div className="d-flex flex-wrap gap-3 mt-3">
-              <Button
-                type="button"
-                className="cleanBtn"
-                onClick={handleBack}
-                disabled={uploading}
-              >
-                Volver
-              </Button>
+              {showBackButton && (
+                <Button
+                  type="button"
+                  className="cleanBtn"
+                  onClick={handleBack}
+                  disabled={uploading}
+                >
+                  Volver
+                </Button>
+              )}
 
               <Button
                 type="button"

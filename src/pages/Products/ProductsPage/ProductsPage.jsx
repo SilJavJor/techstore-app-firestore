@@ -1,29 +1,50 @@
 /* ==========================================================================
   Componente ProductsPage.jsx
-  Descripción: Vista de listado y administración de productos con columnas
-    separadas para Marca y Categoría. El botón superior "+ Agregar Producto"
-    navega a AddProductPage (/add-product) y "Editar" navega a
-    EditProductPage (/edit-product/:id), sin mostrar IDs en la grilla y
-    manteniendo los botones de acción en una sola línea.
+  Descripción: Vista de listado y administración de productos con React
+    Bootstrap, paleta TechStore y modales MsgBtnAccept / MsgBtnAcceptCancel.
   Autor: Silvio Jorda
-  Fecha: 2026-12-02
+  Fecha: 2026-12-08
 ========================================================================== */
 
 // Importaciones
 import { Link } from 'react-router-dom';
-import { Container, Card, Table, Badge, Button, Form, Row, Col, Spinner, Alert } from 'react-bootstrap';
-import { useProductsPage } from './useProductsPage';
+import { Container, Card, Table, Badge, Button, Form, Row, Col, Spinner } from 'react-bootstrap';
+import { useProductsPage, formatProductDeletedDate } from './useProductsPage';
 import { MsgBtnAccept } from '../../MsgBtnAccept/MsgBtnAccept';
+import { MsgBtnAcceptCancel } from '../../MsgBtnAcceptCancel/MsgBtnAcceptCancel';
 
 // Estilos
 import styles from './ProductsPage.module.css';
 import '../../../styles/Inputs/Inputs.css';
 
 export function ProductsPage() {
-  const { filteredProducts, totalCount, activeCount, deletedCount, loadingProducts, errorProducts,
-    bulkBusy, statusFilter, setStatusFilter, searchTerm, setSearchTerm, processingId, reloadProducts,
-    getBrandLabel, getCategoryLabel, handleSoftDelete, handleRestore, handleHardDelete,
-    handleSeedProducts, handleClearProducts, handleResetProducts, modalConfig, closeModal,
+  const {
+    filteredProducts,
+    totalCount,
+    activeCount,
+    deletedCount,
+    loadingProducts,
+    errorProducts,
+    bulkBusy,
+    statusFilter,
+    setStatusFilter,
+    searchTerm,
+    setSearchTerm,
+    processingId,
+    reloadProducts,
+    getBrandLabel,
+    getCategoryLabel,
+    handleSoftDelete,
+    handleRestore,
+    handleHardDelete,
+    handleSeedProducts,
+    handleClearProducts,
+    handleResetProducts,
+    modalConfig,
+    closeModal,
+    confirmModal,
+    closeConfirmModal,
+    handleConfirmAction,
   } = useProductsPage();
 
   return (
@@ -41,6 +62,7 @@ export function ProductsPage() {
             <Button
               as={Link}
               to="/add-product"
+              state={{ fromAdmin: true }}
               size="sm"
               className={styles.tabBtnActive}
               disabled={bulkBusy}
@@ -50,6 +72,7 @@ export function ProductsPage() {
 
             <div className="d-flex flex-wrap gap-2">
               <Button
+                type="button"
                 size="sm"
                 variant="outline-success"
                 className={styles.actionBtn}
@@ -60,6 +83,7 @@ export function ProductsPage() {
               </Button>
 
               <Button
+                type="button"
                 size="sm"
                 variant="outline-info"
                 className={styles.actionBtn}
@@ -70,6 +94,7 @@ export function ProductsPage() {
               </Button>
 
               <Button
+                type="button"
                 size="sm"
                 variant="outline-danger"
                 className={styles.actionBtn}
@@ -86,6 +111,7 @@ export function ProductsPage() {
             <Row className="g-3 align-items-center">
               <Col lg={6} className="d-flex flex-wrap gap-2">
                 <Button
+                  type="button"
                   size="sm"
                   className={statusFilter === 'active' ? styles.tabBtnActive : styles.tabBtn}
                   onClick={() => setStatusFilter('active')}
@@ -94,6 +120,7 @@ export function ProductsPage() {
                 </Button>
 
                 <Button
+                  type="button"
                   size="sm"
                   className={statusFilter === 'deleted' ? styles.tabBtnActive : styles.tabBtn}
                   onClick={() => setStatusFilter('deleted')}
@@ -102,6 +129,7 @@ export function ProductsPage() {
                 </Button>
 
                 <Button
+                  type="button"
                   size="sm"
                   className={statusFilter === 'all' ? styles.tabBtnActive : styles.tabBtn}
                   onClick={() => setStatusFilter('all')}
@@ -121,10 +149,12 @@ export function ProductsPage() {
                 />
 
                 <Button
+                  type="button"
                   size="sm"
                   variant="outline-secondary"
                   onClick={reloadProducts}
                   title="Recargar"
+                  disabled={loadingProducts || bulkBusy}
                 >
                   ↻
                 </Button>
@@ -134,11 +164,13 @@ export function ProductsPage() {
 
           {loadingProducts ? (
             <div className="text-center py-5">
-              <Spinner animation="border" style={{ color: '#8de2d6' }} role="status" />
-              <p className="mt-3 text-secondary">Cargando productos...</p>
+              <Spinner animation="border" className={styles.spinner} role="status" />
+              <p className="mt-3 text-secondary">Cargando productos desde Firestore...</p>
             </div>
           ) : errorProducts ? (
-            <Alert variant="danger">Error al cargar productos: {errorProducts}</Alert>
+            <div className="text-center py-5 text-secondary">
+              No se pudieron cargar los productos desde Firestore. Podés reintentar con el botón ↻.
+            </div>
           ) : filteredProducts.length === 0 ? (
             <div className="text-center py-5 text-secondary">
               No se encontraron productos que coincidan con los filtros seleccionados.
@@ -163,6 +195,9 @@ export function ProductsPage() {
                     const isBusy = processingId === p.id || bulkBusy;
                     const brandName = getBrandLabel(p);
                     const categoryName = getCategoryLabel(p);
+                    const deletedDateLabel = isDeleted
+                      ? formatProductDeletedDate(p.deletedAt)
+                      : '';
 
                     return (
                       <tr key={p.id} className={isDeleted ? styles.deletedRow : ''}>
@@ -179,13 +214,22 @@ export function ProductsPage() {
                               />
                             )}
                             <div className={styles.productTextCol}>
-                              <div className="fw-bold text-truncate" style={{ color: '#8de2d6' }} title={p.name}>
-                                {p.name}
+                              <div className="d-flex align-items-center gap-2">
+                                <span
+                                  className={`fw-bold text-truncate ${styles.accentText}`}
+                                  title={p.name}
+                                >
+                                  {p.name}
+                                </span>
+                                {Boolean(p.oferta) && (
+                                  <Badge bg="info" text="dark">
+                                    Oferta
+                                  </Badge>
+                                )}
                               </div>
                               {p.description && (
                                 <div
-                                  className="small text-secondary text-truncate"
-                                  style={{ fontSize: '0.76rem' }}
+                                  className={`small text-secondary text-truncate ${styles.productDesc}`}
                                   title={p.description}
                                 >
                                   {p.description}
@@ -211,7 +255,7 @@ export function ProductsPage() {
                           )}
                         </td>
 
-                        <td className="small fw-bold text-nowrap" style={{ color: '#8de2d6' }}>
+                        <td className={`small fw-bold text-nowrap ${styles.accentText}`}>
                           ${Number(p.price || 0).toLocaleString('es-AR')}
                         </td>
 
@@ -225,9 +269,9 @@ export function ProductsPage() {
                           {isDeleted ? (
                             <div>
                               <Badge bg="danger">Inactivo</Badge>
-                              {p.deletedAt && (
-                                <div className="small text-secondary mt-1" style={{ fontSize: '0.7rem' }}>
-                                  {new Date(p.deletedAt).toLocaleDateString('es-AR')}
+                              {deletedDateLabel && (
+                                <div className={`small text-secondary mt-1 ${styles.deletedDate}`}>
+                                  {deletedDateLabel}
                                 </div>
                               )}
                             </div>
@@ -251,6 +295,7 @@ export function ProductsPage() {
 
                             {!isDeleted ? (
                               <Button
+                                type="button"
                                 size="sm"
                                 variant="outline-warning"
                                 className={`${styles.actionBtn} text-nowrap`}
@@ -263,6 +308,7 @@ export function ProductsPage() {
                             ) : (
                               <>
                                 <Button
+                                  type="button"
                                   size="sm"
                                   variant="outline-info"
                                   className={`${styles.actionBtn} text-nowrap`}
@@ -273,6 +319,7 @@ export function ProductsPage() {
                                 </Button>
 
                                 <Button
+                                  type="button"
                                   size="sm"
                                   variant="danger"
                                   className={`${styles.actionBtn} text-nowrap`}
@@ -295,13 +342,21 @@ export function ProductsPage() {
         </Card.Body>
       </Card>
 
+      <MsgBtnAcceptCancel
+        isOpen={confirmModal.show}
+        onClose={closeConfirmModal}
+        onConfirm={handleConfirmAction}
+        title={confirmModal.title}
+        message={confirmModal.message}
+        confirmText={confirmModal.confirmText}
+        cancelText={confirmModal.cancelText}
+      />
+
       <MsgBtnAccept
         isOpen={modalConfig.show}
         onClose={closeModal}
         title={modalConfig.title}
         message={modalConfig.message}
-        confirmText="Aceptar"
-        showCancel={false}
       />
     </Container>
   );

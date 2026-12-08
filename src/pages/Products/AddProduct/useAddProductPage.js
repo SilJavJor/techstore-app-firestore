@@ -1,14 +1,15 @@
 /* ==========================================================================
   Hook: useAddProductPage.js
   Descripción: Encapsula estado, marcas, categorías, subida a ImgBB,
-    validación y alta de productos en Firestore.
+    validación y alta de productos en Firestore. Muestra el botón Volver
+    únicamente si se ingresó desde la vista de administración.
   Autor: Silvio Jorda
-  Fecha: 2026-12-01
+  Fecha: 2026-12-08
 ========================================================================== */
 
 // Importaciones
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useRef, useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 
 // Contextos
 import { useProducts } from '../../../context/Products/ProductsContext';
@@ -24,6 +25,7 @@ const INITIAL_PRODUCT_DATA = {
   brandId: '',
   price: '',
   stock: '',
+  oferta: false,
   image: '',
   description: '',
   active: true,
@@ -31,18 +33,20 @@ const INITIAL_PRODUCT_DATA = {
 
 export function useAddProductPage() {
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const showBackButton = Boolean(location.state?.fromAdmin);
 
   const { addProduct } = useProducts();
-
   const { categories, loadingCategories, errorCategories } = useCategories();
-
   const { brands, loadingBrands, errorBrands } = useBrands();
 
   const [productData, setProductData] = useState(INITIAL_PRODUCT_DATA);
-
   const [imageFile, setImageFile] = useState(null);
-
+  const [imagePreviewUrl, setImagePreviewUrl] = useState('');
   const [uploading, setUploading] = useState(false);
+
+  const previewUrlRef = useRef('');
 
   const [modalConfig, setModalConfig] = useState({
     show: false,
@@ -50,6 +54,22 @@ export function useAddProductPage() {
     message: '',
     redirectOnClose: false,
   });
+
+  useEffect(() => {
+    return () => {
+      if (previewUrlRef.current) {
+        URL.revokeObjectURL(previewUrlRef.current);
+      }
+    };
+  }, []);
+
+  const clearLocalPreview = () => {
+    if (previewUrlRef.current) {
+      URL.revokeObjectURL(previewUrlRef.current);
+      previewUrlRef.current = '';
+    }
+    setImagePreviewUrl('');
+  };
 
   const handleCustomInvalid = (e, customMsg, typeMismatchMsg) => {
     if (e.target.validity.valueMissing) {
@@ -60,17 +80,24 @@ export function useAddProductPage() {
   };
 
   const handleChange = (e) => {
+    e.target.setCustomValidity('');
     const { name, value } = e.target;
 
     setProductData((prev) => ({
       ...prev,
-      [name]: name === 'active' ? value === 'true' : value,
+      [name]: name === 'active' || name === 'oferta' ? value === 'true' : value,
     }));
   };
 
   const handleFileChange = (e) => {
+    clearLocalPreview();
+
     if (e.target.files && e.target.files[0]) {
-      setImageFile(e.target.files[0]);
+      const file = e.target.files[0];
+      const objectUrl = URL.createObjectURL(file);
+      previewUrlRef.current = objectUrl;
+      setImageFile(file);
+      setImagePreviewUrl(objectUrl);
     } else {
       setImageFile(null);
     }
@@ -78,11 +105,10 @@ export function useAddProductPage() {
 
   const handleReset = () => {
     setProductData(INITIAL_PRODUCT_DATA);
-
     setImageFile(null);
+    clearLocalPreview();
 
     const fileInput = document.getElementById('archiveImage');
-
     if (fileInput) fileInput.value = '';
   };
 
@@ -104,8 +130,8 @@ export function useAddProductPage() {
     e.preventDefault();
 
     const trimmedName = String(productData.name || '').trim();
-
     const isActive = Boolean(productData.active);
+    const isOferta = Boolean(productData.oferta);
 
     if (!trimmedName) {
       setModalConfig({
@@ -114,7 +140,6 @@ export function useAddProductPage() {
         message: 'El nombre del producto no puede estar vacío.',
         redirectOnClose: false,
       });
-
       return;
     }
 
@@ -125,7 +150,6 @@ export function useAddProductPage() {
         message: 'Por favor, seleccioná una marca para el producto.',
         redirectOnClose: false,
       });
-
       return;
     }
 
@@ -136,12 +160,10 @@ export function useAddProductPage() {
         message: 'Por favor, seleccioná una categoría para el producto.',
         redirectOnClose: false,
       });
-
       return;
     }
 
     const numericPrice = Number(productData.price);
-
     const numericStock = Number(productData.stock);
 
     if (Number.isNaN(numericPrice) || numericPrice <= 0) {
@@ -151,7 +173,6 @@ export function useAddProductPage() {
         message: 'El precio del producto debe ser mayor a $ 0.',
         redirectOnClose: false,
       });
-
       return;
     }
 
@@ -162,17 +183,28 @@ export function useAddProductPage() {
         message: 'El stock disponible no puede ser negativo.',
         redirectOnClose: false,
       });
-
       return;
     }
 
-    const selectedBrand = brands?.find((b) => String(b.id) === String(productData.brandId));
+    let imageUrl = String(productData.image || '').trim();
 
-    const selectedCategory = categories?.find(
-      (c) => String(c.id) === String(productData.categoryId)
+    if (!imageFile && imageUrl && !/^(https?:\/\/|\.{0,2}\/).+/i.test(imageUrl)) {
+      setModalConfig({
+        show: true,
+        title: '¡ Ruta o URL Inválida !',
+        message: 'Ingresá una URL válida (http:// o https://) o una ruta local (./ o ../).',
+        redirectOnClose: false,
+      });
+      return;
+    }
+
+    const selectedBrand = (brands || []).find(
+      (b) => String(b.id) === String(productData.brandId)
     );
 
-    let imageUrl = String(productData.image || '').trim();
+    const selectedCategory = (categories || []).find(
+      (c) => String(c.id) === String(productData.categoryId)
+    );
 
     try {
       setUploading(true);
@@ -193,6 +225,7 @@ export function useAddProductPage() {
         category: selectedCategory?.name || '',
         price: numericPrice,
         stock: numericStock,
+        oferta: isOferta,
         image: imageUrl,
         description: String(productData.description || '').trim(),
         active: isActive,
@@ -233,7 +266,9 @@ export function useAddProductPage() {
     loadingBrands,
     errorBrands,
     imageFile,
+    imagePreviewUrl,
     uploading,
+    showBackButton,
     modalConfig,
     closeModal,
     handleChange,

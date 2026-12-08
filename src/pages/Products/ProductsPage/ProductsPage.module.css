@@ -1,10 +1,13 @@
 /* ==========================================================================
   Estilos de Administración y Listado de Productos (ProductsPage.module.css)
   Autor: Silvio Jorda
-  Fecha: 2026-12-02
+  Fecha: 2026-12-08
 ========================================================================== */
 
 .card {
+  --bs-card-bg: #1a1a1a;
+  --bs-card-color: #f5f5f5;
+  --bs-card-border-color: #2e2e2e;
   width: 100% !important;
   max-width: 1250px !important;
   margin: 0 auto !important;
@@ -29,6 +32,14 @@
   margin-bottom: 1.5rem;
 }
 
+.spinner {
+  color: #8de2d6;
+}
+
+.accentText {
+  color: #8de2d6;
+}
+
 .filterBar {
   background-color: #111111;
   border: 1px solid #333333;
@@ -37,32 +48,36 @@
 }
 
 .tabBtn {
-  background-color: #222222;
-  color: #d0d0d0;
-  border: 1px solid #3c3c3c;
+  --bs-btn-bg: #222222;
+  --bs-btn-color: #d0d0d0;
+  --bs-btn-border-color: #3c3c3c;
+  --bs-btn-hover-bg: #2c2c2c;
+  --bs-btn-hover-color: #ffffff;
+  --bs-btn-hover-border-color: #8de2d6;
+  --bs-btn-active-bg: #2c2c2c;
+  --bs-btn-active-color: #ffffff;
+  --bs-btn-active-border-color: #8de2d6;
+  --bs-btn-focus-shadow-rgb: 141, 226, 214;
+
   font-size: 0.85rem;
   font-weight: 600;
   transition: all 0.2s ease;
 }
 
-.tabBtn:hover {
-  background-color: #2c2c2c;
-  color: #ffffff;
-  border-color: #8de2d6;
-}
-
 .tabBtnActive {
-  background-color: #8de2d6;
-  color: #111111;
-  border: 1px solid #8de2d6;
+  --bs-btn-bg: #8de2d6;
+  --bs-btn-color: #111111;
+  --bs-btn-border-color: #8de2d6;
+  --bs-btn-hover-bg: #76cfc3;
+  --bs-btn-hover-color: #111111;
+  --bs-btn-hover-border-color: #76cfc3;
+  --bs-btn-active-bg: #76cfc3;
+  --bs-btn-active-color: #111111;
+  --bs-btn-active-border-color: #76cfc3;
+  --bs-btn-focus-shadow-rgb: 141, 226, 214;
+
   font-size: 0.85rem;
   font-weight: 700;
-}
-
-.tabBtnActive:hover {
-  background-color: #76cfc3;
-  color: #111111;
-  border-color: #76cfc3;
 }
 
 .tableWrapper {
@@ -73,8 +88,10 @@
 }
 
 .table {
+  --bs-table-bg: #111111;
+  --bs-table-color: #e8e8e8;
+  --bs-table-border-color: #242424;
   margin-bottom: 0;
-  color: #f0f0f0;
   vertical-align: middle;
 }
 
@@ -89,14 +106,12 @@
 }
 
 .table tbody td {
-  background-color: #111111;
-  color: #e8e8e8;
-  border-bottom: 1px solid #242424;
   padding: 0.7rem 0.6rem;
   font-size: 0.88rem;
 }
 
 .deletedRow td {
+  --bs-table-bg: rgba(220, 53, 69, 0.08);
   background-color: rgba(220, 53, 69, 0.08) !important;
   color: #b5b5b5 !important;
 }
@@ -112,6 +127,14 @@
 
 .productTextCol {
   max-width: 240px;
+}
+
+.productDesc {
+  font-size: 0.76rem;
+}
+
+.deletedDate {
+  font-size: 0.7rem;
 }
 
 .actionBtn {

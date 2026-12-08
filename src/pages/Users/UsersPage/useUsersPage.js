@@ -1,14 +1,14 @@
 /* ==========================================================================
   Hook: useUsersPage.js
   Descripción: Gestiona filtros, búsqueda, cambio de rol, borrado lógico,
-    restauración, borrado físico, carga seed y limpieza masiva de usuarios.
-    El alta y edición se delegan a AddUserPage y EditUserPage.
+    restauración, borrado físico, carga seed y limpieza masiva de usuarios en
+    Firestore con modales MsgBtnAccept y MsgBtnAcceptCancel.
   Autor: Silvio Jorda
-  Fecha: 2026-12-03
+  Fecha: 2026-12-08
 ========================================================================== */
 
 // Importaciones
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 
 // Contextos
 import { useAuth } from '../../../context/Authentication/AuthContext';
@@ -29,22 +29,40 @@ const INITIAL_CONFIRM_MODAL = {
   cancelText: 'Cancelar',
 };
 
+export const formatUserDeletedDate = (deletedAt) => {
+  if (!deletedAt) return '';
+  const parsedDate =
+    typeof deletedAt?.toDate === 'function' ? deletedAt.toDate() : new Date(deletedAt);
+  return Number.isNaN(parsedDate.getTime())
+    ? ''
+    : parsedDate.toLocaleDateString('es-AR');
+};
+
 export function useUsersPage() {
   const { user: currentUser } = useAuth();
 
-  const { users, allUsers, deletedUsers, loadingUsers, errorUsers, loadUsers, changeUserRole,
-    softDeleteUser, restoreUser, hardDeleteUser, clearUsers, loadSeedUsers, resetUsers,
+  const {
+    users,
+    allUsers,
+    deletedUsers,
+    loadingUsers,
+    errorUsers,
+    loadUsers,
+    changeUserRole,
+    softDeleteUser,
+    restoreUser,
+    hardDeleteUser,
+    clearUsers,
+    loadSeedUsers,
+    resetUsers,
   } = useUsers();
 
   const [statusFilter, setStatusFilter] = useState('active'); // 'all' | 'active' | 'deleted'
-
   const [roleFilter, setRoleFilter] = useState('all'); // 'all' | 'admin' | 'user'
-
   const [searchTerm, setSearchTerm] = useState('');
-
   const [processingId, setProcessingId] = useState(null);
-
   const [bulkBusy, setBulkBusy] = useState(false);
+  const [dismissedError, setDismissedError] = useState(null);
 
   const [modalConfig, setModalConfig] = useState({
     show: false,
@@ -54,23 +72,43 @@ export function useUsersPage() {
 
   const [confirmModal, setConfirmModal] = useState(INITIAL_CONFIRM_MODAL);
 
+  const showLoadErrorModal = Boolean(errorUsers) && dismissedError !== errorUsers;
+
+  const activeModal = modalConfig.show
+    ? modalConfig
+    : showLoadErrorModal
+      ? {
+          show: true,
+          title: '¡ Error al Cargar Usuarios !',
+          message: `No se pudieron cargar los usuarios desde Firestore: ${errorUsers}`,
+        }
+      : { show: false, title: '', message: '' };
+
+  const closeModal = useCallback(() => {
+    if (modalConfig.show) {
+      setModalConfig({ show: false, title: '', message: '' });
+    } else if (showLoadErrorModal) {
+      setDismissedError(errorUsers);
+    }
+  }, [modalConfig.show, showLoadErrorModal, errorUsers]);
+
+  const reloadUsers = useCallback(() => {
+    setDismissedError(null);
+    loadUsers();
+  }, [loadUsers]);
+
   const filteredUsers = useMemo(() => {
-    return allUsers.filter((u) => {
+    return (allUsers || []).filter((u) => {
       const isDeleted = Number(u.deleted) === 1 || u.active === false;
 
       if (statusFilter === 'active' && isDeleted) return false;
-
       if (statusFilter === 'deleted' && !isDeleted) return false;
-
       if (roleFilter !== 'all' && (u.role || 'user') !== roleFilter) return false;
 
       if (searchTerm.trim() !== '') {
         const q = searchTerm.toLowerCase();
-
         const matchesName = (u.name || '').toLowerCase().includes(q);
-
         const matchesEmail = (u.email || '').toLowerCase().includes(q);
-
         const matchesId = (u.id || '').toLowerCase().includes(q);
 
         if (!matchesName && !matchesEmail && !matchesId) return false;
@@ -82,30 +120,26 @@ export function useUsersPage() {
 
   const fetchSeedData = async () => {
     const res = await fetch(USERS_DATA);
-
     if (!res.ok) {
       throw new Error(`No se pudo obtener ${USERS_DATA} (HTTP ${res.status}).`);
     }
     const data = await res.json();
-
     return Array.isArray(data) ? data : [];
   };
 
   const isSelf = (targetUser) => {
     const sameUid = Boolean(currentUser?.uid) && String(targetUser.id) === String(currentUser.uid);
-
     const sameEmail =
       Boolean(currentUser?.email) &&
       String(targetUser.email || '').toLowerCase() === String(currentUser.email).toLowerCase();
 
-      return sameUid || sameEmail;
+    return sameUid || sameEmail;
   };
 
   const handleToggleRole = (targetUser) => {
     if (isSelf(targetUser)) return;
 
     const nextRole = targetUser.role === 'admin' ? 'user' : 'admin';
-
     const roleLabel = nextRole === 'admin' ? 'Administrador' : 'Usuario estándar';
 
     setConfirmModal({
@@ -115,7 +149,7 @@ export function useUsersPage() {
       nextRole,
       seedList: null,
       title: '¡ Confirmar Cambio de Rol !',
-      message: `¿ Confirmás cambiar el rol de "${targetUser.name || targetUser.email}" a ${roleLabel}?`,
+      message: `¿Confirmás cambiar el rol de "${targetUser.name || targetUser.email}" a ${roleLabel}?`,
       confirmText: 'Aceptar',
       cancelText: 'Cancelar',
     });
@@ -131,7 +165,7 @@ export function useUsersPage() {
       nextRole: null,
       seedList: null,
       title: '¡ Confirmar Baja Lógica !',
-      message: `¿ Aplicar BAJA LÓGICA al usuario "${targetUser.name || targetUser.email}" ?\n\nEl usuario quedará inhabilitado para iniciar sesión, pero sus datos permanecerán y podrá ser restaurado.`,
+      message: `¿Aplicar baja lógica al usuario "${targetUser.name || targetUser.email}"?\n\nEl usuario quedará inhabilitado para iniciar sesión, pero sus datos permanecerán y podrá ser restaurado.`,
       confirmText: 'Aceptar',
       cancelText: 'Cancelar',
     });
@@ -145,7 +179,7 @@ export function useUsersPage() {
       nextRole: null,
       seedList: null,
       title: '¡ Confirmar Restauración !',
-      message: `¿ Restaurar al usuario "${targetUser.name || targetUser.email}" ?`,
+      message: `¿Restaurar al usuario "${targetUser.name || targetUser.email}" a estado activo?`,
       confirmText: 'Aceptar',
       cancelText: 'Cancelar',
     });
@@ -160,8 +194,8 @@ export function useUsersPage() {
       targetUser,
       nextRole: null,
       seedList: null,
-      title: '¡ Advertencia: Borrado Físisco !',
-      message: `ADVERTENCIA: ¿Ejecutar BORRADO FÍSICO definitivo del documento de "${targetUser.name || targetUser.email}" ?\n\nEsta acción es irreversible y eliminará su perfil, carrito y favoritos de la base de datos.`,
+      title: '¡ Advertencia: Borrado Físico !',
+      message: `¿Ejecutar borrado físico definitivo del documento de "${targetUser.name || targetUser.email}"?\n\nEsta acción es irreversible y eliminará su perfil, carrito y favoritos de la base de datos.`,
       confirmText: 'Aceptar',
       cancelText: 'Cancelar',
     });
@@ -170,7 +204,6 @@ export function useUsersPage() {
   const handleSeedUsers = async () => {
     try {
       setBulkBusy(true);
-
       const seedList = await fetchSeedData();
 
       setConfirmModal({
@@ -180,7 +213,7 @@ export function useUsersPage() {
         nextRole: null,
         seedList,
         title: '¡ Confirmar Carga Masiva !',
-        message: `¿Ejecutar CARGA MASIVA ${seedList.length} Usuario(s) desde users.json ?`,
+        message: `¿Ejecutar carga masiva de ${seedList.length} usuario(s) desde users.json hacia Firestore?`,
         confirmText: 'Aceptar',
         cancelText: 'Cancelar',
       });
@@ -203,7 +236,7 @@ export function useUsersPage() {
       nextRole: null,
       seedList: null,
       title: '¡ Advertencia: Eliminar Colección !',
-      message: `ADVERTENCIA: ¿ Vaciar por completo la colección "Usuarios" (${allUsers.length} documento(s)) ?\n\nEsta acción eliminará todos los documentos de Usuarios.`,
+      message: `¿Vaciar por completo la colección "Usuarios" (${(allUsers || []).length} documento(s))?\n\nEsta acción eliminará todos los documentos de Usuarios de Firestore.`,
       confirmText: 'Aceptar',
       cancelText: 'Cancelar',
     });
@@ -212,7 +245,6 @@ export function useUsersPage() {
   const handleResetUsers = async () => {
     try {
       setBulkBusy(true);
-
       const seedList = await fetchSeedData();
 
       setConfirmModal({
@@ -221,15 +253,15 @@ export function useUsersPage() {
         targetUser: null,
         nextRole: null,
         seedList,
-        title: '¡ Confirmar Reinicoío de Usuarios !',
-        message: `¿ Eliminar la colección "Usuarios" y volver a cargar los ${seedList.length} Usuario(s) base users.json?`,
+        title: '¡ Confirmar Reinicio de Usuarios !',
+        message: `¿Eliminar la colección "Usuarios" y volver a cargar los ${seedList.length} usuario(s) base desde users.json?`,
         confirmText: 'Aceptar',
         cancelText: 'Cancelar',
       });
     } catch (err) {
       setModalConfig({
         show: true,
-        title: '¡ Error en Reinicar !',
+        title: '¡ Error en Reiniciar !',
         message: err.message || 'No se pudo reiniciar la colección Usuarios.',
       });
     } finally {
@@ -252,6 +284,12 @@ export function useUsersPage() {
       try {
         setProcessingId(targetUser.id);
         await changeUserRole(targetUser.id, nextRole);
+        const roleLabel = nextRole === 'admin' ? 'Administrador' : 'Usuario estándar';
+        setModalConfig({
+          show: true,
+          title: '¡ Rol Actualizado !',
+          message: `El usuario "${targetUser.name || targetUser.email}" ahora tiene el rol ${roleLabel}.`,
+        });
       } catch (err) {
         setModalConfig({
           show: true,
@@ -267,8 +305,12 @@ export function useUsersPage() {
     if (action === 'softDelete' && targetUser) {
       try {
         setProcessingId(targetUser.id);
-
         await softDeleteUser(targetUser.id);
+        setModalConfig({
+          show: true,
+          title: '¡ Baja Lógica Aplicada !',
+          message: `El usuario "${targetUser.name || targetUser.email}" fue movido a inactivos.`,
+        });
       } catch (err) {
         setModalConfig({
           show: true,
@@ -284,8 +326,12 @@ export function useUsersPage() {
     if (action === 'restore' && targetUser) {
       try {
         setProcessingId(targetUser.id);
-
         await restoreUser(targetUser.id);
+        setModalConfig({
+          show: true,
+          title: '¡ Usuario Restaurado !',
+          message: `El usuario "${targetUser.name || targetUser.email}" volvió a estado activo.`,
+        });
       } catch (err) {
         setModalConfig({
           show: true,
@@ -301,9 +347,7 @@ export function useUsersPage() {
     if (action === 'hardDelete' && targetUser) {
       try {
         setProcessingId(targetUser.id);
-
         await hardDeleteUser(targetUser.id);
-
         setModalConfig({
           show: true,
           title: '¡ Registro Eliminado Físicamente !',
@@ -323,11 +367,8 @@ export function useUsersPage() {
 
     if (action === 'seed' && Array.isArray(seedList)) {
       try {
-
         setBulkBusy(true);
-
         const count = await loadSeedUsers(seedList);
-
         setModalConfig({
           show: true,
           title: '¡ Carga Completada !',
@@ -348,9 +389,7 @@ export function useUsersPage() {
     if (action === 'clear') {
       try {
         setBulkBusy(true);
-
         const count = await clearUsers();
-
         setModalConfig({
           show: true,
           title: '¡ Colección Eliminada !',
@@ -371,19 +410,17 @@ export function useUsersPage() {
     if (action === 'reset' && Array.isArray(seedList)) {
       try {
         setBulkBusy(true);
-
         await resetUsers(seedList);
-
         setModalConfig({
           show: true,
           title: '¡ Reset de Usuarios Completado !',
-          message: 'La colección users fue reiniciada con los datos de users.json.',
+          message: 'La colección Usuarios fue reiniciada con los datos de users.json.',
         });
       } catch (err) {
         setModalConfig({
           show: true,
           title: '¡ Error en Reset !',
-          message: err.message || 'No se pudo reiniciar la colección users.',
+          message: err.message || 'No se pudo reiniciar la colección Usuarios.',
         });
       } finally {
         setBulkBusy(false);
@@ -391,15 +428,11 @@ export function useUsersPage() {
     }
   };
 
-  const closeModal = () => {
-    setModalConfig({ show: false, title: '', message: '' });
-  };
-
   return {
     filteredUsers,
-    totalCount: allUsers.length,
-    activeCount: users.length,
-    deletedCount: deletedUsers.length,
+    totalCount: (allUsers || []).length,
+    activeCount: (users || []).length,
+    deletedCount: (deletedUsers || []).length,
     loadingUsers,
     errorUsers,
     bulkBusy,
@@ -411,7 +444,7 @@ export function useUsersPage() {
     setSearchTerm,
     processingId,
     isSelf,
-    reloadUsers: loadUsers,
+    reloadUsers,
     handleToggleRole,
     handleSoftDelete,
     handleRestore,
@@ -419,7 +452,7 @@ export function useUsersPage() {
     handleSeedUsers,
     handleClearUsers,
     handleResetUsers,
-    modalConfig,
+    modalConfig: activeModal,
     closeModal,
     confirmModal,
     closeConfirmModal,

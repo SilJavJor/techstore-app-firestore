@@ -1,16 +1,15 @@
 /* ==========================================================================
   Componente UsersPage.jsx
-  Descripción: Vista de administración de usuarios. El alta y la edición
-    redirigen a AddUserPage (/add-user) y EditUserPage (/edit-user/:id), sin
-    mostrar IDs / UIDs en la grilla.
+  Descripción: Vista de administración de usuarios con React Bootstrap,
+    paleta TechStore y modales MsgBtnAccept / MsgBtnAcceptCancel.
   Autor: Silvio Jorda
-  Fecha: 2026-12-03
+  Fecha: 2026-12-08
 ========================================================================== */
 
 // Importaciones
 import { Link } from 'react-router-dom';
-import { Container, Card, Table, Badge, Button, Form, Row, Col, Spinner, Alert } from 'react-bootstrap';
-import { useUsersPage } from './useUsersPage';
+import { Container, Card, Table, Badge, Button, Form, Row, Col, Spinner } from 'react-bootstrap';
+import { useUsersPage, formatUserDeletedDate } from './useUsersPage';
 import { MsgBtnAccept } from '../../MsgBtnAccept/MsgBtnAccept';
 import { MsgBtnAcceptCancel } from '../../MsgBtnAcceptCancel/MsgBtnAcceptCancel';
 
@@ -19,11 +18,36 @@ import styles from './UsersPage.module.css';
 import '../../../styles/Inputs/Inputs.css';
 
 export function UsersPage() {
-  const { filteredUsers, totalCount, activeCount, deletedCount, loadingUsers, errorUsers,
-    bulkBusy, statusFilter, setStatusFilter, roleFilter, setRoleFilter, searchTerm, setSearchTerm,
-    processingId, isSelf, reloadUsers, handleToggleRole, handleSoftDelete, handleRestore, handleHardDelete,
-    handleSeedUsers, handleClearUsers, handleResetUsers, modalConfig, closeModal, confirmModal,
-    closeConfirmModal, handleConfirmAction, } = useUsersPage();
+  const {
+    filteredUsers,
+    totalCount,
+    activeCount,
+    deletedCount,
+    loadingUsers,
+    errorUsers,
+    bulkBusy,
+    statusFilter,
+    setStatusFilter,
+    roleFilter,
+    setRoleFilter,
+    searchTerm,
+    setSearchTerm,
+    processingId,
+    isSelf,
+    reloadUsers,
+    handleToggleRole,
+    handleSoftDelete,
+    handleRestore,
+    handleHardDelete,
+    handleSeedUsers,
+    handleClearUsers,
+    handleResetUsers,
+    modalConfig,
+    closeModal,
+    confirmModal,
+    closeConfirmModal,
+    handleConfirmAction,
+  } = useUsersPage();
 
   return (
     <Container fluid="lg" className="py-5">
@@ -40,6 +64,7 @@ export function UsersPage() {
             <Button
               as={Link}
               to="/add-user"
+              state={{ fromAdmin: true }}
               size="sm"
               className={styles.tabBtnActive}
               disabled={bulkBusy}
@@ -49,6 +74,7 @@ export function UsersPage() {
 
             <div className="d-flex flex-wrap gap-2">
               <Button
+                type="button"
                 size="sm"
                 variant="outline-success"
                 className={styles.actionBtn}
@@ -59,6 +85,7 @@ export function UsersPage() {
               </Button>
 
               <Button
+                type="button"
                 size="sm"
                 variant="outline-info"
                 className={styles.actionBtn}
@@ -69,6 +96,7 @@ export function UsersPage() {
               </Button>
 
               <Button
+                type="button"
                 size="sm"
                 variant="outline-danger"
                 className={styles.actionBtn}
@@ -85,6 +113,7 @@ export function UsersPage() {
             <Row className="g-3 align-items-center">
               <Col lg={5} className="d-flex flex-wrap gap-2">
                 <Button
+                  type="button"
                   size="sm"
                   className={statusFilter === 'active' ? styles.tabBtnActive : styles.tabBtn}
                   onClick={() => setStatusFilter('active')}
@@ -93,6 +122,7 @@ export function UsersPage() {
                 </Button>
 
                 <Button
+                  type="button"
                   size="sm"
                   className={statusFilter === 'deleted' ? styles.tabBtnActive : styles.tabBtn}
                   onClick={() => setStatusFilter('deleted')}
@@ -101,6 +131,7 @@ export function UsersPage() {
                 </Button>
 
                 <Button
+                  type="button"
                   size="sm"
                   className={statusFilter === 'all' ? styles.tabBtnActive : styles.tabBtn}
                   onClick={() => setStatusFilter('all')}
@@ -134,10 +165,12 @@ export function UsersPage() {
                 />
 
                 <Button
+                  type="button"
                   size="sm"
                   variant="outline-secondary"
                   onClick={reloadUsers}
                   title="Recargar"
+                  disabled={loadingUsers || bulkBusy}
                 >
                   ↻
                 </Button>
@@ -147,12 +180,13 @@ export function UsersPage() {
 
           {loadingUsers ? (
             <div className="text-center py-5">
-              <Spinner animation="border" style={{ color: '#8de2d6' }} role="status" />
-
-              <p className="mt-3 text-secondary">Cargando Usuarios...</p>
+              <Spinner animation="border" className={styles.spinner} role="status" />
+              <p className="mt-3 text-secondary">Cargando usuarios desde Firestore...</p>
             </div>
           ) : errorUsers ? (
-            <Alert variant="danger">Error al cargar usuarios: {errorUsers}</Alert>
+            <div className="text-center py-5 text-secondary">
+              No se pudieron cargar los usuarios desde Firestore. Podés reintentar con el botón ↻.
+            </div>
           ) : filteredUsers.length === 0 ? (
             <div className="text-center py-5 text-secondary">
               No se encontraron usuarios que coincidan con los filtros seleccionados.
@@ -172,10 +206,11 @@ export function UsersPage() {
                 <tbody>
                   {filteredUsers.map((u) => {
                     const isDeleted = Number(u.deleted) === 1 || u.active === false;
-
                     const selfAccount = isSelf(u);
-
                     const isBusy = processingId === u.id || bulkBusy;
+                    const deletedDateLabel = isDeleted
+                      ? formatUserDeletedDate(u.deletedAt)
+                      : '';
 
                     return (
                       <tr key={u.id} className={isDeleted ? styles.deletedRow : ''}>
@@ -185,12 +220,9 @@ export function UsersPage() {
                               <img
                                 src={u.image}
                                 alt={u.name || u.email}
-                                style={{
-                                  width: '36px',
-                                  height: '36px',
-                                  borderRadius: '50%',
-                                  objectFit: 'cover',
-                                  border: '1px solid #3c3c3c',
+                                className={styles.avatar}
+                                onError={(e) => {
+                                  e.currentTarget.style.display = 'none';
                                 }}
                               />
                             )}
@@ -222,9 +254,9 @@ export function UsersPage() {
                           {isDeleted ? (
                             <div>
                               <Badge bg="danger">Inactivo</Badge>
-                              {u.deletedAt && (
-                                <div className="small text-secondary mt-1" style={{ fontSize: '0.72rem' }}>
-                                  {new Date(u.deletedAt).toLocaleDateString('es-AR')}
+                              {deletedDateLabel && (
+                                <div className={`small text-secondary mt-1 ${styles.deletedDate}`}>
+                                  {deletedDateLabel}
                                 </div>
                               )}
                             </div>
@@ -238,14 +270,14 @@ export function UsersPage() {
                           {Array.isArray(u.favorites) ? u.favorites.length : 0}
                         </td>
 
-                        <td className="text-end">
-                          <div className="d-inline-flex flex-wrap justify-content-end gap-2">
+                        <td className="text-end text-nowrap">
+                          <div className="d-inline-flex flex-nowrap justify-content-end align-items-center gap-1">
                             <Button
                               as={Link}
                               to={`/edit-user/${u.id}`}
                               size="sm"
                               variant="outline-light"
-                              className={styles.actionBtn}
+                              className={`${styles.actionBtn} text-nowrap`}
                               disabled={isBusy}
                             >
                               Editar
@@ -254,23 +286,33 @@ export function UsersPage() {
                             {!isDeleted ? (
                               <>
                                 <Button
+                                  type="button"
                                   size="sm"
                                   variant="outline-info"
-                                  className={styles.actionBtn}
+                                  className={`${styles.actionBtn} text-nowrap`}
                                   disabled={selfAccount || isBusy}
                                   onClick={() => handleToggleRole(u)}
-                                  title={selfAccount ? 'No podés modificar tu propio rol' : 'Alternar rol'}
+                                  title={
+                                    selfAccount
+                                      ? 'No podés modificar tu propio rol'
+                                      : 'Alternar rol'
+                                  }
                                 >
                                   {u.role === 'admin' ? 'Pasar a User' : 'Hacer Admin'}
                                 </Button>
 
                                 <Button
+                                  type="button"
                                   size="sm"
                                   variant="outline-warning"
-                                  className={styles.actionBtn}
+                                  className={`${styles.actionBtn} text-nowrap`}
                                   disabled={selfAccount || isBusy}
                                   onClick={() => handleSoftDelete(u)}
-                                  title={selfAccount ? 'No podés darte de baja a vos mismo' : 'Marcar active = false, deleted = 1'}
+                                  title={
+                                    selfAccount
+                                      ? 'No podés darte de baja a vos mismo'
+                                      : 'Dar de baja lógica'
+                                  }
                                 >
                                   Baja Lógica
                                 </Button>
@@ -278,9 +320,10 @@ export function UsersPage() {
                             ) : (
                               <>
                                 <Button
+                                  type="button"
                                   size="sm"
                                   variant="outline-success"
-                                  className={styles.actionBtn}
+                                  className={`${styles.actionBtn} text-nowrap`}
                                   disabled={isBusy}
                                   onClick={() => handleRestore(u)}
                                 >
@@ -288,9 +331,10 @@ export function UsersPage() {
                                 </Button>
 
                                 <Button
+                                  type="button"
                                   size="sm"
                                   variant="danger"
-                                  className={styles.actionBtn}
+                                  className={`${styles.actionBtn} text-nowrap`}
                                   disabled={selfAccount || isBusy}
                                   onClick={() => handleHardDelete(u)}
                                 >

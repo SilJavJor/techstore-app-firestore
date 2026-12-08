@@ -1,12 +1,12 @@
 /* ==========================================================================
   Componente AddUserPage.jsx
-  Descripción: Página para el alta de usuarios en Firestore con estética
-    homologada a Alta de Marcas y subida de avatar a ImgBB.
+  Descripción: Página para el alta de usuarios en Firestore con subida de
+    avatar a ImgBB y Bootstrap 5.
   Autor: Silvio Jorda
-  Fecha: 2026-11-26
+  Fecha: 2026-12-08
 ========================================================================== */
 
-// Importaiones
+// Importaciones
 import { Container, Card, Form, Row, Col, Button } from 'react-bootstrap';
 import { useAddUserPage } from './useAddUserPage';
 import { CustomFileInput } from '../../../components/UI/CustomFileInput/CustomFileInput';
@@ -25,7 +25,9 @@ export function AddUserPage() {
   const {
     formData,
     imageFile,
+    imagePreviewUrl,
     uploading,
+    showBackButton,
     modalConfig,
     closeModal,
     handleChange,
@@ -35,6 +37,8 @@ export function AddUserPage() {
     handleBack,
     handleCustomInvalid,
   } = useAddUserPage();
+
+  const previewSrc = imagePreviewUrl || formData.image;
 
   return (
     <Container className="py-5 d-flex justify-content-center align-items-center">
@@ -64,7 +68,6 @@ export function AddUserPage() {
                     disabled={uploading}
                     className="input"
                     onInvalid={(e) => handleCustomInvalid(e, 'Ingresá el nombre y apellido.')}
-                    onInput={(e) => e.target.setCustomValidity('')}
                   />
                 </Form.Group>
               </Col>
@@ -89,7 +92,6 @@ export function AddUserPage() {
                         'Ingresá un correo electrónico válido.'
                       )
                     }
-                    onInput={(e) => e.target.setCustomValidity('')}
                   />
                 </Form.Group>
               </Col>
@@ -136,7 +138,7 @@ export function AddUserPage() {
             <Form.Group controlId="id">
               <Form.Label className="label">
                 UID de Firebase Auth{' '}
-                <span className="text-muted fw-normal">
+                <span className="text-secondary fw-normal">
                   (Opcional; si lo dejás vacío se genera ID automático)
                 </span>
               </Form.Label>
@@ -152,47 +154,62 @@ export function AddUserPage() {
               />
             </Form.Group>
 
+            {/* Vista previa del Avatar */}
+            {previewSrc && (
+              <div className="d-flex align-items-center gap-3">
+                <img
+                  src={previewSrc}
+                  alt={formData.name || 'Vista previa'}
+                  className={styles.avatarPreview}
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none';
+                  }}
+                />
+                <span className="small text-secondary">
+                  {imagePreviewUrl ? 'Avatar seleccionado para subir' : 'Vista previa de avatar'}
+                </span>
+              </div>
+            )}
+
             {/* Subida de Imagen / Avatar */}
             <CustomFileInput
               controlId="archiveImage"
               label={
                 <>
                   Imagen / Avatar{' '}
-                  <span className="text-muted fw-normal">(Subida a ImgBB)</span>
+                  <span className="text-secondary fw-normal">(Subida a ImgBB)</span>
                 </>
               }
               onChange={handleFileChange}
             />
 
-            {/* URL directa de Imagen */}
+            {/* URL o ruta local de Imagen */}
             <Form.Group controlId="image">
-              <Form.Label className="label">O ingresar URL directa de la imagen</Form.Label>
+              <Form.Label className="label">O ingresar URL / ruta local de la imagen</Form.Label>
 
               <Form.Control
-                type="url"
+                type="text"
                 name="image"
                 value={formData.image}
                 onChange={handleChange}
-                placeholder="https://..."
+                placeholder="https://... o ../../images/avatar.webp"
                 disabled={uploading || Boolean(imageFile)}
                 className="input"
-                onInvalid={(e) =>
-                  handleCustomInvalid(e, null, 'Ingresá una URL de imagen válida.')
-                }
-                onInput={(e) => e.target.setCustomValidity('')}
               />
             </Form.Group>
 
             {/* Botones de Acción */}
             <div className="d-flex flex-wrap gap-3 mt-3">
-              <Button
-                type="button"
-                className="cleanBtn"
-                onClick={handleBack}
-                disabled={uploading}
-              >
-                Volver
-              </Button>
+              {showBackButton && (
+                <Button
+                  type="button"
+                  className="cleanBtn"
+                  onClick={handleBack}
+                  disabled={uploading}
+                >
+                  Volver
+                </Button>
+              )}
 
               <Button
                 type="button"

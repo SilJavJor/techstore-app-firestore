@@ -1,14 +1,15 @@
 /* ==========================================================================
   Hook: useAddTeamPage.js
   Descripción: Encapsula estado, subida de foto a ImgBB, validación y alta
-    de integrantes del equipo en Firestore.
+    de integrantes del equipo en Firestore. Muestra el botón Volver
+    únicamente si se ingresó desde la vista de administración.
   Autor: Silvio Jorda
-  Fecha: 2026-11-27
+  Fecha: 2026-12-08
 ========================================================================== */
 
 // Importaciones
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useRef, useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 
 // Contexto
 import { useTeam } from '../../../context/Teams/TeamsContext';
@@ -28,14 +29,18 @@ const INITIAL_FORM = {
 
 export function useAddTeamPage() {
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const showBackButton = Boolean(location.state?.fromAdmin);
 
   const { allTeam, addTeamMember } = useTeam();
 
   const [formData, setFormData] = useState(INITIAL_FORM);
-
   const [imageFile, setImageFile] = useState(null);
-
+  const [imagePreviewUrl, setImagePreviewUrl] = useState('');
   const [uploading, setUploading] = useState(false);
+
+  const previewUrlRef = useRef('');
 
   const [modalConfig, setModalConfig] = useState({
     show: false,
@@ -43,6 +48,22 @@ export function useAddTeamPage() {
     message: '',
     redirectOnClose: false,
   });
+
+  useEffect(() => {
+    return () => {
+      if (previewUrlRef.current) {
+        URL.revokeObjectURL(previewUrlRef.current);
+      }
+    };
+  }, []);
+
+  const clearLocalPreview = () => {
+    if (previewUrlRef.current) {
+      URL.revokeObjectURL(previewUrlRef.current);
+      previewUrlRef.current = '';
+    }
+    setImagePreviewUrl('');
+  };
 
   const handleCustomInvalid = (e, customMsg, typeMismatchMsg) => {
     if (e.target.validity.valueMissing) {
@@ -53,6 +74,7 @@ export function useAddTeamPage() {
   };
 
   const handleChange = (e) => {
+    e.target.setCustomValidity('');
     const { name, value } = e.target;
 
     setFormData((prev) => ({
@@ -62,8 +84,14 @@ export function useAddTeamPage() {
   };
 
   const handleFileChange = (e) => {
+    clearLocalPreview();
+
     if (e.target.files && e.target.files[0]) {
-      setImageFile(e.target.files[0]);
+      const file = e.target.files[0];
+      const objectUrl = URL.createObjectURL(file);
+      previewUrlRef.current = objectUrl;
+      setImageFile(file);
+      setImagePreviewUrl(objectUrl);
     } else {
       setImageFile(null);
     }
@@ -71,8 +99,8 @@ export function useAddTeamPage() {
 
   const handleReset = () => {
     setFormData(INITIAL_FORM);
-
     setImageFile(null);
+    clearLocalPreview();
 
     const fileInput = document.getElementById('imagen');
     if (fileInput) fileInput.value = '';
@@ -96,11 +124,8 @@ export function useAddTeamPage() {
     e.preventDefault();
 
     const trimmedName = formData.name.trim();
-
     const trimmedRole = formData.role.trim().replace(/\s+/g, ' ');
-
     const trimmedEmail = formData.email.trim().toLowerCase();
-
     const isActive = Boolean(formData.active);
 
     if (!trimmedName || !trimmedRole || !trimmedEmail) {
@@ -122,7 +147,6 @@ export function useAddTeamPage() {
         message: 'Por favor, ingresá una dirección de correo electrónico válida.',
         redirectOnClose: false,
       });
-
       return;
     }
 
@@ -133,13 +157,13 @@ export function useAddTeamPage() {
         message: 'Por favor, seleccioná una foto de perfil para el integrante.',
         redirectOnClose: false,
       });
-
       return;
     }
 
-    const isDuplicate = allTeam?.some(
+    const isDuplicate = (allTeam || []).some(
       (member) =>
         Number(member.deleted) !== 1 &&
+        member.active !== false &&
         String(member.email || '').trim().toLowerCase() === trimmedEmail
     );
 
@@ -150,7 +174,6 @@ export function useAddTeamPage() {
         message: `El integrante con el correo "${trimmedEmail}" ya se encuentra registrado.`,
         redirectOnClose: false,
       });
-
       return;
     }
 
@@ -158,7 +181,6 @@ export function useAddTeamPage() {
       setUploading(true);
 
       const imageUrl = await uploadToImgBB(imageFile);
-
       const now = new Date().toISOString();
 
       await addTeamMember({
@@ -201,7 +223,9 @@ export function useAddTeamPage() {
   return {
     formData,
     imageFile,
+    imagePreviewUrl,
     uploading,
+    showBackButton,
     modalConfig,
     closeModal,
     handleChange,

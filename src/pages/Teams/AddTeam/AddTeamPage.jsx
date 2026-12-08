@@ -1,9 +1,9 @@
 /* ==========================================================================
   Componente AddTeamPage.jsx
   Descripción: Página para el alta de un nuevo integrante del equipo en
-    Firestore con subida de foto a ImgBB.
+    Firestore con subida de foto a ImgBB y Bootstrap 5.
   Autor: Silvio Jorda
-  Fecha: 2026-11-27
+  Fecha: 2026-12-08
 ========================================================================== */
 
 // Importaciones
@@ -21,8 +21,20 @@ import '../../../styles/Inputs/Inputs.css';
 import '../../../styles/Buttons/ActionButtons.css';
 
 export function AddTeamPage() {
-  const { formData, uploading, modalConfig, closeModal, handleChange, handleFileChange, handleReset,
-    handleSubmit, handleBack, handleCustomInvalid, } = useAddTeamPage();
+  const {
+    formData,
+    imagePreviewUrl,
+    uploading,
+    showBackButton,
+    modalConfig,
+    closeModal,
+    handleChange,
+    handleFileChange,
+    handleReset,
+    handleSubmit,
+    handleBack,
+    handleCustomInvalid,
+  } = useAddTeamPage();
 
   return (
     <Container className="py-5 d-flex justify-content-center align-items-center">
@@ -50,7 +62,6 @@ export function AddTeamPage() {
                 onInvalid={(e) =>
                   handleCustomInvalid(e, 'Por favor, ingresá el nombre completo del integrante.')
                 }
-                onInput={(e) => e.target.setCustomValidity('')}
               />
             </Form.Group>
 
@@ -70,7 +81,6 @@ export function AddTeamPage() {
                     onInvalid={(e) =>
                       handleCustomInvalid(e, 'Por favor, ingresá el puesto o rol del integrante.')
                     }
-                    onInput={(e) => e.target.setCustomValidity('')}
                   />
                 </Form.Group>
               </Col>
@@ -110,7 +120,6 @@ export function AddTeamPage() {
                     'Por favor, ingresá un correo electrónico válido.'
                   )
                 }
-                onInput={(e) => e.target.setCustomValidity('')}
               />
             </Form.Group>
 
@@ -118,7 +127,7 @@ export function AddTeamPage() {
               <Col md={6}>
                 <Form.Group controlId="linkedin">
                   <Form.Label className="label">
-                    Perfil de LinkedIn <span className="text-muted fw-normal">(Opcional)</span>
+                    Perfil de LinkedIn <span className="text-secondary fw-normal">(Opcional)</span>
                   </Form.Label>
                   <Form.Control
                     type="url"
@@ -131,7 +140,6 @@ export function AddTeamPage() {
                     onInvalid={(e) =>
                       handleCustomInvalid(e, null, 'Por favor, ingresá una URL válida de LinkedIn.')
                     }
-                    onInput={(e) => e.target.setCustomValidity('')}
                   />
                 </Form.Group>
               </Col>
@@ -139,7 +147,7 @@ export function AddTeamPage() {
               <Col md={6}>
                 <Form.Group controlId="github">
                   <Form.Label className="label">
-                    Perfil de GitHub <span className="text-muted fw-normal">(Opcional)</span>
+                    Perfil de GitHub <span className="text-secondary fw-normal">(Opcional)</span>
                   </Form.Label>
                   <Form.Control
                     type="url"
@@ -152,11 +160,23 @@ export function AddTeamPage() {
                     onInvalid={(e) =>
                       handleCustomInvalid(e, null, 'Por favor, ingresá una URL válida de GitHub.')
                     }
-                    onInput={(e) => e.target.setCustomValidity('')}
                   />
                 </Form.Group>
               </Col>
             </Row>
+
+            {imagePreviewUrl && (
+              <div className="d-flex align-items-center gap-3">
+                <img
+                  src={imagePreviewUrl}
+                  alt={formData.name || 'Vista previa'}
+                  className={styles.avatarPreview}
+                />
+                <span className="small text-secondary">
+                  Foto de perfil seleccionada para subir
+                </span>
+              </div>
+            )}
 
             <Form.Group controlId="imagen">
               <Form.Label className="label">Foto de Perfil (Subida a ImgBB) *</Form.Label>
@@ -172,13 +192,12 @@ export function AddTeamPage() {
                 onInvalid={(e) =>
                   handleCustomInvalid(e, 'Por favor, seleccioná una foto de perfil.')
                 }
-                onInput={(e) => e.target.setCustomValidity('')}
               />
             </Form.Group>
 
             <Form.Group controlId="bio">
               <Form.Label className="label">
-                Biografía / Presentación <span className="text-muted fw-normal">(Opcional)</span>
+                Biografía / Presentación <span className="text-secondary fw-normal">(Opcional)</span>
               </Form.Label>
               <Form.Control
                 as="textarea"
@@ -193,14 +212,16 @@ export function AddTeamPage() {
             </Form.Group>
 
             <div className="d-flex flex-wrap gap-3 mt-3">
-              <Button
-                type="button"
-                className="cleanBtn"
-                onClick={handleBack}
-                disabled={uploading}
-              >
-                Volver
-              </Button>
+              {showBackButton && (
+                <Button
+                  type="button"
+                  className="cleanBtn"
+                  onClick={handleBack}
+                  disabled={uploading}
+                >
+                  Volver
+                </Button>
+              )}
 
               <Button
                 type="button"

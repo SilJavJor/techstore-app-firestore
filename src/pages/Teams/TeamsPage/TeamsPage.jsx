@@ -1,16 +1,16 @@
 /* ==========================================================================
   Componente TeamsPage.jsx
-  Descripción: Vista de listado y administración de integrantes del equipo
-    (estilo CuponsPage), sin mostrar IDs en la grilla y manteniendo los
-    botones de acción en una sola línea.
+  Descripción: Vista de listado y administración de integrantes del equipo con
+    React Bootstrap, paleta TechStore y modales MsgBtnAccept /
+    MsgBtnAcceptCancel.
   Autor: Silvio Jorda
-  Fecha: 2026-12-03
+  Fecha: 2026-12-08
 ========================================================================== */
 
 // Importaciones
 import { Link } from 'react-router-dom';
-import { Container, Card, Table, Badge, Button, Form, Row, Col, Spinner, Alert } from 'react-bootstrap';
-import { useTeamsPage } from './useTeamsPage';
+import { Container, Card, Table, Badge, Button, Form, Row, Col, Spinner } from 'react-bootstrap';
+import { useTeamsPage, formatTeamDeletedDate } from './useTeamsPage';
 import { MsgBtnAccept } from '../../MsgBtnAccept/MsgBtnAccept';
 import { MsgBtnAcceptCancel } from '../../MsgBtnAcceptCancel/MsgBtnAcceptCancel';
 
@@ -19,10 +19,31 @@ import styles from './TeamsPage.module.css';
 import '../../../styles/Inputs/Inputs.css';
 
 export function TeamsPage() {
-  const { filteredTeam, totalCount, activeCount, deletedCount, loadingTeam, errorTeam, bulkBusy, 
-    statusFilter, setStatusFilter, searchTerm, setSearchTerm, processingId, reloadTeam, 
-    handleSoftDelete, handleRestore, handleHardDelete, handleSeedTeam, handleClearTeam, 
-    handleResetTeam, modalConfig, closeModal, confirmModal, closeConfirmModal, handleConfirmAction,
+  const {
+    filteredTeam,
+    totalCount,
+    activeCount,
+    deletedCount,
+    loadingTeam,
+    errorTeam,
+    bulkBusy,
+    statusFilter,
+    setStatusFilter,
+    searchTerm,
+    setSearchTerm,
+    processingId,
+    reloadTeam,
+    handleSoftDelete,
+    handleRestore,
+    handleHardDelete,
+    handleSeedTeam,
+    handleClearTeam,
+    handleResetTeam,
+    modalConfig,
+    closeModal,
+    confirmModal,
+    closeConfirmModal,
+    handleConfirmAction,
   } = useTeamsPage();
 
   return (
@@ -39,6 +60,7 @@ export function TeamsPage() {
             <Button
               as={Link}
               to="/add-team"
+              state={{ fromAdmin: true }}
               size="sm"
               className={styles.tabBtnActive}
               disabled={bulkBusy}
@@ -48,6 +70,7 @@ export function TeamsPage() {
 
             <div className="d-flex flex-wrap gap-2">
               <Button
+                type="button"
                 size="sm"
                 variant="outline-success"
                 className={styles.actionBtn}
@@ -58,16 +81,18 @@ export function TeamsPage() {
               </Button>
 
               <Button
+                type="button"
                 size="sm"
                 variant="outline-info"
                 className={styles.actionBtn}
                 disabled={bulkBusy}
                 onClick={handleResetTeam}
               >
-                Elimninar y Cargar Todo
+                Eliminar y Cargar Todo
               </Button>
 
               <Button
+                type="button"
                 size="sm"
                 variant="outline-danger"
                 className={styles.actionBtn}
@@ -84,6 +109,7 @@ export function TeamsPage() {
             <Row className="g-3 align-items-center">
               <Col lg={6} className="d-flex flex-wrap gap-2">
                 <Button
+                  type="button"
                   size="sm"
                   className={statusFilter === 'active' ? styles.tabBtnActive : styles.tabBtn}
                   onClick={() => setStatusFilter('active')}
@@ -92,6 +118,7 @@ export function TeamsPage() {
                 </Button>
 
                 <Button
+                  type="button"
                   size="sm"
                   className={statusFilter === 'deleted' ? styles.tabBtnActive : styles.tabBtn}
                   onClick={() => setStatusFilter('deleted')}
@@ -100,6 +127,7 @@ export function TeamsPage() {
                 </Button>
 
                 <Button
+                  type="button"
                   size="sm"
                   className={statusFilter === 'all' ? styles.tabBtnActive : styles.tabBtn}
                   onClick={() => setStatusFilter('all')}
@@ -119,10 +147,12 @@ export function TeamsPage() {
                 />
 
                 <Button
+                  type="button"
                   size="sm"
                   variant="outline-secondary"
                   onClick={reloadTeam}
                   title="Recargar"
+                  disabled={loadingTeam || bulkBusy}
                 >
                   ↻
                 </Button>
@@ -132,11 +162,13 @@ export function TeamsPage() {
 
           {loadingTeam ? (
             <div className="text-center py-5">
-              <Spinner animation="border" style={{ color: '#8de2d6' }} role="status" />
+              <Spinner animation="border" className={styles.spinner} role="status" />
               <p className="mt-3 text-secondary">Cargando integrantes desde Firestore...</p>
             </div>
           ) : errorTeam ? (
-            <Alert variant="danger">Error al cargar integrantes: {errorTeam}</Alert>
+            <div className="text-center py-5 text-secondary">
+              No se pudieron cargar los integrantes desde Firestore. Podés reintentar con el botón ↻.
+            </div>
           ) : filteredTeam.length === 0 ? (
             <div className="text-center py-5 text-secondary">
               No se encontraron integrantes que coincidan con los filtros seleccionados.
@@ -156,8 +188,10 @@ export function TeamsPage() {
                 <tbody>
                   {filteredTeam.map((member) => {
                     const isDeleted = Number(member.deleted) === 1 || member.active === false;
-
                     const isBusy = processingId === member.id || bulkBusy;
+                    const deletedDateLabel = isDeleted
+                      ? formatTeamDeletedDate(member.deletedAt)
+                      : '';
 
                     return (
                       <tr key={member.id} className={isDeleted ? styles.deletedRow : ''}>
@@ -168,23 +202,25 @@ export function TeamsPage() {
                                 src={member.image}
                                 alt={member.name}
                                 className={styles.avatar}
+                                onError={(e) => {
+                                  e.currentTarget.style.display = 'none';
+                                }}
                               />
                             )}
                             <div>
-                              <div className="fw-bold" style={{ color: '#8de2d6' }}>
-                                {member.name}
-                              </div>
+                              <div className={`fw-bold ${styles.accentText}`}>{member.name}</div>
                               <div className="small text-secondary">{member.email}</div>
                             </div>
                           </div>
                         </td>
 
                         <td className="small text-light">
-                          <div>{member.role || <span className="fst-italic text-secondary">Sin rol</span>}</div>
+                          <div>
+                            {member.role || <span className="fst-italic text-secondary">Sin rol</span>}
+                          </div>
                           {member.bio && (
                             <div
-                              className="small text-secondary text-truncate"
-                              style={{ maxWidth: '240px', fontSize: '0.78rem' }}
+                              className={`small text-secondary text-truncate ${styles.bioText}`}
                               title={member.bio}
                             >
                               {member.bio}
@@ -224,9 +260,9 @@ export function TeamsPage() {
                           {isDeleted ? (
                             <div>
                               <Badge bg="danger">Inactivo</Badge>
-                              {member.deletedAt && (
-                                <div className="small text-secondary mt-1" style={{ fontSize: '0.72rem' }}>
-                                  {new Date(member.deletedAt).toLocaleDateString('es-AR')}
+                              {deletedDateLabel && (
+                                <div className={`small text-secondary mt-1 ${styles.deletedDate}`}>
+                                  {deletedDateLabel}
                                 </div>
                               )}
                             </div>
@@ -250,6 +286,7 @@ export function TeamsPage() {
 
                             {!isDeleted ? (
                               <Button
+                                type="button"
                                 size="sm"
                                 variant="outline-warning"
                                 className={`${styles.actionBtn} text-nowrap`}
@@ -262,6 +299,7 @@ export function TeamsPage() {
                             ) : (
                               <>
                                 <Button
+                                  type="button"
                                   size="sm"
                                   variant="outline-info"
                                   className={`${styles.actionBtn} text-nowrap`}
@@ -272,6 +310,7 @@ export function TeamsPage() {
                                 </Button>
 
                                 <Button
+                                  type="button"
                                   size="sm"
                                   variant="danger"
                                   className={`${styles.actionBtn} text-nowrap`}

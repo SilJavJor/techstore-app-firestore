@@ -1,14 +1,13 @@
 /* ==========================================================================
   Hook: useCuponsPage.js
   Descripción: Gestiona listado, búsqueda, borrado lógico, restauración,
-    borrado físico, carga seed y limpieza masiva de cupones. El alta y la
-    edición se delegan a AddCuponPage y EditCuponPage.
+    borrado físico, carga seed y limpieza masiva de cupones en Firestore.
   Autor: Silvio Jorda
-  Fecha: 2026-12-03
+  Fecha: 2026-12-08
 ========================================================================== */
 
 // Importaciones
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 
 // Contexto
 import { useCupons } from '../../../context/Cupons/CuponsContext';
@@ -25,6 +24,15 @@ const INITIAL_CONFIRM_MODAL = {
   message: '',
   confirmText: 'Aceptar',
   cancelText: 'Cancelar',
+};
+
+export const formatCuponDeletedDate = (deletedAt) => {
+  if (!deletedAt) return '';
+  const parsedDate =
+    typeof deletedAt?.toDate === 'function' ? deletedAt.toDate() : new Date(deletedAt);
+  return Number.isNaN(parsedDate.getTime())
+    ? ''
+    : parsedDate.toLocaleDateString('es-AR');
 };
 
 export function useCuponsPage() {
@@ -44,12 +52,10 @@ export function useCuponsPage() {
   } = useCupons();
 
   const [statusFilter, setStatusFilter] = useState('active'); // 'all' | 'active' | 'deleted'
-
   const [searchTerm, setSearchTerm] = useState('');
-
   const [processingId, setProcessingId] = useState(null);
-
   const [bulkBusy, setBulkBusy] = useState(false);
+  const [dismissedError, setDismissedError] = useState(null);
 
   const [modalConfig, setModalConfig] = useState({
     show: false,
@@ -59,21 +65,42 @@ export function useCuponsPage() {
 
   const [confirmModal, setConfirmModal] = useState(INITIAL_CONFIRM_MODAL);
 
+  const showLoadErrorModal = Boolean(errorCupons) && dismissedError !== errorCupons;
+
+  const activeModal = modalConfig.show
+    ? modalConfig
+    : showLoadErrorModal
+      ? {
+          show: true,
+          title: '¡ Error al Cargar Cupones !',
+          message: `No se pudieron cargar los cupones desde Firestore: ${errorCupons}`,
+        }
+      : { show: false, title: '', message: '' };
+
+  const closeModal = useCallback(() => {
+    if (modalConfig.show) {
+      setModalConfig({ show: false, title: '', message: '' });
+    } else if (showLoadErrorModal) {
+      setDismissedError(errorCupons);
+    }
+  }, [modalConfig.show, showLoadErrorModal, errorCupons]);
+
+  const reloadCupons = useCallback(() => {
+    setDismissedError(null);
+    loadCupons();
+  }, [loadCupons]);
+
   const filteredCupons = useMemo(() => {
-    return allCupons.filter((c) => {
+    return (allCupons || []).filter((c) => {
       const isDeleted = Number(c.deleted) === 1 || c.active === false;
 
       if (statusFilter === 'active' && isDeleted) return false;
-
       if (statusFilter === 'deleted' && !isDeleted) return false;
 
       if (searchTerm.trim() !== '') {
         const q = searchTerm.toLowerCase();
-
         const matchesIdentifier = (c.identifier || '').toLowerCase().includes(q);
-
         const matchesDescription = (c.description || '').toLowerCase().includes(q);
-
         const matchesId = (c.id || '').toLowerCase().includes(q);
 
         if (!matchesIdentifier && !matchesDescription && !matchesId) return false;
@@ -91,7 +118,6 @@ export function useCuponsPage() {
     }
 
     const data = await res.json();
-
     return Array.isArray(data) ? data : [];
   };
 
@@ -102,7 +128,7 @@ export function useCuponsPage() {
       targetCupon,
       seedList: null,
       title: '¡ Confirmar Baja Lógica !',
-      message: `¿Aplicar BAJA LÓGICA (active = false, deleted = 1) al cupón "${targetCupon.identifier}"?`,
+      message: `¿Aplicar baja lógica (inactivo) al cupón "${targetCupon.identifier}"?`,
       confirmText: 'Aceptar',
       cancelText: 'Cancelar',
     });
@@ -115,7 +141,7 @@ export function useCuponsPage() {
       targetCupon,
       seedList: null,
       title: '¡ Confirmar Restauración !',
-      message: `¿Restaurar el cupón "${targetCupon.identifier}" ?`,
+      message: `¿Restaurar el cupón "${targetCupon.identifier}" a estado activo?`,
       confirmText: 'Aceptar',
       cancelText: 'Cancelar',
     });
@@ -128,7 +154,7 @@ export function useCuponsPage() {
       targetCupon,
       seedList: null,
       title: '¡ Advertencia: Eliminación Definitiva !',
-      message: `ADVERTENCIA: ¿ Eliminae FÍSICAMENTE el cupón "${targetCupon.identifier}" ?\n\nEsta acción es irreversible.`,
+      message: `¿Eliminar físicamente de Firestore el cupón "${targetCupon.identifier}"? Esta acción es irreversible.`,
       confirmText: 'Aceptar',
       cancelText: 'Cancelar',
     });
@@ -137,7 +163,6 @@ export function useCuponsPage() {
   const handleSeedCupons = async () => {
     try {
       setBulkBusy(true);
-
       const seedList = await fetchSeedData();
 
       setConfirmModal({
@@ -146,7 +171,7 @@ export function useCuponsPage() {
         targetCupon: null,
         seedList,
         title: '¡ Confirmar Carga Masiva !',
-        message: `¿ Ejecutar CARGA MASIVA (seed) de ${seedList.length} cupón(es) desde cupons.json ?`,
+        message: `¿Ejecutar carga masiva de ${seedList.length} cupón(es) desde cupons.json hacia Firestore?`,
         confirmText: 'Aceptar',
         cancelText: 'Cancelar',
       });
@@ -168,7 +193,7 @@ export function useCuponsPage() {
       targetCupon: null,
       seedList: null,
       title: '¡ Advertencia: Eliminar Colección !',
-      message: `ADVERTENCIA: ¿ Vaciar por completo la colección "Cupones" (${allCupons.length} documento(s)) ?`,
+      message: `¿Vaciar por completo la colección "Cupones" en Firestore (${(allCupons || []).length} documento(s))? Esta acción es irreversible.`,
       confirmText: 'Aceptar',
       cancelText: 'Cancelar',
     });
@@ -177,7 +202,6 @@ export function useCuponsPage() {
   const handleResetCupons = async () => {
     try {
       setBulkBusy(true);
-
       const seedList = await fetchSeedData();
 
       setConfirmModal({
@@ -186,7 +210,7 @@ export function useCuponsPage() {
         targetCupon: null,
         seedList,
         title: '¡ Confirmar Reset de Cupones !',
-        message: `¿ Elmina la colección "Cupones" y volver a cargar los ${seedList.length} cupón(es) base desde cupons.json ?`,
+        message: `¿Eliminar la colección "Cupones" y volver a cargar los ${seedList.length} cupón(es) base desde cupons.json?`,
         confirmText: 'Aceptar',
         cancelText: 'Cancelar',
       });
@@ -215,8 +239,12 @@ export function useCuponsPage() {
     if (action === 'softDelete' && targetCupon) {
       try {
         setProcessingId(targetCupon.id);
-
         await softDeleteCupon(targetCupon.id);
+        setModalConfig({
+          show: true,
+          title: '¡ Baja Lógica Aplicada !',
+          message: `El cupón "${targetCupon.identifier}" fue movido a inactivos.`,
+        });
       } catch (err) {
         setModalConfig({
           show: true,
@@ -226,15 +254,18 @@ export function useCuponsPage() {
       } finally {
         setProcessingId(null);
       }
-
       return;
     }
 
     if (action === 'restore' && targetCupon) {
       try {
         setProcessingId(targetCupon.id);
-
         await restoreCupon(targetCupon.id);
+        setModalConfig({
+          show: true,
+          title: '¡ Cupón Restaurado !',
+          message: `El cupón "${targetCupon.identifier}" volvió a estado activo.`,
+        });
       } catch (err) {
         setModalConfig({
           show: true,
@@ -244,15 +275,18 @@ export function useCuponsPage() {
       } finally {
         setProcessingId(null);
       }
-
       return;
     }
 
     if (action === 'hardDelete' && targetCupon) {
       try {
         setProcessingId(targetCupon.id);
-
         await hardDeleteCupon(targetCupon.id);
+        setModalConfig({
+          show: true,
+          title: '¡ Cupón Eliminado !',
+          message: `El cupón "${targetCupon.identifier}" fue eliminado definitivamente de Firestore.`,
+        });
       } catch (err) {
         setModalConfig({
           show: true,
@@ -262,16 +296,13 @@ export function useCuponsPage() {
       } finally {
         setProcessingId(null);
       }
-
       return;
     }
 
     if (action === 'seed' && Array.isArray(seedList)) {
       try {
         setBulkBusy(true);
-
         const count = await seedAllCupons(seedList);
-
         setModalConfig({
           show: true,
           title: '¡ Carga Seed Completada !',
@@ -286,40 +317,34 @@ export function useCuponsPage() {
       } finally {
         setBulkBusy(false);
       }
-
       return;
     }
 
     if (action === 'clear') {
       try {
         setBulkBusy(true);
-
         const count = await clearCupons();
-
         setModalConfig({
           show: true,
           title: '¡ Colección Eliminada !',
-          message: `Se eliminaron ${count} documento(s) de la colección Cuupones.`,
+          message: `Se eliminaron ${count} documento(s) de la colección Cupones.`,
         });
       } catch (err) {
         setModalConfig({
           show: true,
           title: '¡ Error en la Eliminación !',
-          message: err.message || 'No se pudo elimnar la colección Cupones.',
+          message: err.message || 'No se pudo eliminar la colección Cupones.',
         });
       } finally {
         setBulkBusy(false);
       }
-
       return;
     }
 
     if (action === 'reset' && Array.isArray(seedList)) {
       try {
         setBulkBusy(true);
-
         await resetCupons(seedList);
-
         setModalConfig({
           show: true,
           title: '¡ Reset de Cupones Completado !',
@@ -337,15 +362,11 @@ export function useCuponsPage() {
     }
   };
 
-  const closeModal = () => {
-    setModalConfig({ show: false, title: '', message: '' });
-  };
-
   return {
     filteredCupons,
-    totalCount: allCupons.length,
-    activeCount: cupons.length,
-    deletedCount: deletedCupons.length,
+    totalCount: (allCupons || []).length,
+    activeCount: (cupons || []).length,
+    deletedCount: (deletedCupons || []).length,
     loadingCupons,
     errorCupons,
     bulkBusy,
@@ -354,14 +375,14 @@ export function useCuponsPage() {
     searchTerm,
     setSearchTerm,
     processingId,
-    reloadCupons: loadCupons,
+    reloadCupons,
     handleSoftDelete,
     handleRestore,
     handleHardDelete,
     handleSeedCupons,
     handleClearCupons,
     handleResetCupons,
-    modalConfig,
+    modalConfig: activeModal,
     closeModal,
     confirmModal,
     closeConfirmModal,

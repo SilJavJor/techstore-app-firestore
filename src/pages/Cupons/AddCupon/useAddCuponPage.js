@@ -1,14 +1,15 @@
 /* ==========================================================================
   Hook: useAddCuponPage.js
   Descripción: Encapsula estado, subida a ImgBB, validación y alta de cupones
-   .
+    en Cloud Firestore. Muestra el botón Volver únicamente si se ingresó
+    desde la vista de administración.
   Autor: Silvio Jorda
-  Fecha: 2026-11-26
+  Fecha: 2026-12-08
 ========================================================================== */
 
 // Importaciones
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useRef, useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 
 // Contexto
 import { useCupons } from '../../../context/Cupons/CuponsContext';
@@ -26,14 +27,18 @@ const INITIAL_FORM = {
 
 export function useAddCuponPage() {
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const showBackButton = Boolean(location.state?.fromAdmin);
 
   const { allCupons, addCupon } = useCupons();
 
   const [formData, setFormData] = useState(INITIAL_FORM);
-
   const [imageFile, setImageFile] = useState(null);
-
+  const [imagePreviewUrl, setImagePreviewUrl] = useState('');
   const [uploading, setUploading] = useState(false);
+
+  const previewUrlRef = useRef('');
 
   const [modalConfig, setModalConfig] = useState({
     show: false,
@@ -41,6 +46,22 @@ export function useAddCuponPage() {
     message: '',
     redirectOnClose: false,
   });
+
+  useEffect(() => {
+    return () => {
+      if (previewUrlRef.current) {
+        URL.revokeObjectURL(previewUrlRef.current);
+      }
+    };
+  }, []);
+
+  const clearLocalPreview = () => {
+    if (previewUrlRef.current) {
+      URL.revokeObjectURL(previewUrlRef.current);
+      previewUrlRef.current = '';
+    }
+    setImagePreviewUrl('');
+  };
 
   const handleCustomInvalid = (e, customMsg, typeMismatchMsg) => {
     if (e.target.validity.valueMissing) {
@@ -51,6 +72,7 @@ export function useAddCuponPage() {
   };
 
   const handleChange = (e) => {
+    e.target.setCustomValidity('');
     const { name, value } = e.target;
 
     setFormData((prev) => ({
@@ -59,14 +81,20 @@ export function useAddCuponPage() {
         name === 'identifier'
           ? value.toUpperCase()
           : name === 'active'
-          ? value === 'true'
-          : value,
+            ? value === 'true'
+            : value,
     }));
   };
 
   const handleFileChange = (e) => {
+    clearLocalPreview();
+
     if (e.target.files && e.target.files[0]) {
-      setImageFile(e.target.files[0]);
+      const file = e.target.files[0];
+      const objectUrl = URL.createObjectURL(file);
+      previewUrlRef.current = objectUrl;
+      setImageFile(file);
+      setImagePreviewUrl(objectUrl);
     } else {
       setImageFile(null);
     }
@@ -74,11 +102,10 @@ export function useAddCuponPage() {
 
   const handleReset = () => {
     setFormData(INITIAL_FORM);
-
     setImageFile(null);
+    clearLocalPreview();
 
     const fileInput = document.getElementById('archiveImage');
-
     if (fileInput) fileInput.value = '';
   };
 
@@ -100,7 +127,6 @@ export function useAddCuponPage() {
     e.preventDefault();
 
     const trimmedIdentifier = String(formData.identifier || '').trim().toUpperCase();
-
     const isActive = Boolean(formData.active);
 
     if (!trimmedIdentifier) {
@@ -110,13 +136,13 @@ export function useAddCuponPage() {
         message: 'El identificador del cupón no puede estar vacío.',
         redirectOnClose: false,
       });
-
       return;
     }
 
-    const isDuplicate = allCupons?.some(
+    const isDuplicate = (allCupons || []).some(
       (c) =>
         Number(c.deleted) !== 1 &&
+        c.active !== false &&
         String(c.identifier || '').trim().toUpperCase() === trimmedIdentifier
     );
 
@@ -127,11 +153,20 @@ export function useAddCuponPage() {
         message: `Ya existe un cupón activo con el identificador "${trimmedIdentifier}".`,
         redirectOnClose: false,
       });
-
       return;
     }
 
     let resolvedImage = String(formData.image || '').trim();
+
+    if (!imageFile && resolvedImage && !/^(https?:\/\/|\.{0,2}\/).+/i.test(resolvedImage)) {
+      setModalConfig({
+        show: true,
+        title: '¡ Ruta o URL Inválida !',
+        message: 'Ingresá una URL válida (http:// o https://) o una ruta local (./ o ../).',
+        redirectOnClose: false,
+      });
+      return;
+    }
 
     try {
       setUploading(true);
@@ -159,7 +194,7 @@ export function useAddCuponPage() {
       setModalConfig({
         show: true,
         title: '¡ Cupón Creado !',
-        message: `El cupón "${trimmedIdentifier}" se guardó correctamente.`,
+        message: `El cupón "${trimmedIdentifier}" se guardó correctamente en Firestore.`,
         redirectOnClose: true,
       });
     } catch (error) {
@@ -179,7 +214,9 @@ export function useAddCuponPage() {
   return {
     formData,
     imageFile,
+    imagePreviewUrl,
     uploading,
+    showBackButton,
     modalConfig,
     closeModal,
     handleChange,

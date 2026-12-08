@@ -1,11 +1,12 @@
 /* ==========================================================================
   Componente AddCuponPage.jsx
-  Descripción: Página para el alta de cupones en Firestore con estética
-    homologada a Alta de Marcas.
+  Descripción: Página para el alta de cupones en Firestore con subida a ImgBB
+    y Bootstrap 5.
   Autor: Silvio Jorda
-  Fecha: 2026-11-26
+  Fecha: 2026-12-08
 ========================================================================== */
 
+// Importaciones
 import { Container, Card, Form, Row, Col, Button } from 'react-bootstrap';
 import { useAddCuponPage } from './useAddCuponPage';
 import { CustomFileInput } from '../../../components/UI/CustomFileInput/CustomFileInput';
@@ -13,6 +14,7 @@ import { BroomIcon } from '../../../components/UI/Icons/Broom/BroomIcon';
 import { CheckIcon } from '../../../components/UI/Icons/Check/CheckIcon';
 import { MsgBtnAccept } from '../../MsgBtnAccept/MsgBtnAccept';
 
+// Estilos
 import styles from './AddCuponPage.module.css';
 import '../../../styles/Forms/Globals.css';
 import '../../../styles/Titles/Titles.css';
@@ -23,7 +25,9 @@ export function AddCuponPage() {
   const {
     formData,
     imageFile,
+    imagePreviewUrl,
     uploading,
+    showBackButton,
     modalConfig,
     closeModal,
     handleChange,
@@ -33,6 +37,8 @@ export function AddCuponPage() {
     handleBack,
     handleCustomInvalid,
   } = useAddCuponPage();
+
+  const previewSrc = imagePreviewUrl || formData.image;
 
   return (
     <Container className="py-5 d-flex justify-content-center align-items-center">
@@ -61,7 +67,6 @@ export function AddCuponPage() {
                 onInvalid={(e) =>
                   handleCustomInvalid(e, 'Por favor, ingresá el identificador del cupón.')
                 }
-                onInput={(e) => e.target.setCustomValidity('')}
               />
             </Form.Group>
 
@@ -69,7 +74,7 @@ export function AddCuponPage() {
               <Col md={6}>
                 <Form.Group controlId="expiration">
                   <Form.Label className="label">
-                    Vencimiento <span className="text-muted fw-normal">(Opcional)</span>
+                    Vencimiento <span className="text-secondary fw-normal">(Opcional)</span>
                   </Form.Label>
 
                   <Form.Control
@@ -101,32 +106,44 @@ export function AddCuponPage() {
               </Col>
             </Row>
 
+            {previewSrc && (
+              <div className="d-flex align-items-center gap-3">
+                <img
+                  src={previewSrc}
+                  alt={formData.identifier || 'Vista previa'}
+                  className={styles.imagePreview}
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none';
+                  }}
+                />
+                <span className="small text-secondary">
+                  {imagePreviewUrl ? 'Imagen seleccionada para subir' : 'Vista previa de imagen'}
+                </span>
+              </div>
+            )}
+
             <CustomFileInput
               controlId="archiveImage"
               label={
                 <>
                   Imagen o Banner del Cupón{' '}
-                  <span className="text-muted fw-normal">(Subida a ImgBB)</span>
+                  <span className="text-secondary fw-normal">(Subida a ImgBB)</span>
                 </>
               }
               onChange={handleFileChange}
             />
 
             <Form.Group controlId="image">
-              <Form.Label className="label">O ingresar URL directa de la imagen</Form.Label>
+              <Form.Label className="label">O ingresar URL / ruta local de la imagen</Form.Label>
 
               <Form.Control
-                type="url"
+                type="text"
                 name="image"
                 value={formData.image}
                 onChange={handleChange}
-                placeholder="https://..."
+                placeholder="https://... o ../../images/cupon.webp"
                 disabled={uploading || Boolean(imageFile)}
                 className="input"
-                onInvalid={(e) =>
-                  handleCustomInvalid(e, null, 'Ingresá una URL de imagen válida.')
-                }
-                onInput={(e) => e.target.setCustomValidity('')}
               />
             </Form.Group>
 
@@ -146,14 +163,16 @@ export function AddCuponPage() {
             </Form.Group>
 
             <div className="d-flex flex-wrap gap-3 mt-3">
-              <Button
-                type="button"
-                className="cleanBtn"
-                onClick={handleBack}
-                disabled={uploading}
-              >
-                Volver
-              </Button>
+              {showBackButton && (
+                <Button
+                  type="button"
+                  className="cleanBtn"
+                  onClick={handleBack}
+                  disabled={uploading}
+                >
+                  Volver
+                </Button>
+              )}
 
               <Button
                 type="button"

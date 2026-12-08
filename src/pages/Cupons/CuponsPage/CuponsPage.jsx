@@ -1,17 +1,15 @@
 /* ==========================================================================
   Componente CuponsPage.jsx
-  Descripción: Vista de listado y administración de cupones. El botón superior
-    "+ Agregar Cupón" navega a AddCuponPage (/add-cupon) y "Editar" navega a
-    EditCuponPage (/edit-cupon/:id), sin mostrar IDs en la grilla y manteniendo
-    los botones de acción en una sola línea.
+  Descripción: Vista de listado y administración de cupones con React Bootstrap,
+    paleta TechStore y modales MsgBtnAccept / MsgBtnAcceptCancel.
   Autor: Silvio Jorda
-  Fecha: 2026-12-03
+  Fecha: 2026-12-08
 ========================================================================== */
 
 // Importaciones
 import { Link } from 'react-router-dom';
-import { Container, Card, Table, Badge, Button, Form, Row, Col, Spinner, Alert } from 'react-bootstrap';
-import { useCuponsPage } from './useCuponsPage';
+import { Container, Card, Table, Badge, Button, Form, Row, Col, Spinner } from 'react-bootstrap';
+import { useCuponsPage, formatCuponDeletedDate } from './useCuponsPage';
 import { MsgBtnAccept } from '../../MsgBtnAccept/MsgBtnAccept';
 import { MsgBtnAcceptCancel } from '../../MsgBtnAcceptCancel/MsgBtnAcceptCancel';
 
@@ -20,17 +18,37 @@ import styles from './CuponsPage.module.css';
 import '../../../styles/Inputs/Inputs.css';
 
 export function CuponsPage() {
-  const { filteredCupons, totalCount, activeCount, deletedCount, loadingCupons, errorCupons, bulkBusy,
-    statusFilter, setStatusFilter, searchTerm, setSearchTerm, processingId, reloadCupons, handleSoftDelete,
-    handleRestore, handleHardDelete, handleSeedCupons, handleClearCupons, handleResetCupons, modalConfig,
-    closeModal, confirmModal, closeConfirmModal, handleConfirmAction, } = useCuponsPage();
+  const {
+    filteredCupons,
+    totalCount,
+    activeCount,
+    deletedCount,
+    loadingCupons,
+    errorCupons,
+    bulkBusy,
+    statusFilter,
+    setStatusFilter,
+    searchTerm,
+    setSearchTerm,
+    processingId,
+    reloadCupons,
+    handleSoftDelete,
+    handleRestore,
+    handleHardDelete,
+    handleSeedCupons,
+    handleClearCupons,
+    handleResetCupons,
+    modalConfig,
+    closeModal,
+    confirmModal,
+    closeConfirmModal,
+    handleConfirmAction,
+  } = useCuponsPage();
 
   const isExpired = (expiration) => {
     if (!expiration) return false;
-
     const today = new Date().toISOString().slice(0, 10);
-
-    return String(expiration) < today;
+    return String(expiration).slice(0, 10) < today;
   };
 
   return (
@@ -47,6 +65,7 @@ export function CuponsPage() {
             <Button
               as={Link}
               to="/add-cupon"
+              state={{ fromAdmin: true }}
               size="sm"
               className={styles.tabBtnActive}
               disabled={bulkBusy}
@@ -56,6 +75,7 @@ export function CuponsPage() {
 
             <div className="d-flex flex-wrap gap-2">
               <Button
+                type="button"
                 size="sm"
                 variant="outline-success"
                 className={styles.actionBtn}
@@ -66,6 +86,7 @@ export function CuponsPage() {
               </Button>
 
               <Button
+                type="button"
                 size="sm"
                 variant="outline-info"
                 className={styles.actionBtn}
@@ -76,6 +97,7 @@ export function CuponsPage() {
               </Button>
 
               <Button
+                type="button"
                 size="sm"
                 variant="outline-danger"
                 className={styles.actionBtn}
@@ -92,6 +114,7 @@ export function CuponsPage() {
             <Row className="g-3 align-items-center">
               <Col lg={6} className="d-flex flex-wrap gap-2">
                 <Button
+                  type="button"
                   size="sm"
                   className={statusFilter === 'active' ? styles.tabBtnActive : styles.tabBtn}
                   onClick={() => setStatusFilter('active')}
@@ -100,6 +123,7 @@ export function CuponsPage() {
                 </Button>
 
                 <Button
+                  type="button"
                   size="sm"
                   className={statusFilter === 'deleted' ? styles.tabBtnActive : styles.tabBtn}
                   onClick={() => setStatusFilter('deleted')}
@@ -108,6 +132,7 @@ export function CuponsPage() {
                 </Button>
 
                 <Button
+                  type="button"
                   size="sm"
                   className={statusFilter === 'all' ? styles.tabBtnActive : styles.tabBtn}
                   onClick={() => setStatusFilter('all')}
@@ -127,10 +152,12 @@ export function CuponsPage() {
                 />
 
                 <Button
+                  type="button"
                   size="sm"
                   variant="outline-secondary"
                   onClick={reloadCupons}
                   title="Recargar"
+                  disabled={loadingCupons || bulkBusy}
                 >
                   ↻
                 </Button>
@@ -140,11 +167,13 @@ export function CuponsPage() {
 
           {loadingCupons ? (
             <div className="text-center py-5">
-              <Spinner animation="border" style={{ color: '#8de2d6' }} role="status" />
-              <p className="mt-3 text-secondary">Cargando cupones...</p>
+              <Spinner animation="border" className={styles.spinner} role="status" />
+              <p className="mt-3 text-secondary">Cargando cupones desde Firestore...</p>
             </div>
           ) : errorCupons ? (
-            <Alert variant="danger">Error al cargar cupones: {errorCupons}</Alert>
+            <div className="text-center py-5 text-secondary">
+              No se pudieron cargar los cupones desde Firestore. Podés reintentar con el botón ↻.
+            </div>
           ) : filteredCupons.length === 0 ? (
             <div className="text-center py-5 text-secondary">
               No se encontraron cupones que coincidan con los filtros seleccionados.
@@ -164,10 +193,9 @@ export function CuponsPage() {
                 <tbody>
                   {filteredCupons.map((c) => {
                     const isDeleted = Number(c.deleted) === 1 || c.active === false;
-
                     const expired = isExpired(c.expiration);
-
                     const isBusy = processingId === c.id || bulkBusy;
+                    const deletedDateLabel = isDeleted ? formatCuponDeletedDate(c.deletedAt) : '';
 
                     return (
                       <tr key={c.id} className={isDeleted ? styles.deletedRow : ''}>
@@ -178,15 +206,16 @@ export function CuponsPage() {
                                 src={c.image}
                                 alt={c.identifier}
                                 className={styles.thumb}
+                                onError={(e) => {
+                                  e.currentTarget.style.display = 'none';
+                                }}
                               />
                             )}
-                            <div className="fw-bold" style={{ color: '#8de2d6' }}>
-                              {c.identifier}
-                            </div>
+                            <div className={`fw-bold ${styles.accentText}`}>{c.identifier}</div>
                           </div>
                         </td>
 
-                        <td className="small text-secondary" style={{ maxWidth: '320px' }}>
+                        <td className={`small text-secondary ${styles.descriptionCell}`}>
                           {c.description || <span className="fst-italic">Sin descripción</span>}
                         </td>
 
@@ -204,9 +233,9 @@ export function CuponsPage() {
                           {isDeleted ? (
                             <div>
                               <Badge bg="danger">Inactivo</Badge>
-                              {c.deletedAt && (
-                                <div className="small text-secondary mt-1" style={{ fontSize: '0.72rem' }}>
-                                  {new Date(c.deletedAt).toLocaleDateString('es-AR')}
+                              {deletedDateLabel && (
+                                <div className={`small text-secondary mt-1 ${styles.deletedDate}`}>
+                                  {deletedDateLabel}
                                 </div>
                               )}
                             </div>
@@ -230,6 +259,7 @@ export function CuponsPage() {
 
                             {!isDeleted ? (
                               <Button
+                                type="button"
                                 size="sm"
                                 variant="outline-warning"
                                 className={`${styles.actionBtn} text-nowrap`}
@@ -242,6 +272,7 @@ export function CuponsPage() {
                             ) : (
                               <>
                                 <Button
+                                  type="button"
                                   size="sm"
                                   variant="outline-info"
                                   className={`${styles.actionBtn} text-nowrap`}
@@ -252,13 +283,14 @@ export function CuponsPage() {
                                 </Button>
 
                                 <Button
+                                  type="button"
                                   size="sm"
                                   variant="danger"
                                   className={`${styles.actionBtn} text-nowrap`}
                                   disabled={isBusy}
                                   onClick={() => handleHardDelete(c)}
                                 >
-                                  Borrado Fisico
+                                  Borrado Físico
                                 </Button>
                               </>
                             )}

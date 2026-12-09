@@ -1,14 +1,13 @@
 /* ==========================================================================
   Hook: useCategoriesPage.js
   Descripción: Gestiona listado, búsqueda, borrado lógico, restauración,
-    borrado físico, carga seed y limpieza masiva de categorías. El alta y la
-    edición se delegan a AddCategoryPage y EditCategoryPage.
+    borrado físico, carga seed y limpieza masiva de categorías en Firestore.
   Autor: Silvio Jorda
-  Fecha: 2026-12-03
+  Fecha: 2026-12-08
 ========================================================================== */
 
 // Importaciones
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 
 // Contexto
 import { useCategories } from '../../../context/Categories/CategoriesContext';
@@ -27,18 +26,36 @@ const INITIAL_CONFIRM_MODAL = {
   cancelText: 'Cancelar',
 };
 
+export const formatCategoryDeletedDate = (deletedAt) => {
+  if (!deletedAt) return '';
+  const parsedDate =
+    typeof deletedAt?.toDate === 'function' ? deletedAt.toDate() : new Date(deletedAt);
+  return Number.isNaN(parsedDate.getTime())
+    ? ''
+    : parsedDate.toLocaleDateString('es-AR');
+};
+
 export function useCategoriesPage() {
-  const { categories, allCategories, deletedCategories, loadingCategories, errorCategories,
-    loadCategories, softDeleteCategory, restoreCategory, hardDeleteCategory, clearCategories,
-    seedAllCategories, resetCategories, } = useCategories();
+  const {
+    categories,
+    allCategories,
+    deletedCategories,
+    loadingCategories,
+    errorCategories,
+    loadCategories,
+    softDeleteCategory,
+    restoreCategory,
+    hardDeleteCategory,
+    clearCategories,
+    seedAllCategories,
+    resetCategories,
+  } = useCategories();
 
   const [statusFilter, setStatusFilter] = useState('active'); // 'all' | 'active' | 'deleted'
-
   const [searchTerm, setSearchTerm] = useState('');
-
   const [processingId, setProcessingId] = useState(null);
-
   const [bulkBusy, setBulkBusy] = useState(false);
+  const [dismissedError, setDismissedError] = useState(null);
 
   const [modalConfig, setModalConfig] = useState({
     show: false,
@@ -48,21 +65,42 @@ export function useCategoriesPage() {
 
   const [confirmModal, setConfirmModal] = useState(INITIAL_CONFIRM_MODAL);
 
+  const showLoadErrorModal = Boolean(errorCategories) && dismissedError !== errorCategories;
+
+  const activeModal = modalConfig.show
+    ? modalConfig
+    : showLoadErrorModal
+      ? {
+          show: true,
+          title: '¡ Error al Cargar Categorías !',
+          message: `No se pudieron cargar las categorías desde Firestore: ${errorCategories}`,
+        }
+      : { show: false, title: '', message: '' };
+
+  const closeModal = useCallback(() => {
+    if (modalConfig.show) {
+      setModalConfig({ show: false, title: '', message: '' });
+    } else if (showLoadErrorModal) {
+      setDismissedError(errorCategories);
+    }
+  }, [modalConfig.show, showLoadErrorModal, errorCategories]);
+
+  const reloadCategories = useCallback(() => {
+    setDismissedError(null);
+    loadCategories();
+  }, [loadCategories]);
+
   const filteredCategories = useMemo(() => {
     return (allCategories || []).filter((cat) => {
       const isDeleted = Number(cat.deleted) === 1 || cat.active === false;
 
       if (statusFilter === 'active' && isDeleted) return false;
-
       if (statusFilter === 'deleted' && !isDeleted) return false;
 
       if (searchTerm.trim() !== '') {
         const q = searchTerm.toLowerCase();
-
         const matchesName = (cat.name || '').toLowerCase().includes(q);
-
         const matchesSlug = (cat.slug || '').toLowerCase().includes(q);
-
         const matchesDescription = (cat.description || '').toLowerCase().includes(q);
 
         if (!matchesName && !matchesSlug && !matchesDescription) return false;
@@ -80,7 +118,6 @@ export function useCategoriesPage() {
     }
 
     const data = await res.json();
-
     return Array.isArray(data) ? data : [];
   };
 
@@ -91,7 +128,7 @@ export function useCategoriesPage() {
       targetCategory,
       seedList: null,
       title: '¡ Confirmar Baja Lógica !',
-      message: `¿ Aplicar BAJA LÓGICA a la categoría "${targetCategory.name}" ?`,
+      message: `¿Aplicar baja lógica (inactivo) a la categoría "${targetCategory.name}"?`,
       confirmText: 'Aceptar',
       cancelText: 'Cancelar',
     });
@@ -104,8 +141,8 @@ export function useCategoriesPage() {
       targetCategory,
       seedList: null,
       title: '¡ Confirmar Restauración !',
-      message: `¿ Restaurar la categoría "${targetCategory.name}" ?`,
-      confirmText: 'Axeptar',
+      message: `¿Restaurar la categoría "${targetCategory.name}" a estado activo?`,
+      confirmText: 'Aceptar',
       cancelText: 'Cancelar',
     });
   };
@@ -117,7 +154,7 @@ export function useCategoriesPage() {
       targetCategory,
       seedList: null,
       title: '¡ Advertencia: Eliminación Definitiva !',
-      message: `ADVERTENCIA: ¿ Eliminar FÍSICAMENTE la categoría "${targetCategory.name}" ?\n\nEsta acción es irreversible.`,
+      message: `¿Eliminar físicamente de Firestore la categoría "${targetCategory.name}"? Esta acción es irreversible.`,
       confirmText: 'Aceptar',
       cancelText: 'Cancelar',
     });
@@ -126,7 +163,6 @@ export function useCategoriesPage() {
   const handleSeedCategories = async () => {
     try {
       setBulkBusy(true);
-
       const seedList = await fetchSeedData();
 
       setConfirmModal({
@@ -135,14 +171,14 @@ export function useCategoriesPage() {
         targetCategory: null,
         seedList,
         title: '¡ Confirmar Carga Masiva !',
-        message: `¿ Ejecutar CARGA MASIVA de ${seedList.length} categoría(s) desde categories.json ?`,
+        message: `¿Ejecutar carga masiva de ${seedList.length} categoría(s) desde categories.json hacia Firestore?`,
         confirmText: 'Aceptar',
         cancelText: 'Cancelar',
       });
     } catch (err) {
       setModalConfig({
         show: true,
-        title: '¡ Error en la carga !',
+        title: '¡ Error en la Carga !',
         message: err.message || 'No se pudo completar la carga.',
       });
     } finally {
@@ -156,8 +192,8 @@ export function useCategoriesPage() {
       action: 'clear',
       targetCategory: null,
       seedList: null,
-      title: '¡ Advertencia: Eliminación Colección !',
-      message: `ADVERTENCIA: ¿ Vaciar por completo la colección "categories" (${(allCategories || []).length} documento(s)) ?`,
+      title: '¡ Advertencia: Eliminar Colección !',
+      message: `¿Vaciar por completo la colección "categories" en Firestore (${(allCategories || []).length} documento(s))? Esta acción es irreversible.`,
       confirmText: 'Aceptar',
       cancelText: 'Cancelar',
     });
@@ -166,7 +202,6 @@ export function useCategoriesPage() {
   const handleResetCategories = async () => {
     try {
       setBulkBusy(true);
-
       const seedList = await fetchSeedData();
 
       setConfirmModal({
@@ -204,8 +239,12 @@ export function useCategoriesPage() {
     if (action === 'softDelete' && targetCategory) {
       try {
         setProcessingId(targetCategory.id);
-
         await softDeleteCategory(targetCategory.id);
+        setModalConfig({
+          show: true,
+          title: '¡ Baja Lógica Aplicada !',
+          message: `La categoría "${targetCategory.name}" fue movida a inactivas.`,
+        });
       } catch (err) {
         setModalConfig({
           show: true,
@@ -221,8 +260,12 @@ export function useCategoriesPage() {
     if (action === 'restore' && targetCategory) {
       try {
         setProcessingId(targetCategory.id);
-
         await restoreCategory(targetCategory.id);
+        setModalConfig({
+          show: true,
+          title: '¡ Categoría Restaurada !',
+          message: `La categoría "${targetCategory.name}" volvió a estado activo.`,
+        });
       } catch (err) {
         setModalConfig({
           show: true,
@@ -238,8 +281,12 @@ export function useCategoriesPage() {
     if (action === 'hardDelete' && targetCategory) {
       try {
         setProcessingId(targetCategory.id);
-
         await hardDeleteCategory(targetCategory.id);
+        setModalConfig({
+          show: true,
+          title: '¡ Categoría Eliminada !',
+          message: `La categoría "${targetCategory.name}" fue eliminada definitivamente de Firestore.`,
+        });
       } catch (err) {
         setModalConfig({
           show: true,
@@ -255,9 +302,7 @@ export function useCategoriesPage() {
     if (action === 'seed' && Array.isArray(seedList)) {
       try {
         setBulkBusy(true);
-
         const count = await seedAllCategories(seedList);
-
         setModalConfig({
           show: true,
           title: '¡ Carga Seed Completada !',
@@ -278,9 +323,7 @@ export function useCategoriesPage() {
     if (action === 'clear') {
       try {
         setBulkBusy(true);
-
         const count = await clearCategories();
-
         setModalConfig({
           show: true,
           title: '¡ Colección Limpiada !',
@@ -301,9 +344,7 @@ export function useCategoriesPage() {
     if (action === 'reset' && Array.isArray(seedList)) {
       try {
         setBulkBusy(true);
-
         await resetCategories(seedList);
-
         setModalConfig({
           show: true,
           title: '¡ Reset de Categorías Completado !',
@@ -321,10 +362,6 @@ export function useCategoriesPage() {
     }
   };
 
-  const closeModal = () => {
-    setModalConfig({ show: false, title: '', message: '' });
-  };
-
   return {
     filteredCategories,
     totalCount: (allCategories || []).length,
@@ -338,14 +375,14 @@ export function useCategoriesPage() {
     searchTerm,
     setSearchTerm,
     processingId,
-    reloadCategories: loadCategories,
+    reloadCategories,
     handleSoftDelete,
     handleRestore,
     handleHardDelete,
     handleSeedCategories,
     handleClearCategories,
     handleResetCategories,
-    modalConfig,
+    modalConfig: activeModal,
     closeModal,
     confirmModal,
     closeConfirmModal,

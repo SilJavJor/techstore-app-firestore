@@ -1,17 +1,15 @@
 /* ==========================================================================
   Componente CategoriesPage.jsx
-  Descripción: Vista de listado y administración de categorías. El botón superior
-    "+ Agregar Categoría" navega a AddCategoryPage (/add-category) y "Editar"
-    navega a EditCategoryPage (/edit-category/:id), sin mostrar IDs en la
-    grilla y manteniendo los botones de acción en una sola línea.
+  Descripción: Vista de listado y administración de categorías con React
+    Bootstrap, paleta TechStore y modales MsgBtnAccept / MsgBtnAcceptCancel.
   Autor: Silvio Jorda
-  Fecha: 2026-12-03
+  Fecha: 2026-12-08
 ========================================================================== */
 
 // Importaciones
 import { Link } from 'react-router-dom';
-import { Container, Card, Table, Badge, Button, Form, Row, Col, Spinner, Alert } from 'react-bootstrap';
-import { useCategoriesPage } from './useCategoriesPage';
+import { Container, Card, Table, Badge, Button, Form, Row, Col, Spinner } from 'react-bootstrap';
+import { useCategoriesPage, formatCategoryDeletedDate } from './useCategoriesPage';
 import { MsgBtnAccept } from '../../../pages/MsgBtnAccept/MsgBtnAccept';
 import { MsgBtnAcceptCancel } from '../../../pages/MsgBtnAcceptCancel/MsgBtnAcceptCancel';
 
@@ -20,10 +18,31 @@ import styles from './CategoriesPage.module.css';
 import '../../../styles/Inputs/Inputs.css';
 
 export function CategoriesPage() {
-  const { filteredCategories, totalCount, activeCount, deletedCount, loadingCategories, errorCategories,
-    bulkBusy, statusFilter, setStatusFilter, searchTerm, setSearchTerm, processingId, reloadCategories,
-    handleSoftDelete, handleRestore, handleHardDelete, handleSeedCategories, handleClearCategories,
-    handleResetCategories, modalConfig, closeModal, confirmModal, closeConfirmModal, handleConfirmAction,
+  const {
+    filteredCategories,
+    totalCount,
+    activeCount,
+    deletedCount,
+    loadingCategories,
+    errorCategories,
+    bulkBusy,
+    statusFilter,
+    setStatusFilter,
+    searchTerm,
+    setSearchTerm,
+    processingId,
+    reloadCategories,
+    handleSoftDelete,
+    handleRestore,
+    handleHardDelete,
+    handleSeedCategories,
+    handleClearCategories,
+    handleResetCategories,
+    modalConfig,
+    closeModal,
+    confirmModal,
+    closeConfirmModal,
+    handleConfirmAction,
   } = useCategoriesPage();
 
   return (
@@ -40,6 +59,7 @@ export function CategoriesPage() {
             <Button
               as={Link}
               to="/add-category"
+              state={{ fromAdmin: true }}
               size="sm"
               className={styles.tabBtnActive}
               disabled={bulkBusy}
@@ -49,6 +69,7 @@ export function CategoriesPage() {
 
             <div className="d-flex flex-wrap gap-2">
               <Button
+                type="button"
                 size="sm"
                 variant="outline-success"
                 className={styles.actionBtn}
@@ -59,6 +80,7 @@ export function CategoriesPage() {
               </Button>
 
               <Button
+                type="button"
                 size="sm"
                 variant="outline-info"
                 className={styles.actionBtn}
@@ -69,6 +91,7 @@ export function CategoriesPage() {
               </Button>
 
               <Button
+                type="button"
                 size="sm"
                 variant="outline-danger"
                 className={styles.actionBtn}
@@ -85,6 +108,7 @@ export function CategoriesPage() {
             <Row className="g-3 align-items-center">
               <Col lg={6} className="d-flex flex-wrap gap-2">
                 <Button
+                  type="button"
                   size="sm"
                   className={statusFilter === 'active' ? styles.tabBtnActive : styles.tabBtn}
                   onClick={() => setStatusFilter('active')}
@@ -93,6 +117,7 @@ export function CategoriesPage() {
                 </Button>
 
                 <Button
+                  type="button"
                   size="sm"
                   className={statusFilter === 'deleted' ? styles.tabBtnActive : styles.tabBtn}
                   onClick={() => setStatusFilter('deleted')}
@@ -101,6 +126,7 @@ export function CategoriesPage() {
                 </Button>
 
                 <Button
+                  type="button"
                   size="sm"
                   className={statusFilter === 'all' ? styles.tabBtnActive : styles.tabBtn}
                   onClick={() => setStatusFilter('all')}
@@ -120,10 +146,12 @@ export function CategoriesPage() {
                 />
 
                 <Button
+                  type="button"
                   size="sm"
                   variant="outline-secondary"
                   onClick={reloadCategories}
                   title="Recargar"
+                  disabled={loadingCategories || bulkBusy}
                 >
                   ↻
                 </Button>
@@ -133,11 +161,13 @@ export function CategoriesPage() {
 
           {loadingCategories ? (
             <div className="text-center py-5">
-              <Spinner animation="border" style={{ color: '#8de2d6' }} role="status" />
+              <Spinner animation="border" className={styles.spinner} role="status" />
               <p className="mt-3 text-secondary">Cargando categorías desde Firestore...</p>
             </div>
           ) : errorCategories ? (
-            <Alert variant="danger">Error al cargar categorías: {errorCategories}</Alert>
+            <div className="text-center py-5 text-secondary">
+              No se pudieron cargar las categorías desde Firestore. Podés reintentar con el botón ↻.
+            </div>
           ) : filteredCategories.length === 0 ? (
             <div className="text-center py-5 text-secondary">
               No se encontraron categorías que coincidan con los filtros seleccionados.
@@ -158,6 +188,9 @@ export function CategoriesPage() {
                   {filteredCategories.map((cat) => {
                     const isDeleted = Number(cat.deleted) === 1 || cat.active === false;
                     const isBusy = processingId === cat.id || bulkBusy;
+                    const deletedDateLabel = isDeleted
+                      ? formatCategoryDeletedDate(cat.deletedAt)
+                      : '';
 
                     return (
                       <tr key={cat.id} className={isDeleted ? styles.deletedRow : ''}>
@@ -168,11 +201,12 @@ export function CategoriesPage() {
                                 src={cat.image}
                                 alt={cat.name}
                                 className={styles.thumb}
+                                onError={(e) => {
+                                  e.currentTarget.style.display = 'none';
+                                }}
                               />
                             )}
-                            <div className="fw-bold" style={{ color: '#8de2d6' }}>
-                              {cat.name}
-                            </div>
+                            <div className={`fw-bold ${styles.accentText}`}>{cat.name}</div>
                           </div>
                         </td>
 
@@ -180,7 +214,7 @@ export function CategoriesPage() {
                           <code className={styles.slugText}>{cat.slug || '—'}</code>
                         </td>
 
-                        <td className="small text-secondary" style={{ maxWidth: '300px' }}>
+                        <td className={`small text-secondary ${styles.descriptionCell}`}>
                           {cat.description || <span className="fst-italic">Sin descripción</span>}
                         </td>
 
@@ -188,9 +222,9 @@ export function CategoriesPage() {
                           {isDeleted ? (
                             <div>
                               <Badge bg="danger">Inactivo</Badge>
-                              {cat.deletedAt && (
-                                <div className="small text-secondary mt-1" style={{ fontSize: '0.72rem' }}>
-                                  {new Date(cat.deletedAt).toLocaleDateString('es-AR')}
+                              {deletedDateLabel && (
+                                <div className={`small text-secondary mt-1 ${styles.deletedDate}`}>
+                                  {deletedDateLabel}
                                 </div>
                               )}
                             </div>
@@ -214,6 +248,7 @@ export function CategoriesPage() {
 
                             {!isDeleted ? (
                               <Button
+                                type="button"
                                 size="sm"
                                 variant="outline-warning"
                                 className={`${styles.actionBtn} text-nowrap`}
@@ -226,6 +261,7 @@ export function CategoriesPage() {
                             ) : (
                               <>
                                 <Button
+                                  type="button"
                                   size="sm"
                                   variant="outline-info"
                                   className={`${styles.actionBtn} text-nowrap`}
@@ -236,6 +272,7 @@ export function CategoriesPage() {
                                 </Button>
 
                                 <Button
+                                  type="button"
                                   size="sm"
                                   variant="danger"
                                   className={`${styles.actionBtn} text-nowrap`}

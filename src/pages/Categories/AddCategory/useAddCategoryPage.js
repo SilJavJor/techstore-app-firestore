@@ -1,14 +1,15 @@
 /* ==========================================================================
   Hook: useAddCategoryPage.js
   Descripción: Encapsula estado, subida de imagen a ImgBB, validación y alta
-    de categorías.
+    de categorías en Cloud Firestore. Muestra el botón Volver únicamente si se
+    ingresó desde la vista de administración.
   Autor: Silvio Jorda
-  Fecha: 2026-11-30
+  Fecha: 2026-12-08
 ========================================================================== */
 
 // Importaciones
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useRef, useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 
 // Contexto
 import { useCategories } from '../../../context/Categories/CategoriesContext';
@@ -28,15 +29,24 @@ const formatSlug = (value) =>
   String(value || '')
     .toLowerCase()
     .trim()
-    .replace(/[^\w-]+/g, '');
+    .replace(/\s+/g, '-')
+    .replace(/[^\w-]+/g, '')
+    .replace(/--+/g, '-');
 
 export function useAddCategoryPage() {
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const showBackButton = Boolean(location.state?.fromAdmin);
+
   const { allCategories, addCategory } = useCategories();
 
   const [formData, setFormData] = useState(INITIAL_FORM);
   const [imageFile, setImageFile] = useState(null);
+  const [imagePreviewUrl, setImagePreviewUrl] = useState('');
   const [uploading, setUploading] = useState(false);
+
+  const previewUrlRef = useRef('');
 
   const [modalConfig, setModalConfig] = useState({
     show: false,
@@ -44,6 +54,22 @@ export function useAddCategoryPage() {
     message: '',
     redirectOnClose: false,
   });
+
+  useEffect(() => {
+    return () => {
+      if (previewUrlRef.current) {
+        URL.revokeObjectURL(previewUrlRef.current);
+      }
+    };
+  }, []);
+
+  const clearLocalPreview = () => {
+    if (previewUrlRef.current) {
+      URL.revokeObjectURL(previewUrlRef.current);
+      previewUrlRef.current = '';
+    }
+    setImagePreviewUrl('');
+  };
 
   const handleCustomInvalid = (e, customMsg, typeMismatchMsg) => {
     if (e.target.validity.valueMissing) {
@@ -54,6 +80,7 @@ export function useAddCategoryPage() {
   };
 
   const handleChange = (e) => {
+    e.target.setCustomValidity('');
     const { name, value } = e.target;
 
     if (name === 'name') {
@@ -81,8 +108,14 @@ export function useAddCategoryPage() {
   };
 
   const handleFileChange = (e) => {
+    clearLocalPreview();
+
     if (e.target.files && e.target.files[0]) {
-      setImageFile(e.target.files[0]);
+      const file = e.target.files[0];
+      const objectUrl = URL.createObjectURL(file);
+      previewUrlRef.current = objectUrl;
+      setImageFile(file);
+      setImagePreviewUrl(objectUrl);
     } else {
       setImageFile(null);
     }
@@ -91,6 +124,7 @@ export function useAddCategoryPage() {
   const handleReset = () => {
     setFormData(INITIAL_FORM);
     setImageFile(null);
+    clearLocalPreview();
 
     const fileInput = document.getElementById('archiveImage');
     if (fileInput) fileInput.value = '';
@@ -130,6 +164,7 @@ export function useAddCategoryPage() {
     const isDuplicate = (allCategories || []).some(
       (cat) =>
         Number(cat.deleted) !== 1 &&
+        cat.active !== false &&
         (String(cat.name || '').trim().toLowerCase() === trimmedName.toLowerCase() ||
           String(cat.slug || '').trim().toLowerCase() === trimmedSlug)
     );
@@ -145,6 +180,16 @@ export function useAddCategoryPage() {
     }
 
     let resolvedImage = String(formData.image || '').trim();
+
+    if (!imageFile && resolvedImage && !/^(https?:\/\/|\.{0,2}\/).+/i.test(resolvedImage)) {
+      setModalConfig({
+        show: true,
+        title: '¡ Ruta o URL Inválida !',
+        message: 'Ingresá una URL válida (http:// o https://) o una ruta local (./ o ../).',
+        redirectOnClose: false,
+      });
+      return;
+    }
 
     try {
       setUploading(true);
@@ -172,7 +217,7 @@ export function useAddCategoryPage() {
       setModalConfig({
         show: true,
         title: '¡ Categoría Creada !',
-        message: `La categoría "${trimmedName}" se guardó correctamente.`,
+        message: `La categoría "${trimmedName}" se guardó correctamente en Firestore.`,
         redirectOnClose: true,
       });
     } catch (error) {
@@ -192,7 +237,9 @@ export function useAddCategoryPage() {
   return {
     formData,
     imageFile,
+    imagePreviewUrl,
     uploading,
+    showBackButton,
     modalConfig,
     closeModal,
     handleChange,
